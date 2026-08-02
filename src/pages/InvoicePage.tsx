@@ -97,11 +97,6 @@ export default function InvoicePage() {
             <p className="text-xs text-muted">
               👨‍👩‍👦 <strong>Guardian Contact:</strong> {booking.guardianName || "Rajesh Guardian"} ({booking.guardianPhone || "9876543210"})
             </p>
-            {booking.collegeRollNo && (
-              <p className="text-xs text-muted">
-                🎓 <strong>College Roll No:</strong> {booking.collegeRollNo}
-              </p>
-            )}
           </div>
 
           <div className="party-box text-right">

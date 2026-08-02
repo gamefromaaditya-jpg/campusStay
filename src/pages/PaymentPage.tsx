@@ -33,7 +33,6 @@ export default function PaymentPage() {
   const govtIdNumber = localStorage.getItem("student_id_no") || "5847-9201-4829";
   const guardianName = localStorage.getItem("student_guardian_name") || "Rajesh Guardian";
   const guardianPhone = localStorage.getItem("student_guardian_phone") || "9876543210";
-  const collegeRollNo = localStorage.getItem("student_roll_no") || "CS-2026-847";
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -70,7 +69,6 @@ export default function PaymentPage() {
         studentGovtIdNumber: govtIdNumber,
         guardianName,
         guardianPhone,
-        collegeRollNo,
         hostelId,
         hostelTitle,
         hostelAddress,

@@ -23,7 +23,6 @@ export interface BookingData {
   studentGovtIdNumber?: string;
   guardianName?: string;
   guardianPhone?: string;
-  collegeRollNo?: string;
   hostelId: string;
   hostelTitle: string;
   hostelAddress: string;

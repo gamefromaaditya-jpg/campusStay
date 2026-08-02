@@ -8,7 +8,6 @@ export default function Profile() {
   const [name, setName] = useState(user?.displayName || "");
   const [phone, setPhone] = useState(localStorage.getItem("student_phone") || "+91 8999582126");
   const [college, setCollege] = useState(localStorage.getItem("student_college") || "St. Xavier's College, Mumbai");
-  const [collegeRollNo, setCollegeRollNo] = useState(localStorage.getItem("student_roll_no") || "CS-2026-847");
   const [govtIdType, setGovtIdType] = useState(localStorage.getItem("student_id_type") || "Aadhaar Card");
   const [govtIdNumber, setGovtIdNumber] = useState(localStorage.getItem("student_id_no") || "5847-9201-4829");
   const [guardianName, setGuardianName] = useState(localStorage.getItem("student_guardian_name") || "Rajesh Guardian");
@@ -18,7 +17,6 @@ export default function Profile() {
   const handleSave = () => {
     localStorage.setItem("student_phone", phone);
     localStorage.setItem("student_college", college);
-    localStorage.setItem("student_roll_no", collegeRollNo);
     localStorage.setItem("student_id_type", govtIdType);
     localStorage.setItem("student_id_no", govtIdNumber);
     localStorage.setItem("student_guardian_name", guardianName);
@@ -110,15 +108,6 @@ export default function Profile() {
                   <input type="text" className="input" value={college} onChange={(e) => setCollege(e.target.value)} placeholder="e.g. St. Xavier's College, Mumbai" />
                 ) : (
                   <p className="info-value">{college || "Not set"}</p>
-                )}
-              </div>
-
-              <div className="form-group">
-                <label>College Roll No / Student ID</label>
-                {isEditing ? (
-                  <input type="text" className="input" value={collegeRollNo} onChange={(e) => setCollegeRollNo(e.target.value)} placeholder="e.g. CS-2026-847" />
-                ) : (
-                  <p className="info-value">{collegeRollNo || "Not set"}</p>
                 )}
               </div>
             </div>
