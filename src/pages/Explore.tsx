@@ -151,101 +151,168 @@ export default function Explore() {
     return true;
   });
 
+  const [showFilters, setShowFilters] = useState(false);
+
+  const resetFilters = () => {
+    setSearch("");
+    setCity("All");
+    setCollegeFilter("all");
+    setGenderFilter("all");
+    setMaxPrice(25000);
+    setSelectedAmenity([]);
+  };
+
+  const activeFilterCount =
+    (genderFilter !== "all" ? 1 : 0) +
+    (maxPrice < 25000 ? 1 : 0) +
+    selectedAmenity.length;
+
   return (
     <div className="explore-page container">
       {/* Top Header */}
-      <div className="explore-header">
-        <h1>Find Hostels & PGs</h1>
+      <div className="explore-header mb-md">
+        <h1>Find Hostels & PGs Near Campus</h1>
         <p className="text-muted">Showing {filtered.length} verified accommodations live for students</p>
       </div>
 
-      <div className="explore-layout">
-        {/* Filters Sidebar */}
-        <aside className="explore-sidebar card">
-          <h3 className="sidebar-title">🔍 Filters</h3>
-
-          <div className="filter-group">
-            <label>🎓 Search College, Institute or Area</label>
+      {/* 🔍 STANDALONE TOP SEARCH BAR (Separate from Filters) */}
+      <div className="card search-bar-standalone card-glass p-md mb-lg">
+        <div className="standalone-search-grid">
+          {/* Keyword & College Search */}
+          <div className="search-input-wrapper">
+            <span className="search-icon-prefix">🎓</span>
             <input
               type="text"
-              className="input"
-              placeholder="e.g. St. Xavier's, Symbiosis, SPIT, Powai..."
+              className="input search-main-input"
+              placeholder="Search by College Name, Institute, Street Address or Hostel Title..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
-          <div className="filter-group">
-            <label>City</label>
-            <select className="input" value={city} onChange={(e) => setCity(e.target.value)}>
+          {/* City Selection Dropdown */}
+          <div className="search-select-wrapper">
+            <span className="select-icon-prefix">📍</span>
+            <select className="input search-select" value={city} onChange={(e) => setCity(e.target.value)}>
               <option value="All">All Cities</option>
               <option value="Mumbai">Mumbai</option>
               <option value="Pune">Pune</option>
               <option value="Bangalore">Bangalore</option>
               <option value="Delhi">Delhi</option>
               <option value="Hyderabad">Hyderabad</option>
+              <option value="Kota">Kota</option>
             </select>
           </div>
 
-          <div className="filter-group">
-            <label>🎓 Near College Campus</label>
-            <select className="input" value={collegeFilter} onChange={(e) => setCollegeFilter(e.target.value)}>
+          {/* College Quick Dropdown */}
+          <div className="search-select-wrapper">
+            <span className="select-icon-prefix">🏫</span>
+            <select className="input search-select" value={collegeFilter} onChange={(e) => setCollegeFilter(e.target.value)}>
               <option value="all">All College Campuses</option>
               {collegesList.map((c) => (
                 <option key={c.id || c.name} value={c.name}>
-                  🎓 {c.name} ({c.city})
+                  {c.name} ({c.city})
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="filter-group">
-            <label>Gender Preference</label>
-            <div className="gender-chips">
-              {['all', 'boys', 'girls'].map(g => (
-                <button
-                  key={g}
-                  className={`chip ${genderFilter === g ? 'active' : ''}`}
-                  onClick={() => setGenderFilter(g)}
-                >
-                  {g === 'all' ? 'All' : g === 'boys' ? 'Boys' : 'Girls'}
-                </button>
-              ))}
+          {/* Toggle Collapsible Filters Button */}
+          <button
+            type="button"
+            className={`btn ${showFilters ? "btn-primary" : "btn-secondary"} toggle-filters-btn`}
+            onClick={() => setShowFilters(!showFilters)}
+          >
+            🎛️ Filters {activeFilterCount > 0 && <span className="filter-count-badge">{activeFilterCount}</span>}
+          </button>
+        </div>
+      </div>
+
+      {/* 🎛️ COLLAPSIBLE FILTERS PANEL (Shows when clicked, hides on Apply/Close) */}
+      {showFilters && (
+        <div className="card filters-collapsible-drawer card-glass p-lg mb-xl animate-fade-in-up">
+          <div className="flex-between mb-md border-b pb-sm">
+            <div className="flex items-center gap-xs">
+              <h3>🎛️ Advanced Accommodation Filters</h3>
+              <span className="text-xs text-muted">(Gender, Price & Amenities)</span>
+            </div>
+            <button className="btn-icon" onClick={() => setShowFilters(false)}>✕</button>
+          </div>
+
+          <div className="grid grid-3 gap-lg">
+            {/* Gender Filter */}
+            <div className="filter-group">
+              <label>Gender Preference</label>
+              <div className="gender-chips mt-xs">
+                {["all", "boys", "girls"].map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    className={`chip ${genderFilter === g ? "active" : ""}`}
+                    onClick={() => setGenderFilter(g)}
+                  >
+                    {g === "all" ? "👫 All" : g === "boys" ? "🧑 Boys Only" : "👩 Girls Only"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Price Filter */}
+            <div className="filter-group">
+              <div className="flex-between">
+                <label>Max Rent Budget</label>
+                <strong>₹{maxPrice.toLocaleString("en-IN")}/mo</strong>
+              </div>
+              <input
+                type="range"
+                className="range-input mt-xs"
+                min={3000}
+                max={30000}
+                step={500}
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(Number(e.target.value))}
+              />
+            </div>
+
+            {/* Amenities Grid */}
+            <div className="filter-group col-span-1">
+              <label>Required Amenities</label>
+              <div className="amenity-checkboxes-grid mt-xs">
+                {["WiFi", "AC", "3 Meals/Day", "Laundry", "Gym", "Power Backup", "Study Room", "CCTV"].map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    className={`chip chip-sm ${selectedAmenity.includes(a) ? "active" : ""}`}
+                    onClick={() => toggleAmenity(a)}
+                  >
+                    {selectedAmenity.includes(a) ? "✓ " : ""}{a}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="filter-group">
-            <label>Max Budget: ₹{maxPrice.toLocaleString('en-IN')}/mo</label>
-            <input
-              type="range"
-              min="3000"
-              max="30000"
-              step="500"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="range-input"
-            />
-          </div>
+          {/* Drawer Actions */}
+          <div className="flex-between border-t pt-md mt-lg">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={resetFilters}>
+              🔄 Reset All Filters
+            </button>
 
-          <div className="filter-group">
-            <label>Must-Have Amenities</label>
-            <div className="amenities-grid">
-              {['WiFi', 'AC', '3 Meals', 'Laundry', 'Gym', 'Attached Bath', 'Security'].map(a => (
-                <button
-                  key={a}
-                  className={`chip ${selectedAmenity.includes(a) ? 'active' : ''}`}
-                  onClick={() => toggleAmenity(a)}
-                >
-                  {a}
-                </button>
-              ))}
+            <div className="flex gap-sm">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowFilters(false)}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => setShowFilters(false)}>
+                Apply Filters ✓
+              </button>
             </div>
           </div>
-        </aside>
+        </div>
+      )}
 
-        {/* Listings Grid */}
-        <main className="explore-main">
-          {filtered.length === 0 ? (
+      {/* Listings Main Grid */}
+      <main className="explore-main-full">
+        {filtered.length === 0 ? (
             <div className="no-results card">
               <span className="no-results-icon">🔎</span>
               <h3>No Hostels Found</h3>
@@ -264,7 +331,6 @@ export default function Explore() {
             </div>
           )}
         </main>
-      </div>
 
       {/* Floating Compare Drawer Bar */}
       {comparedProperties.length > 0 && (
