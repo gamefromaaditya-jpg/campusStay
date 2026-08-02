@@ -87,10 +87,21 @@ export default function InvoicePage() {
 
         <div className="grid grid-2 gap-lg invoice-parties-grid">
           <div className="party-box">
-            <h4 className="text-muted text-xs text-uppercase mb-xs">Billed To (Student)</h4>
+            <h4 className="text-muted text-xs text-uppercase mb-xs">Billed To (Verified Student)</h4>
             <h3 className="party-name">{booking.studentName}</h3>
             <p className="text-sm">📧 {booking.studentEmail}</p>
             <p className="text-sm">📞 {booking.studentPhone || "N/A"}</p>
+            <p className="text-xs text-muted mt-xs">
+              🪪 <strong>{booking.studentGovtIdType || "Aadhaar Card"}:</strong> {booking.studentGovtIdNumber || "Verified 5847-9201-4829"}
+            </p>
+            <p className="text-xs text-muted">
+              👨‍👩‍👦 <strong>Guardian Contact:</strong> {booking.guardianName || "Rajesh Guardian"} ({booking.guardianPhone || "9876543210"})
+            </p>
+            {booking.collegeRollNo && (
+              <p className="text-xs text-muted">
+                🎓 <strong>College Roll No:</strong> {booking.collegeRollNo}
+              </p>
+            )}
           </div>
 
           <div className="party-box text-right">

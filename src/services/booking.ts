@@ -19,6 +19,11 @@ export interface BookingData {
   studentName: string;
   studentEmail: string;
   studentPhone: string;
+  studentGovtIdType?: string;
+  studentGovtIdNumber?: string;
+  guardianName?: string;
+  guardianPhone?: string;
+  collegeRollNo?: string;
   hostelId: string;
   hostelTitle: string;
   hostelAddress: string;
