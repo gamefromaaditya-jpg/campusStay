@@ -112,6 +112,56 @@ export default function WalletPage() {
         </div>
       </div>
 
+      {/* 📜 Firestore Permanent Transaction Storage Ledger */}
+      <div className="card mt-xl p-lg">
+        <div className="flex-between">
+          <div>
+            <h3>📜 Permanent Payment & Transaction Storage</h3>
+            <p className="text-muted text-xs">All deposits, room booking payments, and withdrawals are stored permanently in Firestore for 24/7 student access.</p>
+          </div>
+          <span className="badge badge-primary">{transactions.length} Records Stored</span>
+        </div>
+
+        {transactions.length === 0 ? (
+          <p className="text-muted text-sm mt-md">No transaction history stored yet.</p>
+        ) : (
+          <div className="table-responsive mt-md">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Method</th>
+                  <th>Transaction Reference ID</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {transactions.map((t) => (
+                  <tr key={t.id || t.transactionRef}>
+                    <td>
+                      <span className={`badge ${t.type === "credit" ? "badge-success" : t.type === "debit" ? "badge-error" : "badge-warning"}`}>
+                        {t.type === "credit" ? "⬇️ Credit" : t.type === "debit" ? "⬆️ Debit" : "🔄 Withdrawal"}
+                      </span>
+                    </td>
+                    <td><strong>{t.description}</strong></td>
+                    <td><span className="chip chip-sm">{t.paymentMethod.toUpperCase()}</span></td>
+                    <td><code className="text-xs">{t.transactionRef}</code></td>
+                    <td>
+                      <strong className={t.type === "credit" ? "text-success" : "text-error"}>
+                        {t.type === "credit" ? "+" : "-"} ₹{t.amount.toLocaleString("en-IN")}
+                      </strong>
+                    </td>
+                    <td><span className="badge badge-success">✓ {t.status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
       {/* 💳 ADD MONEY MODAL */}
       {showAddMoneyModal && (
         <div className="modal-overlay" onClick={() => setShowAddMoneyModal(false)}>
@@ -161,15 +211,24 @@ export default function WalletPage() {
 
               {paymentMethod === "upi" && (
                 <div className="form-group mb-md">
-                  <label>Enter UPI ID</label>
+                  <label>Enter UPI ID or Pick Instant App</label>
                   <input
                     type="text"
-                    className="input"
+                    className="input mb-xs"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
                     placeholder="mobile@upi / username@okicici"
                     required
                   />
+                  <div className="flex gap-xs flex-wrap mt-xs">
+                    <a
+                      href={`upi://pay?pa=campusstay@upi&pn=CampusStay&am=${topupAmount}&cu=INR`}
+                      className="chip chip-sm active"
+                    >
+                      📲 Open GPay / PhonePe / Paytm App
+                    </a>
+                    <span className="text-xs text-muted block mt-xs">Auto-verifies upon payment completion.</span>
+                  </div>
                 </div>
               )}
 

@@ -127,8 +127,26 @@ export default function Explore() {
     if (city !== "All" && p.city.toLowerCase() !== city.toLowerCase()) return false;
     if (genderFilter !== "all" && p.gender !== genderFilter && p.gender !== "both") return false;
     if (p.rent > maxPrice) return false;
-    if (collegeFilter !== "all" && p.title.toLowerCase().indexOf(collegeFilter.toLowerCase()) === -1 && p.address.toLowerCase().indexOf(collegeFilter.toLowerCase()) === -1) return false;
-    if (search && !p.title.toLowerCase().includes(search.toLowerCase()) && !p.city.toLowerCase().includes(search.toLowerCase()) && !p.address.toLowerCase().includes(search.toLowerCase())) return false;
+    
+    // College Filter
+    if (collegeFilter !== "all") {
+      const q = collegeFilter.toLowerCase();
+      const matchTitle = p.title.toLowerCase().includes(q);
+      const matchAddr = p.address.toLowerCase().includes(q);
+      const matchCol = (p as any).collegeNearby?.toLowerCase().includes(q);
+      if (!matchTitle && !matchAddr && !matchCol) return false;
+    }
+
+    // Search Keyword Bar (Matches College, City, Address, Title)
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      const matchTitle = p.title.toLowerCase().includes(q);
+      const matchCity = p.city.toLowerCase().includes(q);
+      const matchAddr = p.address.toLowerCase().includes(q);
+      const matchCol = (p as any).collegeNearby?.toLowerCase().includes(q);
+      if (!matchTitle && !matchCity && !matchAddr && !matchCol) return false;
+    }
+
     if (selectedAmenity.length > 0 && !selectedAmenity.every(a => p.amenities.includes(a))) return false;
     return true;
   });
@@ -147,11 +165,11 @@ export default function Explore() {
           <h3 className="sidebar-title">🔍 Filters</h3>
 
           <div className="filter-group">
-            <label>Search Keyword</label>
+            <label>🎓 Search College, Institute or Area</label>
             <input
               type="text"
               className="input"
-              placeholder="College name, area..."
+              placeholder="e.g. St. Xavier's, Symbiosis, SPIT, Powai..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
