@@ -5,7 +5,6 @@ import { payWithWallet, getOrCreateWallet, type UserWallet } from "../services/w
 import { createBooking, type BookingData } from "../services/booking";
 import { getHostelById } from "../services/hostel";
 import { createOwnerBookingNotification } from "../services/notification";
-import { recordMonthlyOwnerPayment } from "../services/ownerPayout";
 import "./PaymentPage.css";
 
 export default function PaymentPage() {
@@ -79,7 +78,7 @@ export default function PaymentPage() {
         const hostelDetails = await getHostelById(hostelId);
         const ownerId = hostelDetails?.ownerId || "owner-1";
 
-        // 1. Alert Owner
+        // Alert Owner
         await createOwnerBookingNotification({
           ownerId,
           studentName: user.displayName || "Verified Student",
@@ -89,22 +88,6 @@ export default function PaymentPage() {
           roomType,
           totalPaid: totalAmount,
           bookingId,
-        });
-
-        // 2. Store Monthly Payment Record for Owner Report!
-        await recordMonthlyOwnerPayment({
-          ownerId,
-          hostelId,
-          hostelTitle,
-          studentId: user.uid,
-          studentName: user.displayName || "Verified Student",
-          studentEmail: user.email || "",
-          studentPhone: user.phoneNumber || "8999582126",
-          rentAmount: rent,
-          depositAmount: deposit,
-          totalPaid: totalAmount,
-          paymentRef,
-          paymentMethod,
         });
       } catch (err) {
         console.warn("Owner payment storage logged:", err);
