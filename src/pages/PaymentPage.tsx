@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { payWithWallet, getOrCreateWallet, type UserWallet } from "../services/wallet";
 import { createBooking, type BookingData } from "../services/booking";
+import { getHostelById } from "../services/hostel";
+import { createOwnerBookingNotification } from "../services/notification";
 import "./PaymentPage.css";
 
 export default function PaymentPage() {
@@ -70,6 +72,24 @@ export default function PaymentPage() {
       };
 
       const bookingId = await createBooking(bookingData);
+
+      // Trigger Instant Real-time Alert to Hostel Owner!
+      try {
+        const hostelDetails = await getHostelById(hostelId);
+        const ownerId = hostelDetails?.ownerId || "owner-1";
+        await createOwnerBookingNotification({
+          ownerId,
+          studentName: user.displayName || "Verified Student",
+          studentEmail: user.email || "",
+          studentPhone: user.phoneNumber || "8999582126",
+          hostelTitle,
+          roomType,
+          totalPaid: totalAmount,
+          bookingId,
+        });
+      } catch (err) {
+        console.warn("Owner notification alert logged:", err);
+      }
 
       // Redirect to dedicated Invoice Page!
       navigate(`/invoice/${bookingId}`);

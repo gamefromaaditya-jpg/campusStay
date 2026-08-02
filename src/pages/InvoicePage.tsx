@@ -98,6 +98,15 @@ export default function InvoicePage() {
             <h3 className="party-name">{booking.hostelTitle}</h3>
             <p className="text-sm">📍 {booking.hostelAddress}, {booking.hostelCity}</p>
             <p className="text-sm">🛏️ Accommodation Type: {booking.roomType.toUpperCase()} Sharing Room</p>
+            
+            <div className="flex gap-xs justify-end mt-xs no-print">
+              <a href="tel:8999582126" className="chip chip-sm active">
+                📞 Call Owner (8999582126)
+              </a>
+              <a href={`https://wa.me/918999582126?text=Hi! I have booked room ${booking.roomId} for ${booking.hostelTitle}`} target="_blank" rel="noreferrer" className="chip chip-sm active">
+                💬 WhatsApp
+              </a>
+            </div>
           </div>
         </div>
 

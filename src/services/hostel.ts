@@ -129,6 +129,20 @@ export async function deleteHostelByAdmin(id: string): Promise<void> {
 }
 
 // Get single hostel by ID
+export async function getHostelById(id: string): Promise<HostelData | null> {
+  try {
+    const snap = await getDoc(doc(db, "hostels", id));
+    if (snap.exists()) {
+      return { id: snap.id, ...snap.data() } as HostelData;
+    }
+    return null;
+  } catch (err) {
+    console.warn("getHostelById:", err);
+    return null;
+  }
+}
+
+// Get single hostel by ID
 export async function getHostel(id: string): Promise<HostelData | null> {
   try {
     const snap = await getDoc(doc(db, "hostels", id));
