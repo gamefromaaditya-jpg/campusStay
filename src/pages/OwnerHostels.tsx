@@ -10,6 +10,7 @@ import {
 } from "../services/hostel";
 import { submitOwnerKYC } from "../services/auth";
 import { uploadKYCDocument, uploadHostelImage } from "../services/storage";
+import { onOwnerMonthlyPayments, type MonthlyOwnerPayment } from "../services/ownerPayout";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
 import "./OwnerHostels.css";
@@ -31,6 +32,7 @@ export default function OwnerHostels() {
   const { user, role, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [hostels, setHostels] = useState<HostelData[]>([]);
+  const [monthlyPayments, setMonthlyPayments] = useState<MonthlyOwnerPayment[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [showKYCForm, setShowKYCForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
@@ -99,6 +101,11 @@ export default function OwnerHostels() {
     setLoading(true);
     const data = await getHostelsByOwner(user.uid);
     setHostels(data);
+
+    // Subscribe to Monthly Rent Payment Collections Ledger
+    onOwnerMonthlyPayments(user.uid, (payments) => {
+      setMonthlyPayments(payments);
+    });
 
     if (role === "admin") {
       setIsOwnerApproved(true);
@@ -648,6 +655,61 @@ export default function OwnerHostels() {
           )}
         </div>
       )}
+
+      {/* 📊 MONTHLY RENT COLLECTION & FINANCIAL REPORT FOR OWNER */}
+      <div className="card mt-2xl p-lg">
+        <div className="flex-between">
+          <div>
+            <h3>📊 Monthly Rent Collection & Owner Financial Ledger</h3>
+            <p className="text-muted text-xs">
+              Complete monthly itemized rent statements for hostel owners to present to tax authorities & partners.
+            </p>
+          </div>
+          <button className="btn btn-secondary btn-sm" onClick={() => window.print()}>
+            🖨️ Export / Print Report
+          </button>
+        </div>
+
+        {monthlyPayments.length === 0 ? (
+          <p className="text-muted text-sm mt-md">No student monthly rent payments recorded yet for this owner.</p>
+        ) : (
+          <div className="table-responsive mt-md">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Hostel Property</th>
+                  <th>Student Info</th>
+                  <th>Rent (₹)</th>
+                  <th>Deposit (₹)</th>
+                  <th>Net Owner Payout (₹)</th>
+                  <th>Ref ID</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {monthlyPayments.map((p) => (
+                  <tr key={p.id || p.paymentRef}>
+                    <td><strong>{p.month}</strong></td>
+                    <td>{p.hostelTitle}</td>
+                    <td>
+                      <div>
+                        <strong>{p.studentName}</strong>
+                        <p className="text-xs text-muted">📞 {p.studentPhone || p.studentEmail}</p>
+                      </div>
+                    </td>
+                    <td>₹{p.rentAmount.toLocaleString("en-IN")}</td>
+                    <td>₹{p.depositAmount.toLocaleString("en-IN")}</td>
+                    <td className="text-success font-bold">₹{p.netOwnerPayout.toLocaleString("en-IN")}</td>
+                    <td><code className="text-xs">{p.paymentRef}</code></td>
+                    <td><span className="badge badge-success">✓ Received</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
