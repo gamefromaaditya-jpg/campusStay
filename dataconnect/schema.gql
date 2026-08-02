@@ -1,0 +1,119 @@
+## ───────────────────────────────────────────────
+## CampusStay — Firebase Data Connect GraphQL Schema
+## Maps to PostgreSQL tables via Data Connect
+## ───────────────────────────────────────────────
+
+type Student @table {
+  id: ID! @col(name: "id") @default(expr: "uuidV4()")
+  fullName: String!
+  email: String! @unique
+  phone: String!
+  college: String!
+  gender: String!             # male | female | other
+  profileImage: String
+  createdAt: DateTime! @default(expr: "now()")
+  updatedAt: DateTime! @default(expr: "now()")
+
+  # Reverse relations
+  bookings: [Booking!]!
+  complaints: [Complaint!]!
+}
+
+type Owner @table {
+  id: ID! @col(name: "id") @default(expr: "uuidV4()")
+  fullName: String!
+  email: String! @unique
+  phone: String!
+  verified: Boolean! @default(value: false)
+  profileImage: String
+  createdAt: DateTime! @default(expr: "now()")
+  updatedAt: DateTime! @default(expr: "now()")
+
+  # Reverse relations
+  properties: [Property!]!
+}
+
+type Property @table {
+  id: ID! @col(name: "id") @default(expr: "uuidV4()")
+  owner: Owner!               # FK → owners.id
+  title: String!
+  description: String!
+  city: String!
+  address: String!
+  latitude: Float!
+  longitude: Float!
+  rent: Float!
+  deposit: Float!
+  available: Boolean! @default(value: true)
+  gender: String!             # boys | girls | both
+  amenities: [String!]!
+  images: [String!]!
+  rating: Float @default(value: 0)
+  totalReviews: Int @default(value: 0)
+  createdAt: DateTime! @default(expr: "now()")
+  updatedAt: DateTime! @default(expr: "now()")
+
+  # Reverse relations
+  rooms: [Room!]!
+}
+
+type Room @table {
+  id: ID! @col(name: "id") @default(expr: "uuidV4()")
+  property: Property!         # FK → properties.id
+  roomNumber: String!
+  sharing: Int!               # 1, 2, 3, 4
+  price: Float!
+  available: Boolean! @default(value: true)
+  furnished: Boolean! @default(value: false)
+  wifi: Boolean! @default(value: false)
+  ac: Boolean! @default(value: false)
+  attachedBathroom: Boolean! @default(value: false)
+  balcony: Boolean! @default(value: false)
+  images: [String!]!
+  createdAt: DateTime! @default(expr: "now()")
+
+  # Reverse relations
+  bookings: [Booking!]!
+}
+
+type Booking @table {
+  id: ID! @col(name: "id") @default(expr: "uuidV4()")
+  student: Student!           # FK → students.id
+  room: Room!                 # FK → rooms.id
+  propertyId: String!
+  ownerId: String!
+  checkIn: DateTime!
+  checkOut: DateTime
+  status: String! @default(value: "Pending")   # Pending|Approved|Rejected|Cancelled
+  paymentStatus: String! @default(value: "Pending") # Pending|Paid|Refunded
+  totalAmount: Float!
+  createdAt: DateTime! @default(expr: "now()")
+  updatedAt: DateTime! @default(expr: "now()")
+
+  # Reverse relations
+  payments: [Payment!]!
+  complaints: [Complaint!]!
+}
+
+type Payment @table {
+  id: ID! @col(name: "id") @default(expr: "uuidV4()")
+  booking: Booking!           # FK → bookings.id
+  studentId: String!
+  amount: Float!
+  method: String!             # UPI|Card|NetBanking|Wallet|Cash
+  status: String! @default(value: "Initiated") # Initiated|Success|Failed|Refunded
+  transactionId: String
+  createdAt: DateTime! @default(expr: "now()")
+}
+
+type Complaint @table {
+  id: ID! @col(name: "id") @default(expr: "uuidV4()")
+  booking: Booking!           # FK → bookings.id
+  student: Student!           # FK → students.id
+  ownerId: String!
+  subject: String!
+  description: String!
+  status: String! @default(value: "Open") # Open|InProgress|Resolved|Closed
+  createdAt: DateTime! @default(expr: "now()")
+  resolvedAt: DateTime
+}

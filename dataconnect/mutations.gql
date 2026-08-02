@@ -1,0 +1,106 @@
+## ───────────────────────────
+## CampusStay — Data Connect Mutations
+## ───────────────────────────
+
+# ── Students ──
+mutation CreateStudent($fullName: String!, $email: String!, $phone: String!, $college: String!, $gender: String!) @auth(level: USER) {
+  student_insert(data: { fullName: $fullName, email: $email, phone: $phone, college: $college, gender: $gender })
+}
+
+mutation UpdateStudent($id: ID!, $fullName: String, $phone: String, $college: String, $profileImage: String) @auth(level: USER) {
+  student_update(id: $id, data: { fullName: $fullName, phone: $phone, college: $college, profileImage: $profileImage, updatedAt_expr: "now()" })
+}
+
+# ── Owners ──
+mutation CreateOwner($fullName: String!, $email: String!, $phone: String!) @auth(level: USER) {
+  owner_insert(data: { fullName: $fullName, email: $email, phone: $phone })
+}
+
+mutation VerifyOwner($id: ID!) @auth(level: USER) {
+  owner_update(id: $id, data: { verified: true, updatedAt_expr: "now()" })
+}
+
+# ── Properties ──
+mutation CreateProperty(
+  $ownerId: ID!, $title: String!, $description: String!,
+  $city: String!, $address: String!, $latitude: Float!, $longitude: Float!,
+  $rent: Float!, $deposit: Float!, $gender: String!,
+  $amenities: [String!]!, $images: [String!]!
+) @auth(level: USER) {
+  property_insert(data: {
+    owner: { id: $ownerId }, title: $title, description: $description,
+    city: $city, address: $address, latitude: $latitude, longitude: $longitude,
+    rent: $rent, deposit: $deposit, gender: $gender,
+    amenities: $amenities, images: $images
+  })
+}
+
+mutation UpdatePropertyAvailability($id: ID!, $available: Boolean!) @auth(level: USER) {
+  property_update(id: $id, data: { available: $available, updatedAt_expr: "now()" })
+}
+
+# ── Rooms ──
+mutation CreateRoom(
+  $propertyId: ID!, $roomNumber: String!, $sharing: Int!, $price: Float!,
+  $furnished: Boolean!, $wifi: Boolean!, $ac: Boolean!,
+  $attachedBathroom: Boolean!, $balcony: Boolean!, $images: [String!]!
+) @auth(level: USER) {
+  room_insert(data: {
+    property: { id: $propertyId }, roomNumber: $roomNumber, sharing: $sharing,
+    price: $price, furnished: $furnished, wifi: $wifi, ac: $ac,
+    attachedBathroom: $attachedBathroom, balcony: $balcony, images: $images
+  })
+}
+
+mutation UpdateRoomAvailability($id: ID!, $available: Boolean!) @auth(level: USER) {
+  room_update(id: $id, data: { available: $available })
+}
+
+# ── Bookings ──
+mutation CreateBooking(
+  $studentId: ID!, $roomId: ID!, $propertyId: String!, $ownerId: String!,
+  $checkIn: DateTime!, $totalAmount: Float!
+) @auth(level: USER) {
+  booking_insert(data: {
+    student: { id: $studentId }, room: { id: $roomId },
+    propertyId: $propertyId, ownerId: $ownerId,
+    checkIn: $checkIn, totalAmount: $totalAmount
+  })
+}
+
+mutation UpdateBookingStatus($id: ID!, $status: String!) @auth(level: USER) {
+  booking_update(id: $id, data: { status: $status, updatedAt_expr: "now()" })
+}
+
+mutation UpdatePaymentStatus($id: ID!, $paymentStatus: String!) @auth(level: USER) {
+  booking_update(id: $id, data: { paymentStatus: $paymentStatus, updatedAt_expr: "now()" })
+}
+
+# ── Payments ──
+mutation CreatePayment(
+  $bookingId: ID!, $studentId: String!, $amount: Float!, $method: String!
+) @auth(level: USER) {
+  payment_insert(data: {
+    booking: { id: $bookingId }, studentId: $studentId,
+    amount: $amount, method: $method
+  })
+}
+
+mutation UpdatePaymentTxStatus($id: ID!, $status: String!, $transactionId: String) @auth(level: USER) {
+  payment_update(id: $id, data: { status: $status, transactionId: $transactionId })
+}
+
+# ── Complaints ──
+mutation CreateComplaint(
+  $bookingId: ID!, $studentId: ID!, $ownerId: String!,
+  $subject: String!, $description: String!
+) @auth(level: USER) {
+  complaint_insert(data: {
+    booking: { id: $bookingId }, student: { id: $studentId },
+    ownerId: $ownerId, subject: $subject, description: $description
+  })
+}
+
+mutation ResolveComplaint($id: ID!) @auth(level: USER) {
+  complaint_update(id: $id, data: { status: "Resolved", resolvedAt_expr: "now()" })
+}

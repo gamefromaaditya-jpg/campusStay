@@ -1,0 +1,51 @@
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import Navbar from "./components/Navbar/Navbar";
+import Landing from "./pages/Landing";
+import Explore from "./pages/Explore";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import PropertyDetail from "./pages/PropertyDetail";
+import Bookings from "./pages/Bookings";
+import Chat from "./pages/Chat";
+import Profile from "./pages/Profile";
+import AdminPanel from "./pages/AdminPanel";
+import OwnerHostels from "./pages/OwnerHostels";
+
+import Favorites from "./pages/Favorites";
+import WalletPage from "./pages/WalletPage";
+import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthProvider>
+          <Router>
+          <div className="app-container">
+            <Navbar />
+            <main>
+              <Routes>
+                <Route path="/" element={<Landing />} />
+                <Route path="/explore" element={<Explore />} />
+                <Route path="/favorites" element={<Favorites />} />
+                <Route path="/wallet" element={<WalletPage />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/property/:id" element={<PropertyDetail />} />
+                <Route path="/bookings" element={<Bookings />} />
+                <Route path="/chat" element={<Chat />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/admin" element={<AdminPanel />} />
+                <Route path="/my-hostels" element={<OwnerHostels />} />
+                <Route path="*" element={<Landing />} />
+              </Routes>
+            </main>
+          </div>
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
+  </ErrorBoundary>
+  );
+}

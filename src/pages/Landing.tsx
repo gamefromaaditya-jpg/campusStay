@@ -1,0 +1,213 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import PropertyCard from "../components/PropertyCard/PropertyCard";
+import SupportSection from "../components/SupportSection/SupportSection";
+import type { Property } from "../types";
+import "./Landing.css";
+
+const FEATURED_PROPERTIES: Property[] = [
+  {
+    id: "p1",
+    ownerId: "o1",
+    title: "St. Xavier's Student Residence",
+    description: "Premium student hostel right opposite St. Xavier College campus. Includes 3 meals, high-speed WiFi, study rooms, and biometric security.",
+    city: "Mumbai",
+    address: "Fort, Mumbai - 400001 (Near St. Xavier's)",
+    latitude: 18.9438,
+    longitude: 72.8315,
+    rent: 8500,
+    deposit: 15000,
+    available: true,
+    gender: "both",
+    amenities: ["WiFi", "AC", "3 Meals", "Laundry", "Gym", "Power Backup"],
+    images: ["https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"],
+    rating: 4.8,
+    totalReviews: 42,
+    createdAt: new Date(),
+    updatedAt: new Date()
+  },
+  {
+    id: "p2",
+    ownerId: "o2",
+    title: "Royal Girls Luxury PG",
+    description: "Exclusive, safe girls hostel with 24/7 security warden, CCTV, attached bath, hot water, and healthy vegetarian food.",
+    city: "Pune",
+    address: "Viman Nagar, Pune (Near Symbiosis Campus)",
+    latitude: 18.5679,
+    longitude: 73.9143,
+    rent: 7200,
+    deposit: 10000,
+    available: true,
+    gender: "girls",
+    amenities: ["WiFi", "Attached Bath", "Security Guard", "Veg Meals", "Housekeeping"],
+    images: ["https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80"],
+    rating: 4.9,
+    totalReviews: 68,
+    createdAt: new Date(),
+    updatedAt: new Date()
+  },
+  {
+    id: "p3",
+    ownerId: "o3",
+    title: "Campus Elite Boys Hostel",
+    description: "Modern boys hostel with gaming room, rooftop lounge, high-speed fiber internet, and daily housekeeping.",
+    city: "Bangalore",
+    address: "Koramangala, Bangalore (Near Christ University)",
+    latitude: 12.9352,
+    longitude: 77.6245,
+    rent: 9000,
+    deposit: 18000,
+    available: true,
+    gender: "boys",
+    amenities: ["WiFi", "AC", "Gaming Room", "Laundry", "Parking", "Biometric"],
+    images: ["https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80"],
+    rating: 4.7,
+    totalReviews: 35,
+    createdAt: new Date(),
+    updatedAt: new Date()
+  }
+];
+
+export default function Landing() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCity, setSelectedCity] = useState("All");
+  const navigate = useNavigate();
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigate(`/explore?search=${encodeURIComponent(searchQuery)}&city=${selectedCity}`);
+  };
+
+  return (
+    <div className="landing-page">
+      {/* Hero Section */}
+      <section className="hero-section">
+        <div className="hero-bg-glow" />
+        <div className="container hero-container">
+          <div className="hero-badge animate-fade-in-up">
+            ✨ India's #1 Verified Student Accommodation Platform
+          </div>
+          <h1 className="hero-title animate-fade-in-up stagger-1">
+            Find Your Ideal <span className="text-gradient">Student Home</span> Near Campus
+          </h1>
+          <p className="hero-subtitle animate-fade-in-up stagger-2">
+            Discover 10,000+ verified hostels, PGs, and rooms around your college.
+            Search, compare, visit, and book online in under 5 minutes.
+          </p>
+
+          {/* Search Box */}
+          <form className="hero-search-box card-glass animate-fade-in-up stagger-3" onSubmit={handleSearch}>
+            <div className="search-field">
+              <span className="field-icon">🎓</span>
+              <div className="field-inputs">
+                <label>College or City</label>
+                <input
+                  type="text"
+                  placeholder="e.g. St. Xavier's, Symbiosis, Pune"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="search-divider" />
+
+            <div className="search-field">
+              <span className="field-icon">📍</span>
+              <div className="field-inputs">
+                <label>City</label>
+                <select value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)}>
+                  <option value="All">All Cities</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Bangalore">Bangalore</option>
+                  <option value="Delhi">Delhi / NCR</option>
+                  <option value="Kota">Kota</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-lg search-submit-btn">
+              <span>🔍 Search Accommodation</span>
+            </button>
+          </form>
+
+          {/* Quick Stats */}
+          <div className="hero-stats animate-fade-in-up stagger-4">
+            <div className="stat-item">
+              <span className="stat-number">10,000+</span>
+              <span className="stat-label">Verified Hostels</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-number">50,000+</span>
+              <span className="stat-label">Happy Students</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-number">250+</span>
+              <span className="stat-label">College Campuses</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-number">4.9 ★</span>
+              <span className="stat-label">Average Rating</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Section */}
+      <section className="featured-section container">
+        <div className="section-header flex-between">
+          <div>
+            <h2 className="text-2xl font-bold">Top Verified Hostels Near You</h2>
+            <p className="text-muted">Hand-picked student accommodations with zero brokerage</p>
+          </div>
+          <button onClick={() => navigate('/explore')} className="btn btn-secondary btn-sm">
+            View All Hostels →
+          </button>
+        </div>
+
+        <div className="grid grid-3 mt-lg">
+          {FEATURED_PROPERTIES.map((p) => (
+            <PropertyCard key={p.id} property={p} />
+          ))}
+        </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="features-section">
+        <div className="container">
+          <div className="text-center mb-xl">
+            <h2 className="text-3xl font-bold">Why Students Choose <span className="text-gradient">CampusStay</span></h2>
+            <p className="text-muted">Built ground-up to make student migration stress-free and safe</p>
+          </div>
+
+          <div className="grid grid-4">
+            <div className="card feature-card">
+              <span className="feature-icon">🛡️</span>
+              <h3>100% Verified Listings</h3>
+              <p>Every hostel physical address and owner identity is verified by our field agents.</p>
+            </div>
+            <div className="card feature-card">
+              <span className="feature-icon">⚡</span>
+              <h3>Book in 5 Minutes</h3>
+              <p>Schedule visits online, pay security deposits, and receive instant instant invoices.</p>
+            </div>
+            <div className="card feature-card">
+              <span className="feature-icon">💬</span>
+              <h3>Direct Owner Chat</h3>
+              <p>Chat directly with hostel owners without middleman brokers or hidden fees.</p>
+            </div>
+            <div className="card feature-card">
+              <span className="feature-icon">📍</span>
+              <h3>Campus Radius Search</h3>
+              <p>Filter by walking distance to your exact college campus or department.</p>
+            </div>
+          </div>
+
+          {/* 🎧 Dedicated Support & Direct Call Section */}
+          <SupportSection />
+        </div>
+      </section>
+    </div>
+  );
+}

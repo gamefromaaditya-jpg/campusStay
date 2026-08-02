@@ -1,0 +1,60 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isValidImage() {
+      return request.resource.size < 5 * 1024 * 1024
+          && request.resource.contentType.matches('image/.*');
+    }
+
+    function isValidDocument() {
+      return request.resource.size < 10 * 1024 * 1024
+          && (request.resource.contentType == 'application/pdf'
+              || request.resource.contentType.matches('image/.*'));
+    }
+
+    // ── Profile Images ──
+    match /profile-images/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isAuth()
+                   && request.auth.uid == uid
+                   && isValidImage();
+    }
+
+    // ── Room Images ──
+    match /room-images/{propertyId}/{fileName} {
+      allow read: if true;
+      allow write: if isAuth() && isValidImage();
+    }
+
+    // ── Documents (Agreements, Verification, Receipts) ──
+    match /documents/{userId}/{fileName} {
+      allow read: if isAuth() && request.auth.uid == userId;
+      allow write: if isAuth()
+                   && request.auth.uid == userId
+                   && isValidDocument();
+    }
+
+    match /agreements/{bookingId}/{fileName} {
+      allow read: if isAuth();
+      allow write: if isAuth() && isValidDocument();
+    }
+
+    match /verification/{ownerId}/{fileName} {
+      allow read: if isAuth();
+      allow write: if isAuth()
+                   && request.auth.uid == ownerId
+                   && isValidDocument();
+    }
+
+    match /receipts/{bookingId}/{fileName} {
+      allow read: if isAuth();
+      allow write: if false; // Only Cloud Functions
+    }
+  }
+}

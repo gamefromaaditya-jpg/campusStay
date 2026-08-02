@@ -1,0 +1,141 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { type User } from "firebase/auth";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  getDocs,
+  collection,
+  query,
+  where,
+  deleteDoc,
+  serverTimestamp,
+  updateDoc,
+  onSnapshot,
+} from "firebase/firestore";
+import { onAuthChange } from "../services/auth";
+import { db } from "../config/firebase";
+import type { UserRole } from "../types";
+
+interface AuthState {
+  user: User | null;
+  role: UserRole | null;
+  loading: boolean;
+}
+
+const ADMIN_EMAILS = ["yuvrajlaptop2008@gmail.com"];
+
+const AuthContext = createContext<AuthState>({ user: null, role: null, loading: true });
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AuthState>({ user: null, role: null, loading: true });
+
+  useEffect(() => {
+    let unsubProfile: (() => void) | null = null;
+
+    const unsub = onAuthChange(async (user) => {
+      // Clean up previous profile listener
+      if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+
+      if (!user) {
+        setState({ user: null, role: null, loading: false });
+        return;
+      }
+
+      // Admin override — hardcoded
+      if (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase())) {
+        await ensureProfile(user, "admin");
+        setState({ user, role: "admin", loading: false });
+        return;
+      }
+
+      // Check pending owner invite from admin
+      try {
+        const pending = await checkPendingOwner(user.email || "");
+        if (pending) {
+          await ensureProfile(user, "owner", pending.businessName as string);
+          setState({ user, role: "owner", loading: false });
+          return;
+        }
+      } catch {}
+
+      // Listen to Firestore user doc in realtime — fixes race condition
+      // When signUpWithEmail writes the doc, this fires and picks up the correct role
+      unsubProfile = onSnapshot(
+        doc(db, "users", user.uid),
+        (snap) => {
+          if (snap.exists()) {
+            const role = (snap.data().role as UserRole) || "student";
+            setState({ user, role, loading: false });
+          } else {
+            // Doc not created yet — show loading briefly, signUpWithEmail will create it
+            setState((prev) => prev.loading ? prev : { user, role: "student", loading: false });
+          }
+        },
+        (err) => {
+          console.warn("Profile listener error:", err);
+          setState({ user, role: "student", loading: false });
+        }
+      );
+
+      // Fallback: if doc doesn't exist after 2s, default to student
+      setTimeout(() => {
+        setState((prev) => prev.loading ? { user, role: "student", loading: false } : prev);
+      }, 2000);
+    });
+
+    return () => {
+      unsub();
+      if (unsubProfile) unsubProfile();
+    };
+  }, []);
+
+  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}
+
+// Create or update user profile in Firestore
+async function ensureProfile(user: User, role: UserRole, businessName?: string) {
+  try {
+    const ref = doc(db, "users", user.uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        uid: user.uid,
+        displayName: user.displayName || "",
+        email: user.email || "",
+        photoURL: user.photoURL || "",
+        phone: "",
+        role,
+        status: "active",
+        businessName: businessName || "",
+        createdAt: serverTimestamp(),
+      });
+    } else if (snap.data().role !== role) {
+      await updateDoc(ref, { role, updatedAt: serverTimestamp() });
+    }
+  } catch (err) {
+    console.warn("ensureProfile failed:", err);
+  }
+}
+
+// Check if admin pre-registered this email as pending owner
+async function checkPendingOwner(email: string): Promise<Record<string, unknown> | null> {
+  if (!email) return null;
+  try {
+    const q = query(
+      collection(db, "pendingOwners"),
+      where("email", "==", email.toLowerCase())
+    );
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      const data = snap.docs[0].data();
+      await deleteDoc(doc(db, "pendingOwners", snap.docs[0].id));
+      return data;
+    }
+  } catch {}
+  return null;
+}

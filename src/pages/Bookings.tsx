@@ -1,0 +1,136 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { onUserBookings, type BookingData } from "../services/booking";
+import InvoiceModal from "../components/InvoiceModal/InvoiceModal";
+import "./Bookings.css";
+
+const MOCK_BOOKINGS: BookingData[] = [
+  {
+    id: "b1", studentId: "s1", studentName: "Student", studentEmail: "student@example.com", studentPhone: "9876543210",
+    hostelId: "h1", hostelTitle: "St. Xavier's Student Residence", hostelAddress: "Fort, Mumbai", hostelCity: "Mumbai",
+    roomId: "r1", roomType: "double", rent: 8500, deposit: 15000, totalPaid: 23500,
+    paymentMethod: "wallet", paymentRef: "TXN-9847192", status: "confirmed",
+  },
+];
+
+const STATUS_MAP = {
+  confirmed: { label: "Active Stay", className: "badge-success" },
+  pending: { label: "Pending", className: "badge-warning" },
+  cancelled: { label: "Cancelled", className: "badge-error" },
+};
+
+export default function Bookings() {
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const [bookings, setBookings] = useState<BookingData[]>(MOCK_BOOKINGS);
+  const [filter, setFilter] = useState<"all" | "confirmed" | "cancelled">("all");
+  const [activeInvoice, setActiveInvoice] = useState<BookingData | null>(null);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    const unsub = onUserBookings(user.uid, (data) => {
+      if (data.length > 0) {
+        setBookings(data);
+      }
+    });
+
+    return () => unsub();
+  }, [user, authLoading]);
+
+  const filtered = filter === "all" ? bookings : bookings.filter((b) => b.status === filter);
+
+  return (
+    <div className="bookings-page container">
+      <div className="bookings-header">
+        <h1>My Bookings</h1>
+        <p className="text-muted">Manage your accommodation stays, invoices, and renewals</p>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-4 mb-xl">
+        <div className="card stat-card-mini">
+          <span className="stat-mini-icon">📋</span>
+          <span className="stat-mini-value">{MOCK_BOOKINGS.length}</span>
+          <span className="stat-mini-label">Total Bookings</span>
+        </div>
+        <div className="card stat-card-mini">
+          <span className="stat-mini-icon">✅</span>
+          <span className="stat-mini-value">{MOCK_BOOKINGS.filter(b => b.status === "confirmed").length}</span>
+          <span className="stat-mini-label">Active Stays</span>
+        </div>
+        <div className="card stat-card-mini">
+          <span className="stat-mini-icon">💰</span>
+          <span className="stat-mini-value">₹{MOCK_BOOKINGS.reduce((s, b) => s + b.rent, 0).toLocaleString('en-IN')}</span>
+          <span className="stat-mini-label">Monthly Rent</span>
+        </div>
+        <div className="card stat-card-mini">
+          <span className="stat-mini-icon">🔒</span>
+          <span className="stat-mini-value">₹{MOCK_BOOKINGS.reduce((s, b) => s + b.deposit, 0).toLocaleString('en-IN')}</span>
+          <span className="stat-mini-label">Deposit Held</span>
+        </div>
+      </div>
+
+      {/* Filter Chips */}
+      <div className="filter-bar mb-lg">
+        {(["all", "confirmed", "cancelled"] as const).map((f) => (
+          <button key={f} className={`chip ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
+            {f === 'all' ? 'All Bookings' : f.charAt(0).toUpperCase() + f.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {/* Booking Cards */}
+      <div className="booking-list">
+        {filtered.length === 0 ? (
+          <div className="card no-results">
+            <span className="no-results-icon">📭</span>
+            <h3>No Bookings Found</h3>
+            <p className="text-muted">You don't have any {filter !== 'all' ? filter : ''} bookings yet</p>
+          </div>
+        ) : (
+          filtered.map((b) => (
+            <div key={b.id || b.paymentRef} className="card booking-card p-lg mb-md">
+              <div className="booking-info w-full">
+                <div className="booking-top flex-between mb-sm">
+                  <div>
+                    <h3>{b.hostelTitle}</h3>
+                    <p className="text-muted text-sm">📍 {b.hostelAddress}, {b.hostelCity} • {b.roomType.toUpperCase()} Sharing Room</p>
+                  </div>
+                  <span className={`badge ${STATUS_MAP[b.status]?.className || "badge-success"}`}>
+                    {STATUS_MAP[b.status]?.label || b.status}
+                  </span>
+                </div>
+
+                <div className="booking-bottom flex-between mt-md pt-sm border-t">
+                  <div className="booking-pricing">
+                    <strong className="text-lg">₹{b.rent.toLocaleString('en-IN')}/month</strong>
+                    <span className="text-tertiary text-xs block">+ ₹{b.deposit.toLocaleString('en-IN')} deposit (Total Paid: ₹{(b.totalPaid || (b.rent + b.deposit)).toLocaleString('en-IN')})</span>
+                  </div>
+                  <div className="booking-actions flex gap-sm">
+                    <button className="btn btn-secondary btn-sm" onClick={() => setActiveInvoice(b)}>
+                      📄 View Official Invoice
+                    </button>
+                    <button className="btn btn-primary btn-sm" onClick={() => navigate(`/chat`)}>
+                      💬 Chat Support
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Invoice Receipt Modal */}
+      {activeInvoice && (
+        <InvoiceModal booking={activeInvoice} onClose={() => setActiveInvoice(null)} />
+      )}
+    </div>
+  );
+}

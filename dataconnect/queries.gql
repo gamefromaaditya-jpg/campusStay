@@ -1,0 +1,125 @@
+## ───────────────────────────
+## CampusStay — Data Connect Queries
+## ───────────────────────────
+
+# ── Room Search (the power query) ──
+query SearchRooms(
+  $city: String!
+  $minPrice: Float
+  $maxPrice: Float
+  $gender: String
+  $wifi: Boolean
+  $ac: Boolean
+  $furnished: Boolean
+  $attachedBathroom: Boolean
+  $sharing: Int
+  $limit: Int = 20
+  $offset: Int = 0
+) @auth(level: PUBLIC) {
+  rooms(
+    where: {
+      available: { eq: true }
+      property: {
+        city: { eq: $city }
+        available: { eq: true }
+        gender: { in: [$gender, "both"] }
+      }
+      price: { ge: $minPrice, le: $maxPrice }
+      wifi: { eq: $wifi }
+      ac: { eq: $ac }
+      furnished: { eq: $furnished }
+      attachedBathroom: { eq: $attachedBathroom }
+      sharing: { eq: $sharing }
+    }
+    limit: $limit
+    offset: $offset
+  ) {
+    id
+    roomNumber
+    sharing
+    price
+    available
+    furnished wifi ac attachedBathroom balcony
+    images
+    property {
+      id title city address latitude longitude
+      rent deposit gender amenities images rating totalReviews
+      owner { id fullName phone verified }
+    }
+  }
+}
+
+# ── Single Property ──
+query GetProperty($id: ID!) @auth(level: PUBLIC) {
+  property(id: $id) {
+    id title description city address
+    latitude longitude rent deposit available gender
+    amenities images rating totalReviews createdAt
+    owner { id fullName phone email verified profileImage }
+    rooms {
+      id roomNumber sharing price available
+      furnished wifi ac attachedBathroom balcony images
+    }
+  }
+}
+
+# ── Properties by Owner ──
+query GetOwnerProperties($ownerId: ID!) @auth(level: USER) {
+  properties(where: { owner: { id: { eq: $ownerId } } }) {
+    id title city available rent gender rating totalReviews images
+    rooms { id roomNumber price available sharing }
+  }
+}
+
+# ── Student Bookings ──
+query GetStudentBookings($studentId: ID!) @auth(level: USER) {
+  bookings(
+    where: { student: { id: { eq: $studentId } } }
+    orderBy: [{ createdAt: DESC }]
+  ) {
+    id checkIn checkOut status paymentStatus totalAmount createdAt
+    room {
+      id roomNumber price sharing
+      property { id title city address images }
+    }
+    payments { id amount method status createdAt }
+  }
+}
+
+# ── Owner Bookings ──
+query GetOwnerBookings($ownerId: String!) @auth(level: USER) {
+  bookings(
+    where: { ownerId: { eq: $ownerId } }
+    orderBy: [{ createdAt: DESC }]
+  ) {
+    id checkIn checkOut status paymentStatus totalAmount createdAt
+    student { id fullName email phone college profileImage }
+    room { id roomNumber property { id title city } }
+  }
+}
+
+# ── Room by ID ──
+query GetRoom($id: ID!) @auth(level: PUBLIC) {
+  room(id: $id) {
+    id roomNumber sharing price available
+    furnished wifi ac attachedBathroom balcony images
+    property {
+      id title city address latitude longitude gender
+      owner { id fullName phone }
+    }
+  }
+}
+
+# ── Analytics: Monthly Revenue ──
+query GetMonthlyRevenue($ownerId: String!, $startDate: DateTime!, $endDate: DateTime!) @auth(level: USER) {
+  payments(
+    where: {
+      status: { eq: "Success" }
+      booking: { ownerId: { eq: $ownerId } }
+      createdAt: { ge: $startDate, le: $endDate }
+    }
+  ) {
+    id amount method createdAt
+    booking { id room { property { title } } }
+  }
+}

@@ -1,0 +1,117 @@
+.bookings-page {
+  padding-top: var(--cs-space-xl);
+  padding-bottom: var(--cs-space-3xl);
+}
+
+.bookings-header { margin-bottom: var(--cs-space-xl); }
+
+.stat-card-mini {
+  padding: var(--cs-space-md) var(--cs-space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.stat-mini-icon { font-size: 1.5rem; }
+.stat-mini-value {
+  font-family: var(--cs-font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--cs-text);
+}
+.stat-mini-label {
+  font-size: 0.75rem;
+  color: var(--cs-text-secondary);
+}
+
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.mb-lg { margin-bottom: var(--cs-space-lg); }
+
+.booking-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cs-space-md);
+}
+
+.booking-card {
+  display: flex;
+  overflow: hidden;
+}
+
+.booking-image {
+  width: 220px;
+  min-height: 180px;
+  flex-shrink: 0;
+}
+
+.booking-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.booking-info {
+  padding: var(--cs-space-md) var(--cs-space-lg);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cs-space-sm);
+}
+
+.booking-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.booking-dates {
+  display: flex;
+  align-items: center;
+  gap: var(--cs-space-md);
+  padding: var(--cs-space-sm) 0;
+}
+
+.date-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.date-label {
+  font-size: 0.75rem;
+  color: var(--cs-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.date-arrow {
+  font-size: 1.2rem;
+  color: var(--cs-text-tertiary);
+}
+
+.booking-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: var(--cs-space-sm);
+  border-top: 1px solid var(--cs-border);
+}
+
+.booking-pricing {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.booking-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .booking-card { flex-direction: column; }
+  .booking-image { width: 100%; height: 180px; }
+}
