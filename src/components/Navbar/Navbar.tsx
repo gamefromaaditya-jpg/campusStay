@@ -64,6 +64,7 @@ export default function Navbar() {
                 </div>
                 <div className="dropdown-divider" />
                 <Link to="/profile" className="dropdown-item">👤 Profile</Link>
+                {(role === "student" || isAdmin) && <Link to="/my-hostel" className="dropdown-item">🏠 My Hostel Residence</Link>}
                 {(role === "student" || isAdmin) && <Link to="/bookings" className="dropdown-item">📋 My Bookings</Link>}
                 {isOwner && <Link to="/my-hostels" className="dropdown-item">🏨 My Hostels</Link>}
                 {isOwner && <Link to="/dashboard" className="dropdown-item">📊 Dashboard</Link>}

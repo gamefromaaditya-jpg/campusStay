@@ -1,0 +1,38 @@
+.my-hostel-page {
+  padding-top: var(--cs-space-xl);
+  padding-bottom: var(--cs-space-3xl);
+}
+
+.hostel-name {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--cs-primary);
+}
+
+.no-hostel-card {
+  background: var(--cs-bg-card);
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-xl);
+}
+
+.icon-large {
+  font-size: 3.5rem;
+  display: block;
+}
+
+.avatar-icon {
+  font-size: 2.2rem;
+}
+
+.my-hostel-card,
+.owner-contact-card {
+  border: 1px solid var(--cs-primary);
+  border-radius: var(--cs-radius-xl);
+  box-shadow: var(--cs-shadow-lg);
+}
+
+.owner-profile-box {
+  background: var(--cs-bg);
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-lg);
+}
