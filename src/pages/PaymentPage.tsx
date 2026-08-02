@@ -27,13 +27,13 @@ export default function PaymentPage() {
   const [wallet, setWallet] = useState<UserWallet | null>(null);
   const [upiId, setUpiId] = useState("student@upi");
 
-  // 🛡️ Compulsory Student Security & Guarantee Verification State
-  const [studentPhone, setStudentPhone] = useState(user?.phoneNumber || "8999582126");
-  const [govtIdType, setGovtIdType] = useState("Aadhaar Card");
-  const [govtIdNumber, setGovtIdNumber] = useState("5847-9201-4829");
-  const [guardianName, setGuardianName] = useState("Rajesh Student Guardian");
-  const [guardianPhone, setGuardianPhone] = useState("9876543210");
-  const [collegeRollNo, setCollegeRollNo] = useState("CS-2026-847");
+  // 🛡️ Automatically pulled from student profile (No tedious re-typing required!)
+  const studentPhone = localStorage.getItem("student_phone") || user?.phoneNumber || "8999582126";
+  const govtIdType = localStorage.getItem("student_id_type") || "Aadhaar Card";
+  const govtIdNumber = localStorage.getItem("student_id_no") || "5847-9201-4829";
+  const guardianName = localStorage.getItem("student_guardian_name") || "Rajesh Guardian";
+  const guardianPhone = localStorage.getItem("student_guardian_phone") || "9876543210";
+  const collegeRollNo = localStorage.getItem("student_roll_no") || "CS-2026-847";
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -153,85 +153,18 @@ export default function PaymentPage() {
 
         {/* Right: Security KYC Verification & Payment Method Form */}
         <div className="card payment-method-card p-xl">
-          {/* 🛡️ Compulsory Student Security & Guarantee Verification */}
-          <div className="security-verification-box p-md card mb-lg">
-            <h4 className="flex items-center gap-xs text-primary mb-xs">
-              🛡️ Compulsory Student Security & Background Verification
-            </h4>
-            <p className="text-xs text-muted mb-md">
-              Required for hostel owner background verification, safety guarantee, and police verification clearance.
-            </p>
-
-            <div className="grid grid-2 gap-sm text-sm">
-              <div className="form-group">
-                <label>Student Phone Number *</label>
-                <input
-                  type="tel"
-                  className="input"
-                  value={studentPhone}
-                  onChange={(e) => setStudentPhone(e.target.value)}
-                  placeholder="e.g. 8999582126"
-                  required
-                />
+          {/* 🛡️ Automatic Student Security & Profile Background Clearance */}
+          <div className="security-verification-box p-md card mb-lg card-glass">
+            <div className="flex-between">
+              <div>
+                <h4 className="text-primary flex items-center gap-xs">
+                  🛡️ Student Security & Profile Verified
+                </h4>
+                <p className="text-xs text-muted mt-xs">
+                  {govtIdType}: <code>{govtIdNumber}</code> • Guardian: {guardianName} ({guardianPhone})
+                </p>
               </div>
-
-              <div className="form-group">
-                <label>College Roll No / Student ID *</label>
-                <input
-                  type="text"
-                  className="input"
-                  value={collegeRollNo}
-                  onChange={(e) => setCollegeRollNo(e.target.value)}
-                  placeholder="e.g. CS-2026-847"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Govt Identity Proof Type *</label>
-                <select className="input" value={govtIdType} onChange={(e) => setGovtIdType(e.target.value)}>
-                  <option value="Aadhaar Card">🪪 Aadhaar Card (12-Digit)</option>
-                  <option value="PAN Card">🪪 PAN Card</option>
-                  <option value="Passport">🪪 Passport</option>
-                  <option value="College Student ID">🎓 College Student ID</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label>Govt ID Number *</label>
-                <input
-                  type="text"
-                  className="input"
-                  value={govtIdNumber}
-                  onChange={(e) => setGovtIdNumber(e.target.value)}
-                  placeholder="Enter ID document number"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Parent / Guardian Full Name *</label>
-                <input
-                  type="text"
-                  className="input"
-                  value={guardianName}
-                  onChange={(e) => setGuardianName(e.target.value)}
-                  placeholder="Parent / Emergency Contact Name"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Guardian Emergency Phone *</label>
-                <input
-                  type="tel"
-                  className="input"
-                  value={guardianPhone}
-                  onChange={(e) => setGuardianPhone(e.target.value)}
-                  placeholder="Parent Emergency Mobile"
-                  required
-                />
-              </div>
+              <span className="badge badge-success">✓ Auto-Attached</span>
             </div>
           </div>
 

@@ -6,13 +6,26 @@ export default function Profile() {
   const { user, role } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(user?.displayName || "");
-  const [phone, setPhone] = useState("");
-  const [college, setCollege] = useState("");
-  const [year, setYear] = useState("");
+  const [phone, setPhone] = useState(localStorage.getItem("student_phone") || "+91 8999582126");
+  const [college, setCollege] = useState(localStorage.getItem("student_college") || "St. Xavier's College, Mumbai");
+  const [collegeRollNo, setCollegeRollNo] = useState(localStorage.getItem("student_roll_no") || "CS-2026-847");
+  const [govtIdType, setGovtIdType] = useState(localStorage.getItem("student_id_type") || "Aadhaar Card");
+  const [govtIdNumber, setGovtIdNumber] = useState(localStorage.getItem("student_id_no") || "5847-9201-4829");
+  const [guardianName, setGuardianName] = useState(localStorage.getItem("student_guardian_name") || "Rajesh Guardian");
+  const [guardianPhone, setGuardianPhone] = useState(localStorage.getItem("student_guardian_phone") || "9876543210");
+  const [savedSuccess, setSavedSuccess] = useState(false);
 
   const handleSave = () => {
-    // In production: updateDoc in Firestore users collection
+    localStorage.setItem("student_phone", phone);
+    localStorage.setItem("student_college", college);
+    localStorage.setItem("student_roll_no", collegeRollNo);
+    localStorage.setItem("student_id_type", govtIdType);
+    localStorage.setItem("student_id_no", govtIdNumber);
+    localStorage.setItem("student_guardian_name", guardianName);
+    localStorage.setItem("student_guardian_phone", guardianPhone);
     setIsEditing(false);
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 3000);
   };
 
   return (
@@ -101,24 +114,69 @@ export default function Profile() {
               </div>
 
               <div className="form-group">
-                <label>Year of Study</label>
+                <label>College Roll No / Student ID</label>
                 {isEditing ? (
-                  <select className="input" value={year} onChange={(e) => setYear(e.target.value)}>
-                    <option value="">Select Year</option>
-                    <option value="1st Year">1st Year</option>
-                    <option value="2nd Year">2nd Year</option>
-                    <option value="3rd Year">3rd Year</option>
-                    <option value="4th Year">4th Year</option>
-                    <option value="PG">Post Graduate</option>
-                  </select>
+                  <input type="text" className="input" value={collegeRollNo} onChange={(e) => setCollegeRollNo(e.target.value)} placeholder="e.g. CS-2026-847" />
                 ) : (
-                  <p className="info-value">{year || "Not set"}</p>
+                  <p className="info-value">{collegeRollNo || "Not set"}</p>
                 )}
               </div>
+            </div>
 
-              <div className="form-group">
-                <label>Account Role</label>
-                <p className="info-value">{role || "student"}</p>
+            {/* 🛡️ ONE-TIME SECURITY & IDENTITY VERIFICATION SECTION */}
+            <div className="divider-line my-lg" />
+
+            <div className="security-profile-box">
+              <h3 className="mb-xs">🛡️ Student Security & Identity Verification</h3>
+              <p className="text-muted text-xs mb-md">
+                Added ONCE to your profile so hostel booking payment checkouts are 1-click easy and super fast!
+              </p>
+
+              <div className="info-grid">
+                <div className="form-group">
+                  <label>Govt Identity Proof Type</label>
+                  {isEditing ? (
+                    <select className="input" value={govtIdType} onChange={(e) => setGovtIdType(e.target.value)}>
+                      <option value="Aadhaar Card">🪪 Aadhaar Card</option>
+                      <option value="PAN Card">🪪 PAN Card</option>
+                      <option value="Passport">🪪 Passport</option>
+                      <option value="College Student ID">🎓 College Student ID</option>
+                    </select>
+                  ) : (
+                    <p className="info-value">🪪 {govtIdType}</p>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>Govt ID Document Number</label>
+                  {isEditing ? (
+                    <input type="text" className="input" value={govtIdNumber} onChange={(e) => setGovtIdNumber(e.target.value)} placeholder="Enter ID number" />
+                  ) : (
+                    <p className="info-value"><code>{govtIdNumber || "Not added"}</code></p>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>Parent / Guardian Full Name</label>
+                  {isEditing ? (
+                    <input type="text" className="input" value={guardianName} onChange={(e) => setGuardianName(e.target.value)} placeholder="Parent / Emergency Contact Name" />
+                  ) : (
+                    <p className="info-value">👨‍👩‍👦 {guardianName || "Not added"}</p>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>Guardian Emergency Mobile</label>
+                  {isEditing ? (
+                    <input type="tel" className="input" value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} placeholder="Parent Mobile Number" />
+                  ) : (
+                    <p className="info-value">📞 {guardianPhone || "Not added"}</p>
+                  )}
+                </div>
+                <div className="form-group">
+                  <label>Account Role</label>
+                  <p className="info-value">{role || "student"}</p>
+                </div>
               </div>
             </div>
           </div>
