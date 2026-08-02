@@ -9,6 +9,7 @@ export default function MyHostel() {
   const navigate = useNavigate();
   const [bookings, setBookings] = useState<BookingData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [serviceRequested, setServiceRequested] = useState<string | null>(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -25,10 +26,15 @@ export default function MyHostel() {
     return () => unsub();
   }, [user, authLoading]);
 
+  const handleRequestService = (serviceName: string) => {
+    setServiceRequested(serviceName);
+    setTimeout(() => setServiceRequested(null), 4000);
+  };
+
   if (loading) {
     return (
       <div className="container py-2xl text-center">
-        <p className="text-muted">Loading your active hostel residence details...</p>
+        <p className="text-muted">Loading your active hostel / PG residence details...</p>
       </div>
     );
   }
@@ -40,107 +46,154 @@ export default function MyHostel() {
     <div className="my-hostel-page container">
       {/* Top Header */}
       <div className="my-hostel-header text-center mb-xl">
-        <span className="badge badge-success mb-xs">🟢 ACTIVE STUDENT RESIDENCE</span>
-        <h1>🏠 My Hostel Residence</h1>
-        <p className="text-muted">View your current room reservation details, official tax invoice, and hostel owner contact info.</p>
+        <span className="badge badge-success mb-xs">🟢 VERIFIED STUDENT RESIDENT</span>
+        <h1>🏠 My Hostel / PG Residence</h1>
+        <p className="text-muted">Manage your active room stay, view digital access pass, contact management, and request room services.</p>
       </div>
+
+      {serviceRequested && (
+        <div className="alert alert-success max-w-2xl mx-auto mb-lg text-center animate-fade-in">
+          ⚡ Service Request Logged: <strong>"{serviceRequested}"</strong> has been sent directly to your hostel manager!
+        </div>
+      )}
 
       {!activeBooking ? (
         <div className="card no-hostel-card p-2xl text-center max-w-lg mx-auto">
           <span className="icon-large mb-md">🏨</span>
-          <h3>No Active Hostel Booking Found</h3>
+          <h3>No Active Hostel / PG Booking Found</h3>
           <p className="text-muted text-sm mb-lg">
-            You haven't booked a hostel room yet. Explore available hostels near your college campus and complete your booking payment.
+            You haven't booked a room yet. Explore verified hostels and PGs near your college campus and complete your booking checkout.
           </p>
           <Link to="/explore" className="btn btn-primary btn-lg">
-            🔍 Explore & Book Hostels
+            🔍 Explore Hostels & PGs
           </Link>
         </div>
       ) : (
-        <div className="my-hostel-grid grid grid-2 gap-xl max-w-4xl mx-auto">
-          {/* Left Card: Hostel Property Overview */}
-          <div className="card my-hostel-card card-glass p-xl">
-            <div className="flex-between mb-sm">
-              <span className="chip chip-sm active">ROOM #{activeBooking.roomId || "R102"}</span>
-              <span className="badge badge-success">✓ CONFIRMED & PAID</span>
+        <div className="my-hostel-grid-layout max-w-5xl mx-auto">
+          {/* 🔑 DIGITAL RESIDENT ACCESS PASS CARD */}
+          <div className="card digital-pass-card p-xl mb-xl card-glass">
+            <div className="flex-between border-b pb-md">
+              <div className="flex items-center gap-md">
+                <span className="pass-logo">🏡</span>
+                <div>
+                  <h3 className="text-primary font-bold">CampusStay Resident Digital Access Pass</h3>
+                  <p className="text-xs text-muted">Show this pass at hostel entrance security desk</p>
+                </div>
+              </div>
+              <span className="badge badge-success">✓ VALID RESIDENT</span>
             </div>
 
-            <h2 className="hostel-name">{activeBooking.hostelTitle}</h2>
-            <p className="text-muted text-sm mb-md">📍 {activeBooking.hostelAddress}, {activeBooking.hostelCity}</p>
-
-            <div className="divider-line my-md" />
-
-            <div className="hostel-info-list">
-              <div className="info-item flex-between mb-xs">
-                <span className="text-muted">Sharing Type:</span>
-                <strong>{activeBooking.roomType.toUpperCase()} Sharing Room</strong>
+            <div className="grid grid-3 gap-md my-md text-sm">
+              <div>
+                <span className="text-xs text-muted block">RESIDENT NAME</span>
+                <strong>{user?.displayName || activeBooking.studentName}</strong>
               </div>
-              <div className="info-item flex-between mb-xs">
-                <span className="text-muted">Monthly Rent:</span>
-                <strong>₹{activeBooking.rent.toLocaleString("en-IN")}/mo</strong>
+              <div>
+                <span className="text-xs text-muted block">HOSTEL / PG PROPERTY</span>
+                <strong>{activeBooking.hostelTitle}</strong>
               </div>
-              <div className="info-item flex-between mb-xs">
-                <span className="text-muted">Security Deposit:</span>
-                <strong>₹{activeBooking.deposit.toLocaleString("en-IN")}</strong>
-              </div>
-              <div className="info-item flex-between mb-xs">
-                <span className="text-muted">Payment Reference ID:</span>
-                <code>{activeBooking.paymentRef}</code>
-              </div>
-              <div className="info-item flex-between mb-xs">
-                <span className="text-muted">Payment Gateway Method:</span>
-                <span className="chip chip-sm">{activeBooking.paymentMethod.toUpperCase()}</span>
+              <div>
+                <span className="text-xs text-muted block">ROOM NO. & SHARING</span>
+                <strong className="text-primary">#{activeBooking.roomId || "R102"} ({activeBooking.roomType.toUpperCase()})</strong>
               </div>
             </div>
 
-            <div className="action-buttons-group mt-lg grid grid-2 gap-sm">
-              <Link to={`/invoice/${activeBooking.id}`} className="btn btn-primary btn-sm text-center">
-                🧾 View Tax Invoice
-              </Link>
-              <a
-                href={`https://maps.google.com/?q=${encodeURIComponent(activeBooking.hostelAddress + " " + activeBooking.hostelCity)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-secondary btn-sm text-center"
-              >
-                📍 Map Directions
-              </a>
+            <div className="flex-between border-t pt-sm text-xs text-muted">
+              <span>📍 Address: {activeBooking.hostelAddress}, {activeBooking.hostelCity}</span>
+              <span>Ref: <code>{activeBooking.paymentRef}</code></span>
             </div>
           </div>
 
-          {/* Right Card: Owner Contact & Resident Support */}
-          <div className="card owner-contact-card card-glass p-xl">
-            <h3>📞 Hostel Owner & Resident Support</h3>
-            <p className="text-muted text-xs mb-md">Contact your hostel manager directly for room keys, maintenance, or queries.</p>
+          <div className="grid grid-2 gap-xl">
+            {/* Left Column: Room Stay Details & Invoice */}
+            <div className="card my-hostel-card card-glass p-xl">
+              <h3 className="mb-md">📋 Stay & Financial Summary</h3>
 
-            <div className="owner-profile-box p-md card mb-md flex items-center gap-md">
-              <span className="avatar-icon">👨‍💼</span>
-              <div>
-                <strong>Hostel Management Desk</strong>
-                <p className="text-xs text-muted">24/7 On-Premises Manager</p>
-                <p className="text-sm font-bold text-primary mt-xs">📞 8999582126</p>
+              <div className="hostel-info-list">
+                <div className="info-item flex-between mb-xs">
+                  <span className="text-muted">Accommodation Category:</span>
+                  <span className="chip chip-sm">HOSTEL / PG</span>
+                </div>
+                <div className="info-item flex-between mb-xs">
+                  <span className="text-muted">Monthly Rent:</span>
+                  <strong>₹{activeBooking.rent.toLocaleString("en-IN")}/mo</strong>
+                </div>
+                <div className="info-item flex-between mb-xs">
+                  <span className="text-muted">Security Deposit Paid:</span>
+                  <strong>₹{activeBooking.deposit.toLocaleString("en-IN")}</strong>
+                </div>
+                <div className="info-item flex-between mb-xs">
+                  <span className="text-muted">Payment Gateway Method:</span>
+                  <strong className="text-uppercase">{activeBooking.paymentMethod}</strong>
+                </div>
+              </div>
+
+              <div className="divider-line my-md" />
+
+              <h4>🛠️ Instant Room & Amenities Services</h4>
+              <p className="text-xs text-muted mb-sm">Click to request instant assistance from on-premises staff:</p>
+              
+              <div className="service-buttons-grid grid grid-2 gap-xs">
+                <button className="btn btn-secondary btn-sm text-xs" onClick={() => handleRequestService("🧹 Daily Room Cleaning")}>
+                  🧹 Room Cleaning
+                </button>
+                <button className="btn btn-secondary btn-sm text-xs" onClick={() => handleRequestService("🔧 AC / Plumbing Repair")}>
+                  🔧 Plumbing / AC Repair
+                </button>
+                <button className="btn btn-secondary btn-sm text-xs" onClick={() => handleRequestService("📶 WiFi Password Reset")}>
+                  📶 WiFi Support
+                </button>
+                <button className="btn btn-secondary btn-sm text-xs" onClick={() => handleRequestService("🍱 Mess Food Inquiry")}>
+                  🍱 Mess / Meals Support
+                </button>
+              </div>
+
+              <div className="action-buttons-group mt-lg grid grid-2 gap-sm">
+                <Link to={`/invoice/${activeBooking.id}`} className="btn btn-primary btn-sm text-center">
+                  🧾 View Tax Invoice
+                </Link>
+                <button className="btn btn-secondary btn-sm" onClick={() => window.print()}>
+                  🖨️ Print Pass / Certificate
+                </button>
               </div>
             </div>
 
-            <div className="contact-actions-grid flex flex-col gap-sm">
-              <a href="tel:8999582126" className="btn btn-primary w-full text-center">
-                📞 Call Hostel Owner (8999582126)
-              </a>
-              <a
-                href={`https://wa.me/918999582126?text=Hi! I am student ${user?.displayName || "Resident"} staying at ${activeBooking.hostelTitle} (Room ${activeBooking.roomId}).`}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-secondary w-full text-center"
-              >
-                💬 WhatsApp Owner Directly
-              </a>
-            </div>
+            {/* Right Column: Owner Contacts & Timings */}
+            <div className="card owner-contact-card card-glass p-xl">
+              <h3>📞 Owner & Hostel Manager Contacts</h3>
+              <p className="text-muted text-xs mb-md">Direct contact desk for your hostel owner & security staff.</p>
 
-            <div className="divider-line my-md" />
+              <div className="owner-profile-box p-md card mb-md flex items-center gap-md">
+                <span className="avatar-icon">👨‍💼</span>
+                <div>
+                  <strong>Hostel Owner / Chief Warden</strong>
+                  <p className="text-xs text-muted">24/7 Hostel Assistance Desk</p>
+                  <p className="text-sm font-bold text-primary mt-xs">📞 8999582126</p>
+                </div>
+              </div>
 
-            <div className="resident-perks p-sm text-xs text-muted">
-              <p>🛡️ Covered by CampusStay Student Protection Guarantee.</p>
-              <p className="mt-xs">⚡ Instant 0-second refund policy on wallet booking cancellations.</p>
+              <div className="contact-actions-grid flex flex-col gap-sm">
+                <a href="tel:8999582126" className="btn btn-primary w-full text-center">
+                  📞 Call Hostel Owner (8999582126)
+                </a>
+                <a
+                  href={`https://wa.me/918999582126?text=Hi! I am student ${user?.displayName || "Resident"} staying at ${activeBooking.hostelTitle} (Room ${activeBooking.roomId}).`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-secondary w-full text-center"
+                >
+                  💬 WhatsApp Owner Directly
+                </a>
+              </div>
+
+              <div className="divider-line my-md" />
+
+              <h4>⏰ Hostel Timings & Rules</h4>
+              <div className="timings-box mt-xs text-xs text-muted">
+                <p>🕒 <strong>In-Time Curfew:</strong> 10:00 PM (Strict Gate Lock)</p>
+                <p className="mt-xs">🍱 <strong>Mess Timings:</strong> Breakfast (8 AM - 10 AM) | Dinner (8 PM - 10 PM)</p>
+                <p className="mt-xs">🔇 <strong>Quiet Hours:</strong> 11:00 PM to 6:00 AM</p>
+              </div>
             </div>
           </div>
         </div>

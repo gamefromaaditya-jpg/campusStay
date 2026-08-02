@@ -9,6 +9,17 @@
   color: var(--cs-primary);
 }
 
+.digital-pass-card {
+  background: linear-gradient(135deg, rgba(108, 92, 231, 0.12), rgba(0, 184, 148, 0.08));
+  border: 2px solid var(--cs-primary);
+  border-radius: var(--cs-radius-xl);
+  box-shadow: var(--cs-shadow-xl);
+}
+
+.pass-logo {
+  font-size: 2.5rem;
+}
+
 .no-hostel-card {
   background: var(--cs-bg-card);
   border: 1px solid var(--cs-border);
@@ -35,4 +46,8 @@
   background: var(--cs-bg);
   border: 1px solid var(--cs-border);
   border-radius: var(--cs-radius-lg);
+}
+
+.service-buttons-grid button {
+  padding: 10px;
 }
