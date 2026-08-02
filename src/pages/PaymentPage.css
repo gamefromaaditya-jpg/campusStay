@@ -1,0 +1,41 @@
+.payment-page {
+  padding-top: var(--cs-space-xl);
+  padding-bottom: var(--cs-space-3xl);
+}
+
+.payment-options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cs-space-sm);
+}
+
+.payment-option-box {
+  display: flex;
+  align-items: center;
+  gap: var(--cs-space-md);
+  padding: var(--cs-space-md);
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-lg);
+  cursor: pointer;
+  transition: all var(--cs-transition);
+}
+
+.payment-option-box:hover,
+.payment-option-box.selected {
+  border-color: var(--cs-primary);
+  background: rgba(108, 92, 231, 0.06);
+}
+
+.option-icon {
+  font-size: 1.6rem;
+}
+
+.total-row {
+  font-size: 1.15rem;
+}
+
+.total-price {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--cs-primary);
+}

@@ -28,7 +28,7 @@ export interface BookingData {
   rent: number;
   deposit: number;
   totalPaid: number;
-  paymentMethod: "wallet" | "upi" | "card";
+  paymentMethod: "wallet" | "upi" | "card" | "netbanking" | "razorpay";
   paymentRef: string;
   status: "confirmed" | "pending" | "cancelled";
   createdAt?: unknown;
