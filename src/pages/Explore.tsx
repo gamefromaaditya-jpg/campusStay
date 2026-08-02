@@ -225,6 +225,18 @@ export default function Explore() {
           >
             🎛️ Filters {activeFilterCount > 0 && <span className="filter-count-badge">{activeFilterCount}</span>}
           </button>
+
+          {/* 🧹 Clear All Filters Option */}
+          {(search || city !== "All" || collegeFilter !== "all" || genderFilter !== "all" || maxPrice < 25000 || selectedAmenity.length > 0) && (
+            <button
+              type="button"
+              className="btn btn-ghost text-error clear-filters-top-btn"
+              onClick={resetFilters}
+              title="Clear all search keywords, city selections, and filters"
+            >
+              🧹 Clear
+            </button>
+          )}
         </div>
       </div>
 
@@ -313,10 +325,13 @@ export default function Explore() {
       {/* Listings Main Grid */}
       <main className="explore-main-full">
         {filtered.length === 0 ? (
-            <div className="no-results card">
+            <div className="no-results card p-xl text-center">
               <span className="no-results-icon">🔎</span>
-              <h3>No Hostels Found</h3>
-              <p className="text-muted">Try adjusting your filters or searching another city</p>
+              <h3>No Hostels Found Matching Filters</h3>
+              <p className="text-muted text-sm">Try searching another college or clearing your budget/gender filters.</p>
+              <button type="button" className="btn btn-primary mt-md" onClick={resetFilters}>
+                🔄 Clear All Filters & Show All Hostels
+              </button>
             </div>
           ) : (
             <div className="grid grid-2">
