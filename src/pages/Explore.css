@@ -100,9 +100,15 @@
 
 .standalone-search-grid {
   display: grid;
-  grid-template-columns: 2fr 1.2fr 1.5fr auto;
+  grid-template-columns: 2fr 1fr 1.5fr auto;
   gap: var(--cs-space-md);
   align-items: center;
+}
+
+@media (max-width: 768px) {
+  .standalone-search-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .search-input-wrapper,

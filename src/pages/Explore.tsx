@@ -179,16 +179,15 @@ export default function Explore() {
         <p className="text-muted">Showing {filtered.length} verified accommodations live for students</p>
       </div>
 
-      {/* 🔍 STANDALONE TOP SEARCH BAR (Separate from Filters) */}
+      {/* 🔍 STANDALONE TOP SEARCH BAR (Upgraded with icons & alignment) */}
       <div className="card search-bar-standalone card-glass p-md mb-lg">
         <div className="standalone-search-grid">
-          {/* Keyword & College Search (Uiverse.io Modern Gradient Search Bar) */}
-          <div className="InputContainer search-input-wrapper">
+          {/* Keyword & College Search */}
+          <div className="search-input-wrapper">
+            <span className="search-icon-prefix">🔍</span>
             <input
               placeholder="Search by College Name, Street or Hostel..."
-              id="input"
-              className="input"
-              name="text"
+              className="input search-main-input"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -211,7 +210,7 @@ export default function Explore() {
 
           {/* College Quick Dropdown */}
           <div className="search-select-wrapper">
-            <span className="select-icon-prefix">🏫</span>
+            <span className="select-icon-prefix">🎓</span>
             <select className="input search-select" value={collegeFilter} onChange={(e) => setCollegeFilter(e.target.value)}>
               <option value="all">All College Campuses</option>
               {collegesList.map((c) => (
@@ -221,6 +220,18 @@ export default function Explore() {
               ))}
             </select>
           </div>
+
+          {/* Clear Reset Option */}
+          {(search || city !== "All" || collegeFilter !== "all") && (
+            <button
+              type="button"
+              className="btn btn-ghost text-error px-md"
+              onClick={resetFilters}
+              title="Reset Search & Filters"
+            >
+              🧹 Clear
+            </button>
+          )}
         </div>
       </div>
       <main className="explore-main-full">
