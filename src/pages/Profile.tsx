@@ -353,9 +353,6 @@ export default function Profile() {
                       <div>
                         <div className="flex items-center gap-xs">
                           <strong className="text-md">{enq.hostelTitle}</strong>
-                          <span className={`badge ${enq.status === "pending" ? "badge-warning" : enq.status === "replied" ? "badge-success" : "badge-secondary"}`}>
-                            {enq.status === "pending" ? "⏳ AWAITING OWNER REPLY" : enq.status === "replied" ? "✅ REPLIED BY OWNER" : enq.status.toUpperCase()}
-                          </span>
                         </div>
                         <span className="text-xs text-muted block mt-2xs">
                           🛏️ {enq.sharingType} Occupancy • Preferred Move-in: <strong>{enq.preferredMoveInDate}</strong>

@@ -141,7 +141,7 @@ export default function Dashboard() {
             onClick={() => setActiveTab(tab)}
           >
             {tab === "enquiries"
-              ? `📩 Enquiries (${enquiries.filter((e) => e.status === "pending").length})`
+              ? `📩 Enquiries (${enquiries.length})`
               : tab === "overview"
               ? "📊 Overview"
               : tab === "hostels"
@@ -337,7 +337,6 @@ export default function Dashboard() {
                       <th>Hostel & Preference</th>
                       <th>Move-in Date</th>
                       <th>Message / Inquiry</th>
-                      <th>Status</th>
                       <th>Owner Response</th>
                     </tr>
                   </thead>
@@ -355,11 +354,6 @@ export default function Dashboard() {
                         </td>
                         <td><span className="badge badge-primary">{enq.preferredMoveInDate}</span></td>
                         <td><p className="text-xs text-muted max-w-xs">{enq.message}</p></td>
-                        <td>
-                          <span className={`badge ${enq.status === "pending" ? "badge-warning" : enq.status === "replied" ? "badge-success" : "badge-secondary"}`}>
-                            {enq.status.toUpperCase()}
-                          </span>
-                        </td>
                         <td>
                           <div className="flex gap-xs">
                             <a
