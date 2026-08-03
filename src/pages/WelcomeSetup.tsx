@@ -175,20 +175,6 @@ export default function WelcomeSetup() {
               </div>
             </div>
 
-            <div className="form-group mt-md">
-              <label>Choose Profile Avatar</label>
-              <div className="avatar-options-row flex gap-md mt-xs">
-                {avatarOptions.map((url, i) => (
-                  <img
-                    key={url}
-                    src={url}
-                    alt={`Avatar ${i}`}
-                    className={`avatar-pick-img ${avatarIndex === i ? "active" : ""}`}
-                    onClick={() => setAvatarIndex(i)}
-                  />
-                ))}
-              </div>
-            </div>
 
             <div className="flex-end mt-xl">
               <button className="btn btn-primary btn-lg" onClick={handleNextStep}>
