@@ -376,6 +376,68 @@ input, select, textarea { font-family: inherit; }
   color: #FFFFFF;
 }
 
+/* ── Uiverse.io Design System Components ── */
+.uiverse-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.938rem;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.uiverse-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(108, 92, 231, 0.45);
+}
+
+.uiverse-btn:active {
+  transform: translateY(0);
+}
+
+.uiverse-card {
+  background: var(--cs-glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--cs-border-strong);
+  border-radius: var(--cs-radius-xl);
+  box-shadow: var(--cs-shadow-md);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.uiverse-card:hover {
+  border-color: var(--cs-primary);
+  box-shadow: var(--cs-shadow-xl), 0 0 20px rgba(108, 92, 231, 0.15);
+}
+
+.uiverse-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(108, 92, 231, 0.1);
+  color: var(--cs-primary);
+  border: 1px solid rgba(108, 92, 231, 0.2);
+}
+
+.uiverse-badge-success {
+  background: rgba(0, 184, 148, 0.1);
+  color: #00b894;
+  border-color: rgba(0, 184, 148, 0.2);
+}
+
 /* Text */
 .text-sm { font-size: 0.813rem; }
 .text-base { font-size: 0.938rem; }
