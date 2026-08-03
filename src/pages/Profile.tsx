@@ -114,6 +114,11 @@ export default function Profile() {
 
   return (
     <div className="profile-page container">
+      <div className="mb-md">
+        <button className="btn btn-secondary btn-sm flex items-center gap-xs" onClick={() => navigate(-1)}>
+          ← Back
+        </button>
+      </div>
       {savedSuccess && (
         <div className="alert alert-success mb-md max-w-lg mx-auto text-center animate-fade-in">
           ✓ Profile and Security Verification saved successfully!
@@ -345,29 +350,6 @@ export default function Profile() {
               </div>
             </div>
           )}
-
-          {/* Quick Shortcuts */}
-          <div className="card quick-actions-card p-lg mt-lg">
-            <h3>Quick Navigation</h3>
-            <div className="quick-actions-grid grid grid-4 gap-sm mt-sm">
-              <Link to="/my-hostel" className="quick-action-btn card p-sm text-center">
-                <span className="qa-icon block text-xl mb-xs">🏠</span>
-                <span className="text-xs">My Hostel</span>
-              </Link>
-              <Link to="/bookings" className="quick-action-btn card p-sm text-center">
-                <span className="qa-icon block text-xl mb-xs">📋</span>
-                <span className="text-xs">Bookings</span>
-              </Link>
-              <Link to="/favorites" className="quick-action-btn card p-sm text-center">
-                <span className="qa-icon block text-xl mb-xs">❤️</span>
-                <span className="text-xs">Wishlist</span>
-              </Link>
-              <Link to="/wallet" className="quick-action-btn card p-sm text-center">
-                <span className="qa-icon block text-xl mb-xs">💳</span>
-                <span className="text-xs">Wallet</span>
-              </Link>
-            </div>
-          </div>
         </div>
       </div>
     </div>
