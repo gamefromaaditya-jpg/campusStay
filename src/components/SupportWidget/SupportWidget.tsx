@@ -75,15 +75,23 @@ export default function SupportWidget() {
       {isOpen && (
         <div className="support-chat-window card">
           {/* Header */}
-          <div className="support-window-header">
-            <div className="support-agent-info">
+          <div className="support-window-header flex-between items-center">
+            <div className="support-agent-info flex items-center gap-xs">
               <span className="support-avatar">🎧</span>
               <div>
-                <strong>CampusStay Admin Support</strong>
-                <span className="support-status text-xs">🟢 Online • Usually replies in minutes</span>
+                <strong>CampusStay Support Desk</strong>
+                <span className="support-status text-xs block">🟢 Online • Helpline: 8999582126</span>
               </div>
             </div>
-            <button className="btn-icon" onClick={() => setIsOpen(false)}>✕</button>
+            <div className="flex items-center gap-xs">
+              <a href="tel:8999582126" className="btn btn-secondary btn-xs" title="Call Support 8999582126">
+                📞 Call
+              </a>
+              <a href="https://wa.me/918999582126" target="_blank" rel="noreferrer" className="btn btn-success btn-xs" title="WhatsApp 8999582126">
+                💬 WA
+              </a>
+              <button className="btn-icon" onClick={() => setIsOpen(false)}>✕</button>
+            </div>
           </div>
 
           {/* Chat Body */}

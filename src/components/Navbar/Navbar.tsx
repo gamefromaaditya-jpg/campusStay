@@ -38,9 +38,9 @@ export default function Navbar() {
         </div>
 
         <div className="navbar-actions">
-          <a href="tel:+918999582126" className="btn btn-secondary btn-sm nav-call-btn" title="Click to call Admin Support">
-            📞 8999582126
-          </a>
+          <Link to="/support" className="btn btn-secondary btn-sm nav-support-link" title="Customer Support & Help Desk">
+            🎧 Support
+          </Link>
 
           <button
             className="btn-icon theme-toggle"

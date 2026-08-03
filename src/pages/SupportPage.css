@@ -1,0 +1,151 @@
+.support-page {
+  position: relative;
+  padding-top: var(--cs-space-2xl);
+  padding-bottom: var(--cs-space-3xl);
+  overflow: hidden;
+}
+
+.glow-light {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  opacity: 0.25;
+  z-index: 0;
+}
+
+.glow-1 {
+  width: 400px;
+  height: 400px;
+  top: -50px;
+  left: -50px;
+  background: var(--cs-primary);
+}
+
+.glow-2 {
+  width: 350px;
+  height: 350px;
+  bottom: 50px;
+  right: -50px;
+  background: #00b894;
+}
+
+.support-hero {
+  position: relative;
+  z-index: 1;
+}
+
+.support-status-badge {
+  border-radius: var(--cs-radius-full);
+}
+
+.pulse-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #00b894;
+  box-shadow: 0 0 10px #00b894;
+  animation: pulse-ring 1.5s infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(0, 184, 148, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(0, 184, 148, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(0, 184, 148, 0);
+  }
+}
+
+.support-title {
+  font-size: 2.8rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--cs-text) 0%, var(--cs-primary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: var(--cs-space-sm);
+}
+
+.support-subtitle {
+  font-size: 1.1rem;
+}
+
+.support-channel-card {
+  position: relative;
+  z-index: 1;
+  transition: transform var(--cs-transition), box-shadow var(--cs-transition);
+}
+
+.glow-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--cs-shadow-lg), 0 0 25px rgba(108, 92, 231, 0.2);
+}
+
+.channel-icon-bg {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--cs-radius-lg);
+  background: rgba(108, 92, 231, 0.12);
+  color: var(--cs-primary);
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.whatsapp-bg {
+  background: rgba(0, 184, 148, 0.12);
+  color: #00b894;
+}
+
+.email-bg {
+  background: rgba(225, 112, 85, 0.12);
+  color: #e17055;
+}
+
+.support-number-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed var(--cs-border);
+}
+
+.active-faq {
+  border-color: var(--cs-primary);
+  background: rgba(108, 92, 231, 0.08);
+}
+
+.faq-card {
+  transition: all var(--cs-transition);
+}
+
+.faq-card:hover {
+  border-color: var(--cs-primary);
+}
+
+.faq-chevron {
+  font-size: 0.9rem;
+}
+
+.support-main-grid {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .support-title {
+    font-size: 2.1rem;
+  }
+
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .support-main-grid {
+    grid-template-columns: 1fr;
+  }
+}

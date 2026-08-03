@@ -18,6 +18,7 @@ import WalletPage from "./pages/WalletPage";
 import PaymentPage from "./pages/PaymentPage";
 import InvoicePage from "./pages/InvoicePage";
 import MyHostel from "./pages/MyHostel";
+import SupportPage from "./pages/SupportPage";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route path="/explore" element={<Explore />} />
+                <Route path="/support" element={<SupportPage />} />
                 <Route path="/favorites" element={<Favorites />} />
                 <Route path="/wallet" element={<WalletPage />} />
                 <Route path="/my-hostel" element={<MyHostel />} />
