@@ -8,7 +8,7 @@
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  grid-template-columns: 2.5fr 1fr;
   gap: var(--cs-space-2xl);
 }
 

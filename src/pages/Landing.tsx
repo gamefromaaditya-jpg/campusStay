@@ -170,14 +170,11 @@ export default function Landing() {
 
       {/* Featured Section */}
       <section className="featured-section container">
-        <div className="section-header flex-between">
+        <div className="section-header">
           <div>
             <h2 className="text-2xl font-bold">Top Verified Hostels Near You</h2>
             <p className="text-muted">Hand-picked student accommodations with zero brokerage</p>
           </div>
-          <button onClick={() => handleProtectedAction('/explore')} className="btn btn-secondary btn-sm">
-            View All Hostels →
-          </button>
         </div>
 
         <div className="grid grid-3 mt-lg">

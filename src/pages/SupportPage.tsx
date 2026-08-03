@@ -1,7 +1,4 @@
 import { useState } from "react";
-import { useAuth } from "../context/AuthContext";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { db } from "../config/firebase";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./SupportPage.css";
 
@@ -42,45 +39,7 @@ const FAQS: FAQItem[] = [
 ];
 
 export default function SupportPage() {
-  const { user } = useAuth();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  // Ticket Form State
-  const [category, setCategory] = useState("Booking Issue");
-  const [subject, setSubject] = useState("");
-  const [description, setDescription] = useState("");
-  const [contactPhone, setContactPhone] = useState(user?.phoneNumber || "8999582126");
-  const [submitting, setSubmitting] = useState(false);
-  const [ticketSuccess, setTicketSuccess] = useState(false);
-
-  const handleSubmitTicket = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!description.trim()) return;
-
-    setSubmitting(true);
-    try {
-      await addDoc(collection(db, "complaints"), {
-        userId: user?.uid || "guest",
-        userName: user?.displayName || "Guest Student",
-        userEmail: user?.email || "guest@campusstay.com",
-        contactPhone,
-        category,
-        subject,
-        description,
-        status: "open",
-        createdAt: serverTimestamp(),
-      });
-
-      setTicketSuccess(true);
-      setSubject("");
-      setDescription("");
-      setTimeout(() => setTicketSuccess(false), 5000);
-    } catch (err) {
-      alert("Ticket submitted successfully! Our support team will call you at " + contactPhone);
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   return (
     <div className="support-page container">
@@ -104,7 +63,7 @@ export default function SupportPage() {
       </div>
 
       {/* 🚀 DIRECT CALL & WHATSAPP SUPPORT CARDS */}
-      <div className="grid grid-3 gap-lg mb-2xl">
+      <div className="grid grid-2 gap-lg mb-2xl max-w-4xl mx-auto">
         {/* Voice Call Card */}
         <div className="card support-channel-card card-glass p-xl text-center glow-hover">
           <div className="channel-icon-bg mx-auto mb-md">
@@ -145,121 +104,36 @@ export default function SupportPage() {
             <WhatsAppIcon size={20} color="#FFFFFF" /> Chat on WhatsApp
           </a>
         </div>
-
-        {/* Priority Email Card */}
-        <div className="card support-channel-card card-glass p-xl text-center glow-hover">
-          <div className="channel-icon-bg email-bg mx-auto mb-md">
-            📧
-          </div>
-          <h3>Priority Email Desk</h3>
-          <p className="text-muted text-xs mb-md">Send detailed inquiries, documents, or refund claims.</p>
-
-          <div className="support-number-box p-md card mb-md">
-            <span className="text-xs text-muted block text-uppercase">Support Email</span>
-            <strong className="support-email text-primary text-md">support@campusstay.com</strong>
-          </div>
-
-          <a href="mailto:support@campusstay.com" className="btn btn-secondary btn-block btn-lg flex items-center justify-center gap-xs">
-            📧 Send Email Ticket
-          </a>
-        </div>
       </div>
 
-      <div className="grid grid-2 gap-2xl support-main-grid">
-        {/* Left: Interactive FAQ Accordion */}
-        <div className="support-faq-section">
+      {/* Interactive FAQ Accordion */}
+      <div className="support-faq-section max-w-3xl mx-auto mt-xl">
+        <div className="text-center mb-lg">
           <h2 className="mb-xs">❓ Frequently Asked Questions</h2>
-          <p className="text-muted text-sm mb-lg">Quick answers to common questions about bookings, refunds, and room safety.</p>
-
-          <div className="faq-accordion flex flex-col gap-sm">
-            {FAQS.map((faq, idx) => (
-              <div
-                key={idx}
-                className={`card faq-card card-glass p-md cursor-pointer transition-all ${openFaqIndex === idx ? "active-faq" : ""}`}
-                onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-              >
-                <div className="faq-question flex-between items-center">
-                  <span className="font-bold text-md flex items-center gap-xs">
-                    <span>{faq.icon}</span> {faq.q}
-                  </span>
-                  <span className="faq-chevron text-primary">{openFaqIndex === idx ? "➖" : "➕"}</span>
-                </div>
-
-                {openFaqIndex === idx && (
-                  <div className="faq-answer text-muted text-sm mt-sm pt-sm border-t animate-fade-in">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <p className="text-muted text-sm">Quick answers to common questions about bookings, refunds, and room safety.</p>
         </div>
 
-        {/* Right: Raise Support Ticket Form */}
-        <div className="support-ticket-section">
-          <div className="card card-glass p-xl">
-            <h2 className="mb-xs">📋 Raise a Priority Support Ticket</h2>
-            <p className="text-muted text-sm mb-lg">Submit a ticket and our support team will call you within 15 minutes.</p>
-
-            {ticketSuccess && (
-              <div className="alert alert-success mb-md animate-fade-in">
-                ✓ Ticket submitted successfully! Our representative will call you at <strong>{contactPhone}</strong> shortly.
-              </div>
-            )}
-
-            <form onSubmit={handleSubmitTicket} className="flex flex-col gap-md">
-              <div className="form-group">
-                <label>Select Query Category *</label>
-                <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
-                  <option value="Booking Issue">🏨 Room Booking Issue</option>
-                  <option value="Payment / Wallet Refund">💳 Payment / Wallet Refund</option>
-                  <option value="Hostel Maintenance">🧹 Room Service & Maintenance</option>
-                  <option value="Hostel Owner Complaint">🚨 Hostel Owner Complaint</option>
-                  <option value="General Query">💬 General Inquiry</option>
-                </select>
+        <div className="faq-accordion flex flex-col gap-sm">
+          {FAQS.map((faq, idx) => (
+            <div
+              key={idx}
+              className={`card faq-card card-glass p-md cursor-pointer transition-all ${openFaqIndex === idx ? "active-faq" : ""}`}
+              onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
+            >
+              <div className="faq-question flex-between items-center">
+                <span className="font-bold text-md flex items-center gap-xs">
+                  <span>{faq.icon}</span> {faq.q}
+                </span>
+                <span className="faq-chevron text-primary">{openFaqIndex === idx ? "➖" : "➕"}</span>
               </div>
 
-              <div className="form-group">
-                <label>Contact Phone Number *</label>
-                <input
-                  type="tel"
-                  className="input"
-                  value={contactPhone}
-                  onChange={(e) => setContactPhone(e.target.value)}
-                  placeholder="Your 10-digit mobile number"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Subject / Brief Summary *</label>
-                <input
-                  type="text"
-                  className="input"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="e.g. Issue with room booking confirmation"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Detailed Explanation *</label>
-                <textarea
-                  className="input textarea"
-                  rows={4}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe your issue or query in detail..."
-                  required
-                />
-              </div>
-
-              <button type="submit" className="btn btn-primary btn-lg btn-block mt-xs" disabled={submitting}>
-                {submitting ? "⏳ Submitting Ticket..." : "🚀 Submit Priority Ticket"}
-              </button>
-            </form>
-          </div>
+              {openFaqIndex === idx && (
+                <div className="faq-answer text-muted text-sm mt-sm pt-sm border-t animate-fade-in">
+                  {faq.a}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </div>
