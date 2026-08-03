@@ -36,7 +36,6 @@ export default function Footer() {
           <div className="footer-col">
             <h4 className="footer-heading">Quick Links</h4>
             <ul className="footer-links">
-              <li><Link to="/explore">🔍 Explore Hostels</Link></li>
               <li><Link to="/support">🎧 Customer Support</Link></li>
               <li><Link to="/profile">👤 Student Profile</Link></li>
               <li><Link to="/my-hostel">🏠 Digital Resident Pass</Link></li>

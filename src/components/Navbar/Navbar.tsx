@@ -59,7 +59,7 @@ export default function Navbar() {
 
         {!isLoginPage && (
           <div className="navbar-links">
-            <Link to="/explore" className="nav-link">Explore</Link>
+            {location.pathname !== "/" && <Link to="/explore" className="nav-link">Explore</Link>}
             {user && <Link to="/favorites" className="nav-link">Wishlist</Link>}
             {user && <Link to="/wallet" className="nav-link">💳 Wallet</Link>}
             {user && (role === "student" || isAdmin) && <Link to="/bookings" className="nav-link">Bookings</Link>}
