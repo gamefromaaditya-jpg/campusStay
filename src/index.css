@@ -439,6 +439,64 @@ input, select, textarea { font-family: inherit; }
   border-radius: var(--cs-radius-sm);
 }
 
+/* ── From Uiverse.io by Shoh2008 - Location Marker Pin Loader ── */
+.location-marker-loader {
+  width: 36px;
+  height: 36px;
+  display: inline-block;
+  margin: 10px auto;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.location-marker-loader::after {
+  content: '';
+  width: 30px;
+  height: 30px;
+  left: 3px;
+  bottom: 3px;
+  position: absolute;
+  border-radius: 50% 50% 0;
+  border: 10px solid var(--cs-primary, #6C5CE7);
+  transform: rotate(45deg) translate(0, 0);
+  box-sizing: border-box;
+  animation: animMarker 0.4s ease-in-out infinite alternate;
+}
+
+.location-marker-loader::before {
+  content: '';
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: auto;
+  top: 130%;
+  width: 18px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(108, 92, 231, 0.25);
+  animation: animShadow 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes animMarker {
+  0% {
+    transform: rotate(45deg) translate(4px, 4px);
+  }
+  100% {
+    transform: rotate(45deg) translate(-4px, -4px);
+  }
+}
+
+@keyframes animShadow {
+  0% {
+    transform: scale(0.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }

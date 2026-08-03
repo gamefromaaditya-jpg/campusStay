@@ -329,7 +329,12 @@ export default function Explore() {
 
       {/* Listings Main Grid */}
       <main className="explore-main-full">
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="text-center p-2xl">
+            <span className="location-marker-loader mb-md" />
+            <p className="text-muted text-sm mt-md">Finding best verified hostels near campus...</p>
+          </div>
+        ) : filtered.length === 0 ? (
             <div className="no-results card p-xl text-center">
               <span className="no-results-icon">🔎</span>
               <h3>No Hostels Found Matching Filters</h3>
