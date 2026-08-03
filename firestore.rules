@@ -92,5 +92,16 @@ service cloud.firestore {
       allow read, create, update: if isAuth();
       allow delete: if false;
     }
+
+    // ── Admin Managed Colleges ──
+    match /colleges/{collegeId} {
+      allow read: if true;
+      allow write: if isAuth();
+    }
+
+    // ── Student Complaints ──
+    match /complaints/{complaintId} {
+      allow read, write: if isAuth();
+    }
   }
 }
