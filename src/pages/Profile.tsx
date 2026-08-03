@@ -269,9 +269,9 @@ export default function Profile() {
               {/* 🛡️ ONE-TIME SECURITY & IDENTITY VERIFICATION SECTION */}
               <div className="divider-line my-lg" />
 
-              <div className="security-profile-box">
-                <h3 className="mb-xs text-primary flex items-center gap-xs">
-                  🛡️ Student Security & Identity Clearance
+              <div className="security-profile-box card p-lg card-glass border">
+                <h3 className="mb-xs text-primary flex items-center gap-xs text-xl font-display">
+                  🛡️ {role === "owner" ? "Owner Security & Identity Clearance" : "Student Security & Identity Clearance"}
                 </h3>
                 <p className="text-muted text-xs mb-md">
                   Saved ONCE to your profile so hostel room booking payment checkouts are 1-click easy and super fast!
