@@ -27,10 +27,10 @@ export default function PaymentPage() {
   const [wallet, setWallet] = useState<UserWallet | null>(null);
   const [upiId, setUpiId] = useState("student@upi");
 
-  // 🛡️ Automatically pulled from student profile (No tedious re-typing required!)
+  // 🛡️ Student Security & Identity Clearance State
+  const [idType, setIdType] = useState(localStorage.getItem("student_id_type") || "Aadhaar Card");
+  const [idNo, setIdNo] = useState(localStorage.getItem("student_id_no") || "5847-9201-4829");
   const studentPhone = localStorage.getItem("student_phone") || user?.phoneNumber || "8999582126";
-  const govtIdType = localStorage.getItem("student_id_type") || "Aadhaar Card";
-  const govtIdNumber = localStorage.getItem("student_id_no") || "5847-9201-4829";
   const guardianName = localStorage.getItem("student_guardian_name") || "Rajesh Guardian";
   const guardianPhone = localStorage.getItem("student_guardian_phone") || "9876543210";
 
@@ -65,8 +65,8 @@ export default function PaymentPage() {
         studentName: user.displayName || "Student User",
         studentEmail: user.email || "",
         studentPhone: studentPhone || user.phoneNumber || "8999582126",
-        studentGovtIdType: govtIdType,
-        studentGovtIdNumber: govtIdNumber,
+        studentGovtIdType: idType,
+        studentGovtIdNumber: idNo,
         guardianName,
         guardianPhone,
         hostelId,
@@ -151,18 +151,47 @@ export default function PaymentPage() {
 
         {/* Right: Security KYC Verification & Payment Method Form */}
         <div className="card payment-method-card p-xl">
-          {/* 🛡️ Automatic Student Security & Profile Background Clearance */}
-          <div className="security-verification-box p-md card mb-lg card-glass">
-            <div className="flex-between">
-              <div>
-                <h4 className="text-primary flex items-center gap-xs">
-                  🛡️ Student Security & Profile Verified
-                </h4>
-                <p className="text-xs text-muted mt-xs">
-                  {govtIdType}: <code>{govtIdNumber}</code> • Guardian: {guardianName} ({guardianPhone})
-                </p>
+          {/* 🛡️ Student Security & Compulsory Identity Clearance Before Booking */}
+          <div className="security-verification-box p-md card mb-lg card-glass border">
+            <h4 className="text-primary flex items-center gap-xs mb-xs">
+              🛡️ Student Security & Identity Clearance (Required Before Booking)
+            </h4>
+            <p className="text-xs text-muted mb-sm">
+              Police clearance details compulsory for hostel premises check-in.
+            </p>
+
+            <div className="grid grid-2 gap-xs">
+              <div className="form-group">
+                <label className="text-xs">Govt ID Type</label>
+                <select
+                  className="input input-sm"
+                  value={idType}
+                  onChange={(e) => {
+                    setIdType(e.target.value);
+                    localStorage.setItem("student_id_type", e.target.value);
+                  }}
+                >
+                  <option value="Aadhaar Card">🪪 Aadhaar Card</option>
+                  <option value="PAN Card">🪪 PAN Card</option>
+                  <option value="Passport">🪪 Passport</option>
+                  <option value="College Student ID">🎓 College Student ID</option>
+                </select>
               </div>
-              <span className="badge badge-success">✓ Auto-Attached</span>
+
+              <div className="form-group">
+                <label className="text-xs">Govt ID Document Number *</label>
+                <input
+                  type="text"
+                  className="input input-sm"
+                  value={idNo}
+                  onChange={(e) => {
+                    setIdNo(e.target.value);
+                    localStorage.setItem("student_id_no", e.target.value);
+                  }}
+                  placeholder="e.g. 5847-9201-4829"
+                  required
+                />
+              </div>
             </div>
           </div>
 

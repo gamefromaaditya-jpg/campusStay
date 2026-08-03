@@ -10,17 +10,15 @@ export default function WelcomeSetup() {
   const { user, role: currentRole } = useAuth();
   const navigate = useNavigate();
 
-  // Role Selection (Default based on login state or student)
+  // Role Selection
   const [selectedRole, setSelectedRole] = useState<"student" | "owner">(currentRole === "owner" ? "owner" : "student");
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [loading, setLoading] = useState(false);
   const [collegesList, setCollegesList] = useState<College[]>([]);
 
   // Common Profile Fields
   const [name, setName] = useState(user?.displayName || "");
   const [phone, setPhone] = useState(localStorage.getItem("student_phone") || "+91 8999582126");
-  const [govtIdType, setGovtIdType] = useState(localStorage.getItem("student_id_type") || "Aadhaar Card");
-  const [govtIdNumber, setGovtIdNumber] = useState(localStorage.getItem("student_id_no") || "5847-9201-4829");
 
   // 🎓 Student-Specific Fields
   const [targetCity, setTargetCity] = useState("Mumbai");
@@ -48,8 +46,6 @@ export default function WelcomeSetup() {
       }
       setStep(2);
     } else if (step === 2) {
-      setStep(3);
-    } else if (step === 3) {
       handleCompleteSetup();
     }
   };
@@ -66,8 +62,6 @@ export default function WelcomeSetup() {
       // Save complete details locally
       localStorage.setItem("user_role", selectedRole);
       localStorage.setItem("student_phone", phone);
-      localStorage.setItem("student_id_type", govtIdType);
-      localStorage.setItem("student_id_no", govtIdNumber);
 
       if (selectedRole === "student") {
         localStorage.setItem("student_college", targetCollege);
@@ -79,12 +73,17 @@ export default function WelcomeSetup() {
       }
 
       localStorage.setItem("onboarding_complete", "true");
-      setStep(4);
+      setStep(3);
     } catch {
       alert("Failed to save profile settings.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSkipSetup = () => {
+    localStorage.setItem("onboarding_complete", "true");
+    handleFinish();
   };
 
   const handleFinish = () => {
@@ -108,8 +107,8 @@ export default function WelcomeSetup() {
           </h1>
           <p className="text-muted text-sm max-w-md mx-auto">
             {selectedRole === "owner"
-              ? "Set up your verified business profile, receiving account & hostel payout details."
-              : "Set up your verified profile and campus preferences for 1-click room bookings."}
+              ? "Set up your verified business profile & property management details."
+              : "Set up your verified profile and campus preferences for smooth room bookings."}
           </p>
 
           {/* Role Switch Toggle */}
@@ -132,7 +131,7 @@ export default function WelcomeSetup() {
             </div>
           )}
 
-          {/* 4-Step Progress Indicator Bar */}
+          {/* 3-Step Streamlined Progress Indicator Bar */}
           <div className="step-bar mt-lg">
             <div className={`step-item ${step >= 1 ? "active" : ""}`}>
               <div className="step-circle">1</div>
@@ -146,19 +145,12 @@ export default function WelcomeSetup() {
             <div className="step-line" />
             <div className={`step-item ${step >= 3 ? "active" : ""}`}>
               <div className="step-circle">3</div>
-              <span>Verification</span>
-            </div>
-            <div className="step-line" />
-            <div className={`step-item ${step >= 4 ? "active" : ""}`}>
-              <div className="step-circle">4</div>
-              <span>Launch</span>
+              <span>Ready!</span>
             </div>
           </div>
         </div>
 
-        {/* ========================================== */}
         {/* STEP 1: IDENTITY & CONTACT DETAILS */}
-        {/* ========================================== */}
         {step === 1 && (
           <div className="setup-step-body mt-xl animate-fade-in-up">
             <h3 className="mb-md">1️⃣ {selectedRole === "owner" ? "Owner Identity & Phone" : "Student Contact & Emergency Contact"}</h3>
@@ -229,7 +221,10 @@ export default function WelcomeSetup() {
               </div>
             )}
 
-            <div className="flex-end mt-xl">
+            <div className="flex-between mt-xl">
+              <button type="button" className="btn btn-ghost text-muted" onClick={handleSkipSetup}>
+                ⏩ Skip for Now
+              </button>
               <button className="btn btn-primary btn-lg" onClick={handleNextStep}>
                 Next: {selectedRole === "owner" ? "Property Details" : "Campus Preferences"} →
               </button>
@@ -237,9 +232,7 @@ export default function WelcomeSetup() {
           </div>
         )}
 
-        {/* ========================================== */}
         {/* STEP 2: CAMPUS OR PROPERTY PREFERENCES */}
-        {/* ========================================== */}
         {step === 2 && (
           <div className="setup-step-body mt-xl animate-fade-in-up">
             {selectedRole === "student" ? (
@@ -347,16 +340,30 @@ export default function WelcomeSetup() {
                   </div>
                 </div>
 
-                <div className="form-group mt-md">
-                  <label>Total Rooms Capacity in Hostel / PG *</label>
-                  <input
-                    type="number"
-                    className="input"
-                    value={totalCapacity}
-                    onChange={(e) => setTotalCapacity(Number(e.target.value))}
-                    min={1}
-                    max={500}
-                  />
+                <div className="form-row mt-md">
+                  <div className="form-group">
+                    <label>Total Rooms Capacity in Hostel / PG *</label>
+                    <input
+                      type="number"
+                      className="input"
+                      value={totalCapacity}
+                      onChange={(e) => setTotalCapacity(Number(e.target.value))}
+                      min={1}
+                      max={500}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>UPI ID for Student Rent Payouts *</label>
+                    <input
+                      type="text"
+                      className="input"
+                      value={upiId}
+                      onChange={(e) => setUpiId(e.target.value)}
+                      placeholder="e.g. owner@upi"
+                      required
+                    />
+                  </div>
                 </div>
               </>
             )}
@@ -365,81 +372,25 @@ export default function WelcomeSetup() {
               <button className="btn btn-secondary" onClick={() => setStep(1)}>
                 ← Back
               </button>
-              <button className="btn btn-primary btn-lg" onClick={handleNextStep}>
-                Next: Identity Verification →
-              </button>
+              <div className="flex gap-xs">
+                <button type="button" className="btn btn-ghost text-muted" onClick={handleSkipSetup}>
+                  ⏩ Skip for Now
+                </button>
+                <button className="btn btn-primary btn-lg" onClick={handleCompleteSetup} disabled={loading}>
+                  {loading ? "Saving Setup..." : "Complete & Finish ✨"}
+                </button>
+              </div>
             </div>
           </div>
         )}
 
-        {/* ========================================== */}
-        {/* STEP 3: IDENTITY & PAYOUT CLEARANCE */}
-        {/* ========================================== */}
+        {/* STEP 3: SUCCESS LAUNCH SCREEN */}
         {step === 3 && (
-          <div className="setup-step-body mt-xl animate-fade-in-up">
-            <h3 className="mb-xs">3️⃣ {selectedRole === "owner" ? "Owner Identity & Rent Payout Setup" : "Student Security & Identity Clearance"}</h3>
-            <p className="text-muted text-xs mb-lg">
-              Saved ONCE to your profile so hostel room booking payment checkouts are 1-click easy and super fast!
-            </p>
-
-            <div className="form-row">
-              <div className="form-group">
-                <label>Government Identity Proof Type *</label>
-                <select className="input" value={govtIdType} onChange={(e) => setGovtIdType(e.target.value)}>
-                  <option value="Aadhaar Card">🪪 Aadhaar Card</option>
-                  <option value="PAN Card">🪪 PAN Card</option>
-                  <option value="Passport">🪪 Passport</option>
-                  {selectedRole === "student" && <option value="College Student ID">🎓 College Student ID</option>}
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label>Govt ID Document Number *</label>
-                <input
-                  type="text"
-                  className="input"
-                  value={govtIdNumber}
-                  onChange={(e) => setGovtIdNumber(e.target.value)}
-                  placeholder="e.g. 5847-9201-4829"
-                  required
-                />
-              </div>
-            </div>
-
-            {selectedRole === "owner" && (
-              <div className="form-group mt-md">
-                <label>UPI ID for Direct Student Rent Settlements *</label>
-                <input
-                  type="text"
-                  className="input"
-                  value={upiId}
-                  onChange={(e) => setUpiId(e.target.value)}
-                  placeholder="e.g. owner@upi"
-                  required
-                />
-              </div>
-            )}
-
-            <div className="flex-between mt-xl">
-              <button className="btn btn-secondary" onClick={() => setStep(2)}>
-                ← Back
-              </button>
-              <button className="btn btn-primary btn-lg" onClick={handleCompleteSetup} disabled={loading}>
-                {loading ? "Saving Setup..." : "Complete & Verify ✨"}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================== */}
-        {/* STEP 4: SUCCESS LAUNCH SCREEN */}
-        {/* ========================================== */}
-        {step === 4 && (
           <div className="setup-step-body text-center py-xl mt-md animate-fade-in-up">
             <div className="celebration-badge">🎉 SETUP COMPLETE!</div>
             <h2 className="font-display mt-md">Welcome Aboard, {name}!</h2>
             <p className="text-muted max-w-md mx-auto mt-xs">
-              Your CampusStay profile is fully verified and ready. You are logged in as a{" "}
+              Your CampusStay profile is configured and ready. You are logged in as a{" "}
               <strong>{selectedRole === "owner" ? "Hostel Owner / Manager" : "Student Resident"}</strong>.
             </p>
 
