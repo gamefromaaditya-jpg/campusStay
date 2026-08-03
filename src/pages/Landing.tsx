@@ -312,15 +312,6 @@ export default function Landing() {
                 🔑 Sign In / Sign Up Now
               </button>
 
-              <button
-                className="btn btn-secondary w-full"
-                onClick={() => {
-                  setShowAuthModal(false);
-                  if (pendingTargetUrl) navigate(pendingTargetUrl);
-                }}
-              >
-                🌐 Continue as Guest
-              </button>
 
               <button className="btn btn-ghost btn-sm mt-xs" onClick={() => setShowAuthModal(false)}>
                 ✕ Cancel
