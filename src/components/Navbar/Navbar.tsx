@@ -75,6 +75,7 @@ export default function Navbar() {
               </Link>
             )}
             {user && <Link to="/profile" className="nav-link">👤 Profile</Link>}
+            {user && <Link to="/welcome" className="nav-link">✨ Setup</Link>}
             {user && isAdmin && <Link to="/admin" className="nav-link nav-link-admin">⚙️ Admin</Link>}
           </div>
         )}

@@ -37,17 +37,13 @@ export default function Login() {
       setError("");
       if (isSignUp) {
         await signUpWithEmail(email, password, name, role, phone, businessName);
-        if (role === "owner") {
-          navigate("/my-hostels");
-        } else {
-          navigate("/");
-        }
+        navigate("/welcome");
       } else {
         const userObj = await signInWithEmail(email, password);
         if (userObj.email?.toLowerCase() === "yuvrajlaptop2008@gmail.com") {
           navigate("/admin");
         } else {
-          navigate("/");
+          navigate("/welcome");
         }
       }
     } catch (err: unknown) {

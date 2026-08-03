@@ -12,6 +12,7 @@ import Chat from "./pages/Chat";
 import Profile from "./pages/Profile";
 import AdminPanel from "./pages/AdminPanel";
 import OwnerHostels from "./pages/OwnerHostels";
+import WelcomeSetup from "./pages/WelcomeSetup";
 
 import Favorites from "./pages/Favorites";
 import WalletPage from "./pages/WalletPage";
@@ -41,6 +42,7 @@ export default function App() {
                 <Route path="/payment" element={<PaymentPage />} />
                 <Route path="/invoice/:id" element={<InvoicePage />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/welcome" element={<WelcomeSetup />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/property/:id" element={<PropertyDetail />} />
                 <Route path="/bookings" element={<Bookings />} />
