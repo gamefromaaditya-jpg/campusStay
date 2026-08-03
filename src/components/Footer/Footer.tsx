@@ -43,17 +43,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Top Cities */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Top Student Cities</h4>
-            <ul className="footer-links">
-              <li><Link to="/explore?city=Mumbai">📍 Hostels in Mumbai</Link></li>
-              <li><Link to="/explore?city=Pune">📍 Hostels in Pune</Link></li>
-              <li><Link to="/explore?city=Bangalore">📍 Hostels in Bangalore</Link></li>
-              <li><Link to="/explore?city=Kota">📍 Hostels in Kota</Link></li>
-            </ul>
-          </div>
-
           {/* Helpline Desk */}
           <div className="footer-col contact-col">
             <h4 className="footer-heading">24/7 Student Helpline</h4>
