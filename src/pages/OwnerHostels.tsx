@@ -15,7 +15,7 @@ import { db } from "../config/firebase";
 import "./OwnerHostels.css";
 
 const AMENITY_OPTIONS = [
-  "WiFi", "AC", "Geyser", "Laundry", "Mess", "Gym",
+  "WiFi", "AC", "Geyser", "Laundry", "Mess",
   "Study Room", "CCTV", "Power Backup", "Parking",
   "Water Purifier", "Attached Bathroom", "Balcony", "TV Room",
 ];

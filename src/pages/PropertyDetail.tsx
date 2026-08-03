@@ -345,7 +345,7 @@ export default function PropertyDetail() {
             <h2>🏢 Amenities & Facilities</h2>
             <div className="amenities-detail-grid">
               {property.amenities.map((a, i) => {
-                const icon = a.toLowerCase().includes("gym") ? "🏋️" : a.toLowerCase().includes("wifi") ? "📶" : a.toLowerCase().includes("ac") ? "❄️" : a.toLowerCase().includes("laundry") ? "🧺" : a.toLowerCase().includes("mess") || a.toLowerCase().includes("meal") ? "🍱" : "✓";
+                const icon = a.toLowerCase().includes("wifi") ? "📶" : a.toLowerCase().includes("ac") ? "❄️" : a.toLowerCase().includes("laundry") ? "🧺" : a.toLowerCase().includes("mess") || a.toLowerCase().includes("meal") ? "🍱" : "✓";
                 return (
                   <div key={i} className="amenity-item"><span className="amenity-check">{icon}</span><span>{a}</span></div>
                 );

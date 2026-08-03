@@ -294,7 +294,7 @@ export default function Explore() {
             <div className="filter-group col-span-1">
               <label>Required Amenities</label>
               <div className="amenity-checkboxes-grid mt-xs">
-                {["WiFi", "AC", "3 Meals/Day", "Laundry", "Gym", "Power Backup", "Study Room", "CCTV"].map((a) => (
+                {["WiFi", "AC", "3 Meals/Day", "Laundry", "Power Backup", "Study Room", "CCTV"].map((a) => (
                   <button
                     key={a}
                     type="button"
