@@ -1,10 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
+import { onOwnerEnquiries, updateEnquiryStatus, type EnquiryData } from "../services/enquiry";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./Dashboard.css";
 
 export default function Dashboard() {
   const { user, role } = useAuth();
-  const [activeTab, setActiveTab] = useState<"overview" | "hostels" | "bookings" | "revenue">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "hostels" | "enquiries" | "bookings" | "revenue">("overview");
+  const [enquiries, setEnquiries] = useState<EnquiryData[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    const unsub = onOwnerEnquiries(user.uid, (list) => {
+      setEnquiries(list);
+    });
+    return () => unsub();
+  }, [user]);
+
+  const handleUpdateStatus = async (id: string, status: "pending" | "replied" | "closed") => {
+    try {
+      await updateEnquiryStatus(id, status);
+    } catch (err) {
+      alert("Failed to update status.");
+    }
+  };
 
   return (
     <div className="dashboard-page container">
@@ -51,13 +70,13 @@ export default function Dashboard() {
 
       {/* Tabs */}
       <div className="dashboard-tabs">
-        {(["overview", "hostels", "bookings", "revenue"] as const).map((tab) => (
+        {(["overview", "hostels", "enquiries", "bookings", "revenue"] as const).map((tab) => (
           <button
             key={tab}
             className={`tab-btn ${activeTab === tab ? "active" : ""}`}
             onClick={() => setActiveTab(tab)}
           >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            {tab === "enquiries" ? `📩 Enquiries (${enquiries.filter(e => e.status === "pending").length})` : tab.charAt(0).toUpperCase() + tab.slice(1)}
           </button>
         ))}
       </div>
@@ -121,10 +140,67 @@ export default function Dashboard() {
           </div>
         )}
 
-        {activeTab === "hostels" && (
+        {activeTab === "enquiries" && (
           <div>
-            <h3>Your Managed Hostels</h3>
-            <p className="text-muted mt-xs">Edit room availability, rates, and amenities</p>
+            <h3 className="mb-xs">📩 Incoming Student Enquiries</h3>
+            <p className="text-muted text-xs mb-md">Direct room queries submitted by interested students.</p>
+
+            {enquiries.length === 0 ? (
+              <p className="text-muted text-sm p-lg text-center">No student room enquiries received yet.</p>
+            ) : (
+              <div className="table-responsive">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Student Details</th>
+                      <th>Hostel / Room Preference</th>
+                      <th>Move-in Date</th>
+                      <th>Message / Note</th>
+                      <th>Status</th>
+                      <th>Direct Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {enquiries.map((enq) => (
+                      <tr key={enq.id}>
+                        <td>
+                          <strong>{enq.studentName}</strong>
+                          <span className="text-xs text-muted block">📞 {enq.studentPhone}</span>
+                          <span className="text-xs text-tertiary block">{enq.studentEmail}</span>
+                        </td>
+                        <td>
+                          <strong>{enq.hostelTitle}</strong>
+                          <span className="text-xs text-muted block">🛏️ {enq.sharingType} Sharing</span>
+                        </td>
+                        <td><span className="badge badge-primary">{enq.preferredMoveInDate}</span></td>
+                        <td><p className="text-xs text-muted max-w-xs">{enq.message}</p></td>
+                        <td>
+                          <span className={`badge ${enq.status === "pending" ? "badge-warning" : enq.status === "replied" ? "badge-success" : "badge-secondary"}`}>
+                            {enq.status.toUpperCase()}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="flex gap-xs">
+                            <a
+                              href={`https://wa.me/${enq.studentPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi ${enq.studentName}! Regarding your enquiry for ${enq.hostelTitle}:`)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn btn-whatsapp btn-xs"
+                              onClick={() => enq.id && handleUpdateStatus(enq.id, "replied")}
+                            >
+                              <WhatsAppIcon size={12} color="#fff" /> WA
+                            </a>
+                            <a href={`tel:${enq.studentPhone}`} className="btn btn-secondary btn-xs">
+                              📞 Call
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 

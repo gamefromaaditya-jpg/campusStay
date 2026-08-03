@@ -24,8 +24,6 @@ export default function PropertyCard({ property, onFavoriteToggle, isFavorite, o
           <span className={`badge ${property.gender === 'girls' ? 'badge-accent' : property.gender === 'boys' ? 'badge-primary' : 'badge-warning'}`}>
             {property.gender === 'girls' ? '👧 Girls Only' : property.gender === 'boys' ? '👦 Boys Only' : '👥 Unisex'}
           </span>
-          {property.verified && <span className="badge badge-success"><span className="verified-pulse" />Verified</span>}
-          {property.rating >= 4.5 && <span className="badge badge-popular">🔥 Popular</span>}
           {!property.available && <span className="badge badge-error">🔴 Closed</span>}
         </div>
         

@@ -12,6 +12,7 @@ import WhatsAppIcon from "../components/WhatsAppIcon";
 import InvoiceModal from "../components/InvoiceModal/InvoiceModal";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
+import EnquiryModal from "../components/EnquiryModal/EnquiryModal";
 import "./PropertyDetail.css";
 
 const MOCK_PROPERTY: Property = {
@@ -142,6 +143,7 @@ export default function PropertyDetail() {
   const [activeInvoice, setActiveInvoice] = useState<BookingData | null>(null);
   const [paymentMethodSelect, setPaymentMethodSelect] = useState<"wallet" | "upi">("wallet");
   const [processingBooking, setProcessingBooking] = useState(false);
+  const [showEnquiryModal, setShowEnquiryModal] = useState(false);
 
   const handleBookNow = (roomId: string) => {
     if (!user) { navigate("/login"); return; }
@@ -512,6 +514,9 @@ export default function PropertyDetail() {
 
             {/* Contact Actions */}
             <div className="sidebar-contact-actions">
+              <button className="btn btn-primary btn-lg w-full" onClick={() => setShowEnquiryModal(true)}>
+                📩 Send Quick Enquiry
+              </button>
               <button className="btn btn-secondary btn-lg w-full" onClick={handleChatWithOwner} disabled={chatLoading}>
                 {chatLoading ? "Opening chat..." : "💬 Chat with Owner"}
               </button>
@@ -527,6 +532,13 @@ export default function PropertyDetail() {
           </div>
         </aside>
       </div>
+
+      {/* Enquiry Modal */}
+      <EnquiryModal
+        property={property}
+        isOpen={showEnquiryModal}
+        onClose={() => setShowEnquiryModal(false)}
+      />
 
       {/* Booking Modal */}
       {showBookingModal && (
