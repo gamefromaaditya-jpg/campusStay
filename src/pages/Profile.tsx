@@ -24,9 +24,9 @@ export default function Profile() {
   const [phone, setPhone] = useState(localStorage.getItem("student_phone") || "+91 8999582126");
   const [college, setCollege] = useState(localStorage.getItem("student_college") || "St. Xavier's College, Mumbai");
   const [govtIdType, setGovtIdType] = useState(localStorage.getItem("student_id_type") || "Aadhaar Card");
-  const [govtIdNumber, setGovtIdNumber] = useState(localStorage.getItem("student_id_no") || "5847-9201-4829");
-  const [guardianName, setGuardianName] = useState(localStorage.getItem("student_guardian_name") || "Rajesh Guardian");
-  const [guardianPhone, setGuardianPhone] = useState(localStorage.getItem("student_guardian_phone") || "9876543210");
+  const [govtIdNumber, setGovtIdNumber] = useState(localStorage.getItem("student_id_no") || "");
+  const [guardianName, setGuardianName] = useState(localStorage.getItem("student_guardian_name") || "");
+  const [guardianPhone, setGuardianPhone] = useState(localStorage.getItem("student_guardian_phone") || "");
   const [photoURL, setPhotoURL] = useState(user?.photoURL || "");
 
   // Real Stats State
@@ -295,27 +295,27 @@ export default function Profile() {
                   <div className="form-group">
                     <label>Govt ID Document Number</label>
                     {isEditing ? (
-                      <input type="text" className="input" value={govtIdNumber} onChange={(e) => setGovtIdNumber(e.target.value)} placeholder="Enter ID number" />
+                      <input type="text" className="input" value={govtIdNumber} onChange={(e) => setGovtIdNumber(e.target.value)} placeholder="e.g. Aadhaar / PAN / Passport No." />
                     ) : (
-                      <p className="info-value"><code>{govtIdNumber}</code></p>
+                      <p className="info-value">{govtIdNumber ? <code>{govtIdNumber}</code> : <span className="text-muted text-xs">Not set yet — Click Edit Profile</span>}</p>
                     )}
                   </div>
 
                   <div className="form-group">
                     <label>Parent / Guardian Full Name</label>
                     {isEditing ? (
-                      <input type="text" className="input" value={guardianName} onChange={(e) => setGuardianName(e.target.value)} placeholder="Parent Name" />
+                      <input type="text" className="input" value={guardianName} onChange={(e) => setGuardianName(e.target.value)} placeholder="e.g. Parent Name" />
                     ) : (
-                      <p className="info-value">👨‍👩‍👦 {guardianName}</p>
+                      <p className="info-value">{guardianName ? `👨‍👩‍👦 ${guardianName}` : <span className="text-muted text-xs">Not set yet — Click Edit Profile</span>}</p>
                     )}
                   </div>
 
                   <div className="form-group">
                     <label>Guardian Emergency Mobile</label>
                     {isEditing ? (
-                      <input type="tel" className="input" value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} placeholder="Parent Mobile" />
+                      <input type="tel" className="input" value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} placeholder="e.g. 10-digit mobile" />
                     ) : (
-                      <p className="info-value">📞 {guardianPhone}</p>
+                      <p className="info-value">{guardianPhone ? `📞 ${guardianPhone}` : <span className="text-muted text-xs">Not set yet — Click Edit Profile</span>}</p>
                     )}
                   </div>
                 </div>

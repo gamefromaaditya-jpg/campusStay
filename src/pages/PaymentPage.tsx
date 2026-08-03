@@ -29,10 +29,10 @@ export default function PaymentPage() {
 
   // 🛡️ Student Security & Identity Clearance State
   const [idType, setIdType] = useState(localStorage.getItem("student_id_type") || "Aadhaar Card");
-  const [idNo, setIdNo] = useState(localStorage.getItem("student_id_no") || "5847-9201-4829");
-  const studentPhone = localStorage.getItem("student_phone") || user?.phoneNumber || "8999582126";
-  const guardianName = localStorage.getItem("student_guardian_name") || "Rajesh Guardian";
-  const guardianPhone = localStorage.getItem("student_guardian_phone") || "9876543210";
+  const [idNo, setIdNo] = useState(localStorage.getItem("student_id_no") || "");
+  const studentPhone = localStorage.getItem("student_phone") || user?.phoneNumber || "";
+  const guardianName = localStorage.getItem("student_guardian_name") || "";
+  const guardianPhone = localStorage.getItem("student_guardian_phone") || "";
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
