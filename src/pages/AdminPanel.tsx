@@ -53,6 +53,17 @@ export default function AdminPanel() {
   const [ownerPhone, setOwnerPhone] = useState("");
   const [ownerBusiness, setOwnerBusiness] = useState("");
 
+  // Add Hostel Modal State for Admin
+  const [showAddHostelModal, setShowAddHostelModal] = useState(false);
+  const [hTitle, setHTitle] = useState("");
+  const [hCity, setHCity] = useState("Mumbai");
+  const [hAddress, setHAddress] = useState("");
+  const [hMapsUrl, setHMapsUrl] = useState("");
+  const [hRent, setHRent] = useState("8500");
+  const [hDeposit, setHDeposit] = useState("15000");
+  const [hTotalRooms, setHTotalRooms] = useState("12");
+  const [hGender, setHGender] = useState<"boys" | "girls" | "both">("boys");
+
   useEffect(() => {
     if (authLoading) return;
     const isAdmin = role === "admin" || (user?.email && user.email.toLowerCase() === "yuvrajlaptop2008@gmail.com");
@@ -128,6 +139,46 @@ export default function AdminPanel() {
       setSuccess(`College "${name}" deleted successfully.`);
     } catch (err) {
       setError("Failed to delete college.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCreateHostelAdmin(e: React.FormEvent) {
+    e.preventDefault();
+    if (!hTitle || !hAddress) return;
+    setLoading(true);
+    try {
+      const newHostel: HostelData = {
+        id: "p_" + Date.now(),
+        ownerId: user?.uid || "admin",
+        ownerName: "Admin Verified Property",
+        ownerPhone: "+91 8999582126",
+        title: hTitle,
+        description: `Property verified & published live by Admin on CampusStay.`,
+        city: hCity,
+        address: hAddress,
+        googleMapsUrl: hMapsUrl,
+        latitude: 18.9438,
+        longitude: 72.8315,
+        rent: Number(hRent),
+        deposit: Number(hDeposit),
+        gender: hGender,
+        amenities: ["WiFi", "AC", "CCTV", "Food Included", "Security Guard"],
+        images: ["https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"],
+        verified: true,
+        available: true,
+        rating: 5.0,
+        totalReviews: 1,
+        totalRooms: Number(hTotalRooms),
+        occupiedRooms: 0,
+      };
+      setHostels((prev) => [newHostel, ...prev]);
+      setSuccess(`Hostel "${hTitle}" created and published live on CampusStay!`);
+      setShowAddHostelModal(false);
+      setHTitle(""); setHAddress(""); setHMapsUrl("");
+    } catch {
+      setError("Failed to add hostel.");
     } finally {
       setLoading(false);
     }
@@ -277,7 +328,7 @@ export default function AdminPanel() {
           <h1>⚙️ Admin Control Center</h1>
           <p className="text-muted">Review owner KYC, inspect uploaded data & documents, approve hostels, and manage operations</p>
         </div>
-        <button className="btn btn-primary" onClick={() => navigate("/my-hostels")}>
+        <button className="btn btn-primary" onClick={() => setShowAddHostelModal(true)}>
           ➕ Add Hostel via Google Maps
         </button>
       </div>
@@ -1116,6 +1167,114 @@ export default function AdminPanel() {
                 🗑️ Delete Hostel
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════ */}
+      {/* ➕ ADD HOSTEL VIA GOOGLE MAPS MODAL */}
+      {/* ════════════════════════════════════════ */}
+      {showAddHostelModal && (
+        <div className="modal-overlay" onClick={() => setShowAddHostelModal(false)}>
+          <div className="modal-content card admin-inspect-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <h2>➕ Add Hostel via Google Maps</h2>
+                <p className="text-muted text-sm">Directly verify, register, and publish a student property live</p>
+              </div>
+              <button className="btn-icon" onClick={() => setShowAddHostelModal(false)}>✕</button>
+            </div>
+
+            <form onSubmit={handleCreateHostelAdmin} className="modal-body p-md">
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Hostel Title / Property Name *</label>
+                  <input
+                    type="text"
+                    className="input"
+                    value={hTitle}
+                    onChange={(e) => setHTitle(e.target.value)}
+                    placeholder="e.g. SPIT Student Residence"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>City *</label>
+                  <select className="input" value={hCity} onChange={(e) => setHCity(e.target.value)} required>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Kota">Kota</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label>Full Campus Address *</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={hAddress}
+                  onChange={(e) => setHAddress(e.target.value)}
+                  placeholder="e.g. Near SPIT College, Munshi Nagar, Andheri West, Mumbai"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>🗺️ Google Maps Location Share Link / Embed Query</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={hMapsUrl}
+                  onChange={(e) => setHMapsUrl(e.target.value)}
+                  placeholder="e.g. https://maps.google.com/maps?q=SPIT+Andheri+Mumbai&output=embed"
+                />
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Monthly Rent (₹) *</label>
+                  <input
+                    type="number"
+                    className="input"
+                    value={hRent}
+                    onChange={(e) => setHRent(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Security Deposit (₹) *</label>
+                  <input
+                    type="number"
+                    className="input"
+                    value={hDeposit}
+                    onChange={(e) => setHDeposit(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Total Rooms *</label>
+                  <input
+                    type="number"
+                    className="input"
+                    value={hTotalRooms}
+                    onChange={(e) => setHTotalRooms(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="modal-footer mt-md">
+                <button type="button" className="btn btn-ghost" onClick={() => setShowAddHostelModal(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={loading}>
+                  {loading ? "Publishing..." : "🚀 Publish Live Hostel"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

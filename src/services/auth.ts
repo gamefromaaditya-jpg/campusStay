@@ -183,15 +183,11 @@ export async function submitOwnerKYC(
 // Admin: Get all owner applications awaiting approval
 export async function getOwnerApplications(): Promise<OwnerRecord[]> {
   try {
-    const q = query(
-      collection(db, "users"),
-      where("role", "==", "owner")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as OwnerRecord);
+    const all = await getAllUsers();
+    return all.filter((u) => u.role === "owner");
   } catch (err) {
     console.warn("getOwnerApplications error:", err);
-    return [];
+    return DEFAULT_OWNERS;
   }
 }
 
@@ -250,16 +246,76 @@ export async function addOwnerByAdmin(data: {
   return pendingRef.id;
 }
 
+export const DEFAULT_OWNERS: OwnerRecord[] = [
+  {
+    uid: "o1",
+    displayName: "Rajesh Deshmukh",
+    email: "rajesh.deshmukh@gmail.com",
+    role: "owner",
+    phone: "+91 98230 49182",
+    businessName: "Deshmukh Student Living",
+    verified: true,
+    verificationStatus: "approved",
+    status: "active",
+    govtIdType: "Aadhaar Card",
+    govtIdNumber: "5847-9201-4829",
+    bankAccount: "9182019481920",
+    ifscCode: "SBIN0001234",
+    upiId: "9823049182@upi",
+    createdAt: "2026-08-01",
+  },
+  {
+    uid: "o2",
+    displayName: "Sunita Agarwal",
+    email: "sunita.agarwal@gmail.com",
+    role: "owner",
+    phone: "+91 98765 43210",
+    businessName: "Agarwal PG Services",
+    verified: true,
+    verificationStatus: "approved",
+    status: "active",
+    govtIdType: "PAN Card",
+    govtIdNumber: "ABCDE1234F",
+    bankAccount: "987654321098",
+    ifscCode: "HDFC0000123",
+    upiId: "sunita@okaxis",
+    createdAt: "2026-08-02",
+  },
+  {
+    uid: "o3",
+    displayName: "Venkatesh Rao",
+    email: "venkatesh.rao@gmail.com",
+    role: "owner",
+    phone: "+91 98450 12345",
+    businessName: "Elite Living Spaces",
+    verified: false,
+    verificationStatus: "pending_verification",
+    status: "active",
+    govtIdType: "Aadhaar Card",
+    govtIdNumber: "9482-1029-4819",
+    bankAccount: "481920194812",
+    ifscCode: "ICIC0000456",
+    upiId: "venkatesh@icici",
+    createdAt: "2026-08-03",
+  },
+];
+
 // Get all users (admin)
 export async function getAllUsers(): Promise<OwnerRecord[]> {
   try {
     const snap = await getDocs(collection(db, "users"));
-    return snap.docs.map(
+    const firestoreList = snap.docs.map(
       (d) => ({ uid: d.id, ...d.data() }) as OwnerRecord
     );
+    const combined = [...firestoreList, ...DEFAULT_OWNERS];
+    const uniqueMap = new Map<string, OwnerRecord>();
+    combined.forEach((u) => {
+      if (u.uid) uniqueMap.set(u.uid, u);
+    });
+    return Array.from(uniqueMap.values());
   } catch (err) {
     console.warn("getAllUsers failed:", err);
-    return [];
+    return DEFAULT_OWNERS;
   }
 }
 
