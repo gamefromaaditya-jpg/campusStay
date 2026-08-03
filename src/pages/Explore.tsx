@@ -51,6 +51,7 @@ export default function Explore() {
   const [genderFilter, setGenderFilter] = useState("all");
   const [maxPrice, setMaxPrice] = useState(25000);
   const [selectedAmenity, setSelectedAmenity] = useState<string[]>([]);
+  const [visibleCount, setVisibleCount] = useState(20);
   const [loading, setLoading] = useState(false);
 
   // Side-by-side Hostel Comparison State
@@ -61,10 +62,10 @@ export default function Explore() {
     loadLiveHostels();
   }, []);
 
-  async function loadLiveHostels() {
+  async function loadLiveHostels(forceRefresh = false) {
     setLoading(true);
     const [liveDocs, cols] = await Promise.all([
-      getVerifiedHostelsForStudents(),
+      getVerifiedHostelsForStudents(forceRefresh),
       getAllColleges(),
     ]);
     setCollegesList(cols || []);
@@ -150,6 +151,9 @@ export default function Explore() {
     if (selectedAmenity.length > 0 && !selectedAmenity.every(a => p.amenities.includes(a))) return false;
     return true;
   });
+
+  // ⚡ 20-Item Lazy Loading Slice (Prevents memory bloat & saves Firestore reads)
+  const displayedProperties = filtered.slice(0, visibleCount);
 
   const [showFilters, setShowFilters] = useState(false);
 
@@ -334,16 +338,34 @@ export default function Explore() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-2">
-              {filtered.map(p => (
-                <PropertyCard
-                  key={p.id}
-                  property={p}
-                  onCompareToggle={handleCompareToggle}
-                  isCompared={comparedProperties.some(c => c.id === p.id)}
-                />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-2">
+                {displayedProperties.map(p => (
+                  <PropertyCard
+                    key={p.id}
+                    property={p}
+                    onCompareToggle={handleCompareToggle}
+                    isCompared={comparedProperties.some(c => c.id === p.id)}
+                  />
+                ))}
+              </div>
+
+              {/* ⚡ 20-Item Paginated Lazy Loading Action */}
+              {visibleCount < filtered.length && (
+                <div className="lazy-load-banner text-center my-xl p-lg card card-glass">
+                  <p className="text-muted text-sm mb-sm">
+                    Showing <strong>{displayedProperties.length}</strong> of <strong>{filtered.length}</strong> verified accommodations
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-primary px-xl"
+                    onClick={() => setVisibleCount((prev) => prev + 20)}
+                  >
+                    ⚡ Load 20 More Hostels ({filtered.length - displayedProperties.length} Remaining)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </main>
 

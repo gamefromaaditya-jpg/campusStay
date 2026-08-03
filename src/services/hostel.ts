@@ -90,17 +90,12 @@ export async function getHostelsByOwner(ownerId: string): Promise<HostelData[]> 
   }
 }
 
-// Public: Get all verified & live hostels for Students
-export async function getVerifiedHostelsForStudents(): Promise<HostelData[]> {
-  try {
-    const snap = await getDocs(collection(db, "hostels"));
-    const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as HostelData);
-    // Filter live and verified hostels
-    return all.filter((h) => h.verified && h.available);
-  } catch (err) {
-    console.warn("getVerifiedHostelsForStudents:", err);
-    return [];
-  }
+import { getCachedVerifiedHostels, invalidateHostelCache } from "./hostelCache";
+export { getCachedVerifiedHostels, invalidateHostelCache };
+
+// Public: Get all verified & live hostels for Students (Uses Zero-Read Cache)
+export async function getVerifiedHostelsForStudents(forceRefresh = false): Promise<HostelData[]> {
+  return getCachedVerifiedHostels(forceRefresh);
 }
 
 // Admin: Get all hostels (including unverified & unavailable)
