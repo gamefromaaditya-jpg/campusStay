@@ -182,7 +182,7 @@ export default function Landing() {
 
         <div className="grid grid-3 mt-lg">
           {FEATURED_PROPERTIES.map((p) => (
-            <PropertyCard key={p.id} property={p} />
+            <PropertyCard key={p.id} property={p} hideViewRoomsButton={true} />
           ))}
         </div>
       </section>
@@ -291,19 +291,6 @@ export default function Landing() {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="cta-section">
-        <div className="container text-center">
-          <h2 className="text-3xl font-bold mb-md">Ready to Find Your <span className="text-gradient">Perfect Hostel</span>?</h2>
-          <p className="text-muted mb-xl" style={{ maxWidth: 500, margin: '0 auto var(--cs-space-xl)' }}>
-            Join 50,000+ students who found their ideal accommodation through CampusStay.
-          </p>
-          <button onClick={() => handleProtectedAction('/explore')} className="btn btn-primary btn-lg" style={{ padding: '16px 40px', fontSize: '1.1rem' }}>
-            🔍 Explore Hostels Now
-          </button>
         </div>
       </section>
 

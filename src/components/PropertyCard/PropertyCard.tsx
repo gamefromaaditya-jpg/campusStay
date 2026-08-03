@@ -8,9 +8,10 @@ interface PropertyCardProps {
   isFavorite?: boolean;
   onCompareToggle?: (property: Property) => void;
   isCompared?: boolean;
+  hideViewRoomsButton?: boolean;
 }
 
-export default function PropertyCard({ property, onFavoriteToggle, isFavorite, onCompareToggle, isCompared }: PropertyCardProps) {
+export default function PropertyCard({ property, onFavoriteToggle, isFavorite, onCompareToggle, isCompared, hideViewRoomsButton }: PropertyCardProps) {
   return (
     <div className={`card property-card uiverse-hover-card ${isCompared ? 'compared-card' : ''}`}>
       <div className="card-image-wrapper">
@@ -76,9 +77,11 @@ export default function PropertyCard({ property, onFavoriteToggle, isFavorite, o
             <span className="price-amount">₹{property.rent.toLocaleString('en-IN')}</span>
             <span className="price-period">/ month</span>
           </div>
-          <Link to={`/property/${property.id}`} className="btn btn-primary btn-sm">
-            View Rooms
-          </Link>
+          {!hideViewRoomsButton && (
+            <Link to={`/property/${property.id}`} className="btn btn-primary btn-sm">
+              View Rooms
+            </Link>
+          )}
         </div>
       </div>
     </div>
