@@ -177,88 +177,12 @@ export default function Dashboard() {
               </thead>
               <tbody>
                 {bookings.filter(b => b.status !== "cancelled").length === 0 ? (
-                  <>
-                    {!demoCancelledIds.includes("b_demo_1") && (
-                      <tr className="cursor-pointer" onClick={() => setSelectedStudentBooking({
-                        id: "b_demo_1",
-                        studentId: "s1",
-                        studentName: "Rahul Sharma",
-                        studentEmail: "rahul.sharma@iitb.ac.in",
-                        studentPhone: "+91 98230 49182",
-                        hostelId: "p1",
-                        hostelTitle: "St. Xavier's Student Residence",
-                        hostelAddress: "Fort, Mumbai",
-                        hostelCity: "Mumbai",
-                        roomId: "r102",
-                        roomType: "Double Sharing AC",
-                        rent: 8500,
-                        deposit: 15000,
-                        totalPaid: 23500,
-                        paymentMethod: "wallet",
-                        paymentRef: "WAL_8492019",
-                        status: "pending"
-                      })}>
-                        <td>
-                          <div className="student-cell">
-                            <span className="avatar-placeholder">RS</span>
-                            <div>
-                              <strong>Rahul Sharma ℹ️</strong>
-                              <span className="text-tertiary block text-xs">rahul.sharma@iitb.ac.in • Click for Details</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td>St. Xavier's Residence (Room 102)</td>
-                        <td>₹8,500/mo</td>
-                        <td><span className="badge badge-warning">PENDING</span></td>
-                        <td>
-                          <div className="action-buttons" onClick={(e) => e.stopPropagation()}>
-                            <button className="btn btn-primary btn-xs" onClick={() => alert("Booking confirmed!")}>✅ Confirm</button>
-                            <button className="btn btn-error btn-xs" onClick={() => handleBookingAction("b_demo_1", "cancelled")}>✕ Cancel</button>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                    {!demoCancelledIds.includes("b_demo_2") && (
-                      <tr className="cursor-pointer" onClick={() => setSelectedStudentBooking({
-                        id: "b_demo_2",
-                        studentId: "s2",
-                        studentName: "Priya Singh",
-                        studentEmail: "priya.singh@symbiosis.edu",
-                        studentPhone: "+91 98765 43210",
-                        hostelId: "p2",
-                        hostelTitle: "Royal Girls PG",
-                        hostelAddress: "Viman Nagar, Pune",
-                        hostelCity: "Pune",
-                        roomId: "r204",
-                        roomType: "Single Occupancy",
-                        rent: 7200,
-                        deposit: 12000,
-                        totalPaid: 19200,
-                        paymentMethod: "upi",
-                        paymentRef: "UPI_9481029",
-                        status: "confirmed"
-                      })}>
-                        <td>
-                          <div className="student-cell">
-                            <span className="avatar-placeholder">PS</span>
-                            <div>
-                              <strong>Priya Singh ℹ️</strong>
-                              <span className="text-tertiary block text-xs">priya.singh@symbiosis.edu • Click for Details</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td>Royal Girls PG (Room 204)</td>
-                        <td>₹7,200/mo</td>
-                        <td><span className="badge badge-success">CONFIRMED</span></td>
-                        <td>
-                          <div className="action-buttons" onClick={(e) => e.stopPropagation()}>
-                            <Link to="/invoice/b_demo_2" className="btn btn-secondary btn-xs">📄 Invoice</Link>
-                            <button className="btn btn-error btn-xs" onClick={() => handleBookingAction("b_demo_2", "cancelled")}>✕ Cancel</button>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </>
+                  <tr>
+                    <td colSpan={5} className="text-center p-xl">
+                      <span className="text-3xl block mb-xs">📋</span>
+                      <p className="text-muted text-xs">No tenant booking requests received yet.</p>
+                    </td>
+                  </tr>
                 ) : (
                   bookings.filter(b => b.status !== "cancelled").map((b) => (
                     <tr key={b.id} className="cursor-pointer" onClick={() => setSelectedStudentBooking(b)}>
