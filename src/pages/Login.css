@@ -4,12 +4,60 @@
   justify-content: center;
   min-height: calc(100vh - 120px);
   padding: var(--cs-space-2xl) var(--cs-space-md);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Floating gradient orbs behind login card */
+.login-page::before {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -80px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(108, 92, 231, 0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: floatOrb1 8s ease-in-out infinite alternate;
+}
+
+.login-page::after {
+  content: '';
+  position: absolute;
+  bottom: -100px;
+  left: -60px;
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, rgba(253, 121, 168, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: floatOrb2 10s ease-in-out infinite alternate;
+}
+
+@keyframes floatOrb1 {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-30px, 40px) scale(1.1); }
+}
+
+@keyframes floatOrb2 {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(25px, -35px) scale(1.15); }
 }
 
 .login-card {
   width: 100%;
   max-width: 480px;
   padding: var(--cs-space-2xl);
+  position: relative;
+  z-index: 1;
+  background: var(--cs-glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--cs-glass-border);
+  border-radius: var(--cs-radius-xl);
+  box-shadow: var(--cs-shadow-xl);
+  animation: pageIn 0.5s ease-out both;
 }
 
 .login-header {
@@ -33,6 +81,12 @@
 .google-btn {
   width: 100%;
   margin-bottom: var(--cs-space-lg);
+  transition: all 0.3s ease;
+}
+
+.google-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--cs-shadow-lg);
 }
 
 .divider-text {
@@ -72,6 +126,12 @@
   color: var(--cs-text-secondary);
 }
 
+/* Input focus glow */
+.login-form .input:focus {
+  border-color: var(--cs-primary);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.15);
+}
+
 .role-selector {
   display: flex;
   gap: var(--cs-space-sm);
@@ -109,7 +169,7 @@
 }
 
 .eye-icon:hover {
-  color: #333;
+  color: var(--cs-primary);
 }
 
 /* Role Cards */
@@ -124,18 +184,20 @@
   border-radius: var(--cs-radius-lg);
   background: none;
   cursor: pointer;
-  transition: all var(--cs-transition);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   text-align: center;
 }
 
 .role-card:hover {
   border-color: var(--cs-primary);
+  transform: translateY(-2px);
 }
 
 .role-card.active {
   border-color: var(--cs-primary);
-  background: rgba(108, 92, 231, 0.06);
-  box-shadow: 0 0 0 1px var(--cs-primary);
+  background: rgba(108, 92, 231, 0.08);
+  box-shadow: 0 0 0 1px var(--cs-primary), 0 4px 14px rgba(108, 92, 231, 0.12);
+  transform: translateY(-2px);
 }
 
 .role-emoji { font-size: 1.5rem; }

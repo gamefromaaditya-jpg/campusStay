@@ -121,6 +121,19 @@ body {
   transition: background var(--cs-transition), color var(--cs-transition);
 }
 
+/* ── Selection Highlight ── */
+::selection {
+  background: rgba(108, 92, 231, 0.25);
+  color: var(--cs-text);
+}
+
+/* ── Focus-Visible Accessibility Ring ── */
+:focus-visible {
+  outline: 2px solid var(--cs-primary);
+  outline-offset: 2px;
+  border-radius: var(--cs-radius-sm);
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--cs-font-display);
   font-weight: 700;
@@ -630,14 +643,55 @@ input, select, textarea { font-family: inherit; }
 }
 
 
-/* Scrollbar */
+/* Scrollbar — Purple Glow */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: var(--cs-border-strong);
+  background: linear-gradient(180deg, var(--cs-primary) 0%, var(--cs-accent) 100%);
   border-radius: var(--cs-radius-full);
+  box-shadow: 0 0 6px rgba(108, 92, 231, 0.3);
 }
-::-webkit-scrollbar-thumb:hover { background: var(--cs-text-tertiary); }
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--cs-primary-dark) 0%, var(--cs-accent) 100%);
+  box-shadow: 0 0 10px rgba(108, 92, 231, 0.5);
+}
+
+/* ── Tooltip ── */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  padding: 6px 12px;
+  background: var(--cs-bg-elevated);
+  color: var(--cs-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--cs-radius-sm);
+  box-shadow: var(--cs-shadow-lg);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 1000;
+}
+[data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* ── Page Transition ── */
+.page-enter {
+  animation: pageIn 0.35s ease-out both;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 /* Star Rating */
 .stars {

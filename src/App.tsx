@@ -19,6 +19,7 @@ import PaymentPage from "./pages/PaymentPage";
 import InvoicePage from "./pages/InvoicePage";
 import MyHostel from "./pages/MyHostel";
 import SupportPage from "./pages/SupportPage";
+import Footer from "./components/Footer/Footer";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
 
 export default function App() {
@@ -27,9 +28,9 @@ export default function App() {
       <ThemeProvider>
         <AuthProvider>
           <Router>
-          <div className="app-container">
+          <div className="app-container" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <Navbar />
-            <main>
+            <main style={{ flex: 1 }}>
               <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route path="/explore" element={<Explore />} />
@@ -50,6 +51,7 @@ export default function App() {
                 <Route path="*" element={<Landing />} />
               </Routes>
             </main>
+            <Footer />
           </div>
         </Router>
       </AuthProvider>

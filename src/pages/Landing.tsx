@@ -190,7 +190,7 @@ export default function Landing() {
             <div className="card feature-card">
               <span className="feature-icon">⚡</span>
               <h3>Book in 5 Minutes</h3>
-              <p>Schedule visits online, pay security deposits, and receive instant instant invoices.</p>
+              <p>Schedule visits online, pay security deposits, and receive instant invoices.</p>
             </div>
             <div className="card feature-card">
               <span className="feature-icon">💬</span>
@@ -203,8 +203,99 @@ export default function Landing() {
               <p>Filter by walking distance to your exact college campus or department.</p>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* 🎧 Dedicated Support & Direct Call Section */}
+      {/* How It Works */}
+      <section className="how-it-works-section">
+        <div className="container">
+          <div className="text-center mb-xl">
+            <h2 className="text-3xl font-bold">How <span className="text-gradient">It Works</span></h2>
+            <p className="text-muted">Book your ideal student accommodation in 3 simple steps</p>
+          </div>
+
+          <div className="steps-grid">
+            <div className="card step-card animate-fade-in-up stagger-1">
+              <div className="step-number">1</div>
+              <span className="step-icon">🔍</span>
+              <h3>Search & Compare</h3>
+              <p className="text-muted">Search by college name, city, or area. Compare rent, amenities, and reviews side-by-side.</p>
+            </div>
+            <div className="card step-card animate-fade-in-up stagger-2">
+              <div className="step-number">2</div>
+              <span className="step-icon">💬</span>
+              <h3>Chat & Visit</h3>
+              <p className="text-muted">Chat directly with the hostel owner on WhatsApp or in-app. Schedule a room visit instantly.</p>
+            </div>
+            <div className="card step-card animate-fade-in-up stagger-3">
+              <div className="step-number">3</div>
+              <span className="step-icon">🏠</span>
+              <h3>Book & Move In</h3>
+              <p className="text-muted">Pay security deposit online, get your digital resident pass, and move in the same day.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Student Testimonials */}
+      <section className="testimonials-section">
+        <div className="container">
+          <div className="text-center mb-xl">
+            <h2 className="text-3xl font-bold">What <span className="text-gradient">Students Say</span></h2>
+            <p className="text-muted">Real reviews from verified CampusStay residents</p>
+          </div>
+
+          <div className="testimonials-grid">
+            <div className="card testimonial-card animate-fade-in-up stagger-1">
+              <p className="testimonial-quote">"Found my PG in Kota within 10 minutes! The owner chat feature saved me from 3 broker calls. Best platform for students."</p>
+              <div className="testimonial-author">
+                <div className="testimonial-avatar">AK</div>
+                <div>
+                  <div className="testimonial-name">Arjun Kumar</div>
+                  <div className="testimonial-college">Allen Career Institute, Kota</div>
+                </div>
+              </div>
+            </div>
+            <div className="card testimonial-card animate-fade-in-up stagger-2">
+              <p className="testimonial-quote">"As a girl student moving to Pune alone, safety was my #1 priority. CampusStay's verified listings gave me total peace of mind."</p>
+              <div className="testimonial-author">
+                <div className="testimonial-avatar">PS</div>
+                <div>
+                  <div className="testimonial-name">Priya Sharma</div>
+                  <div className="testimonial-college">Symbiosis University, Pune</div>
+                </div>
+              </div>
+            </div>
+            <div className="card testimonial-card animate-fade-in-up stagger-3">
+              <p className="testimonial-quote">"The digital resident pass and tax invoice feature is genius. My parents loved the transparency. Zero brokerage, zero hassle!"</p>
+              <div className="testimonial-author">
+                <div className="testimonial-avatar">RV</div>
+                <div>
+                  <div className="testimonial-name">Rohit Verma</div>
+                  <div className="testimonial-college">Christ University, Bangalore</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="cta-section">
+        <div className="container text-center">
+          <h2 className="text-3xl font-bold mb-md">Ready to Find Your <span className="text-gradient">Perfect Hostel</span>?</h2>
+          <p className="text-muted mb-xl" style={{ maxWidth: 500, margin: '0 auto var(--cs-space-xl)' }}>
+            Join 50,000+ students who found their ideal accommodation through CampusStay.
+          </p>
+          <button onClick={() => navigate('/explore')} className="btn btn-primary btn-lg" style={{ padding: '16px 40px', fontSize: '1.1rem' }}>
+            🔍 Explore Hostels Now
+          </button>
+        </div>
+      </section>
+
+      {/* 🎧 Support */}
+      <section className="features-section">
+        <div className="container">
           <SupportSection />
         </div>
       </section>
