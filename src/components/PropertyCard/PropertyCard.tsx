@@ -12,7 +12,7 @@ interface PropertyCardProps {
 
 export default function PropertyCard({ property, onFavoriteToggle, isFavorite, onCompareToggle, isCompared }: PropertyCardProps) {
   return (
-    <div className={`card property-card ${isCompared ? 'compared-card' : ''}`}>
+    <div className={`card property-card uiverse-hover-card ${isCompared ? 'compared-card' : ''}`}>
       <div className="card-image-wrapper">
         <img
           src={property.images[0] || "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"}
