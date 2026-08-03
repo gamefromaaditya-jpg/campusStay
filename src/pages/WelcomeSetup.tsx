@@ -339,7 +339,7 @@ export default function WelcomeSetup() {
 
             <div className="setup-summary-card card p-lg my-xl max-w-lg mx-auto">
               <div className="flex items-center gap-md">
-                <img src={avatarOptions[avatarIndex]} alt={name} className="summary-avatar" />
+                <span className="avatar-placeholder text-2xl font-bold">{name[0] || "👤"}</span>
                 <div className="text-left">
                   <h4 className="m-0">{name}</h4>
                   <span className="badge badge-primary text-xs mt-xs">

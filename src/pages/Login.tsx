@@ -22,7 +22,7 @@ export default function Login() {
       setLoading(true);
       setError("");
       await signInWithGoogle();
-      navigate("/");
+      navigate("/welcome");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to sign in with Google");
     } finally {
