@@ -223,20 +223,24 @@ export default function PropertyDetail() {
 
   async function handleChatWithOwner() {
     if (!user) { navigate("/login"); return; }
-    if (!ownerId) return;
     setChatLoading(true);
     try {
+      const targetOwnerId = ownerId || property.ownerId || "owner_8999582126";
+      const targetOwnerName = ownerName || property.ownerName || "Hostel Owner";
       const chatId = await getOrCreateChat(
-        user.uid, ownerId,
-        user.displayName || "Student",
-        ownerName || "Owner",
-        id, property.title
+        user.uid,
+        targetOwnerId,
+        user.displayName || "Student User",
+        targetOwnerName,
+        id,
+        property.title
       );
       navigate(`/chat?room=${chatId}`);
     } catch (err) {
       console.warn("Chat creation failed:", err);
+    } finally {
+      setChatLoading(false);
     }
-    setChatLoading(false);
   }
 
   const customMapUrl = (property as any).googleMapsUrl || "";
@@ -340,9 +344,12 @@ export default function PropertyDetail() {
           <div className="section-block">
             <h2>🏢 Amenities & Facilities</h2>
             <div className="amenities-detail-grid">
-              {property.amenities.map((a, i) => (
-                <div key={i} className="amenity-item"><span className="amenity-check">✓</span><span>{a}</span></div>
-              ))}
+              {property.amenities.map((a, i) => {
+                const icon = a.toLowerCase().includes("gym") ? "🏋️" : a.toLowerCase().includes("wifi") ? "📶" : a.toLowerCase().includes("ac") ? "❄️" : a.toLowerCase().includes("laundry") ? "🧺" : a.toLowerCase().includes("mess") || a.toLowerCase().includes("meal") ? "🍱" : "✓";
+                return (
+                  <div key={i} className="amenity-item"><span className="amenity-check">{icon}</span><span>{a}</span></div>
+                );
+              })}
             </div>
           </div>
 

@@ -126,27 +126,38 @@ export default function Chat() {
           {activeRoomData ? (
             <>
               {/* Chat Header */}
-              <div className="chat-main-header">
-                <div className="chat-avatar-wrapper">
-                  <span className="avatar-placeholder">
-                    {getOtherPartyName(activeRoomData)[0] || "💬"}
-                  </span>
+              <div className="chat-main-header flex-between items-center">
+                <div className="flex items-center gap-xs">
+                  <div className="chat-avatar-wrapper">
+                    <span className="avatar-placeholder">
+                      {getOtherPartyName(activeRoomData)[0] || "💬"}
+                    </span>
+                  </div>
+                  <div>
+                    <strong>{getOtherPartyName(activeRoomData)}</strong>
+                    {activeRoomData.hostelTitle && (
+                      <div className="text-tertiary text-xs">
+                        📍 {activeRoomData.hostelTitle} • 🟢 Active
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <strong>{getOtherPartyName(activeRoomData)}</strong>
-                  {activeRoomData.hostelTitle && (
-                    <div className="text-tertiary text-sm">
-                      📍 {activeRoomData.hostelTitle}
-                    </div>
-                  )}
+
+                <div className="flex items-center gap-xs">
+                  <a href="tel:8999582126" className="btn btn-secondary btn-xs" title="Call Owner Directly">
+                    📞 Call Owner (8999582126)
+                  </a>
+                  <a href="https://wa.me/918999582126" target="_blank" rel="noreferrer" className="btn btn-success btn-xs">
+                    💬 WhatsApp
+                  </a>
                 </div>
               </div>
 
               {/* Messages */}
               <div className="chat-messages">
                 {messages.length === 0 ? (
-                  <div className="text-center text-muted mt-xl">
-                    👋 Start your conversation by sending a message below!
+                  <div className="text-center text-muted mt-xl p-md">
+                    👋 Start your conversation with the hostel owner! Click a quick reply below or type your message.
                   </div>
                 ) : (
                   messages.map((msg) => {
@@ -169,12 +180,37 @@ export default function Chat() {
                 <div ref={messagesEndRef} />
               </div>
 
+              {/* ⚡ Quick Smart Reply Chips */}
+              <div className="quick-replies-bar flex gap-xs p-xs border-t bg-surface overflow-x-auto text-xs">
+                <button
+                  type="button"
+                  className="chip chip-sm cursor-pointer"
+                  onClick={() => setNewMessage("Is room available for immediate physical visit today?")}
+                >
+                  💬 Room Visit Today?
+                </button>
+                <button
+                  type="button"
+                  className="chip chip-sm cursor-pointer"
+                  onClick={() => setNewMessage("What is the security deposit & rent payment terms?")}
+                >
+                  📋 Security Deposit Terms?
+                </button>
+                <button
+                  type="button"
+                  className="chip chip-sm cursor-pointer"
+                  onClick={() => setNewMessage("Can you share the daily mess food menu & night curfew timings?")}
+                >
+                  🍱 Mess Menu & Timings?
+                </button>
+              </div>
+
               {/* Input */}
               <form className="chat-input-bar" onSubmit={handleSend}>
                 <input
                   type="text"
                   className="input chat-input"
-                  placeholder="Type a message..."
+                  placeholder="Type your message to owner..."
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                 />
