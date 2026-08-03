@@ -558,8 +558,8 @@ export default function OwnerHostels() {
                 <span className="text-muted text-xs mt-xs">Students will use this for instant WhatsApp inquiries.</span>
               </div>
               <div className="form-group">
-                <label>⏰ Gate In-Time / Curfew</label>
-                <input type="text" className="input" value={inTime} onChange={(e) => setInTime(e.target.value)} placeholder="e.g. 10:00 PM" />
+                <label>⏰ Gate In-Time / Curfew (Optional)</label>
+                <input type="text" className="input" value={inTime} onChange={(e) => setInTime(e.target.value)} placeholder="e.g. 10:00 PM or No Curfew" />
               </div>
             </div>
 
