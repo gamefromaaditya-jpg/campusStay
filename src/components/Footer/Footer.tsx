@@ -1,8 +1,15 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import WhatsAppIcon from "../WhatsAppIcon";
 import "./Footer.css";
 
 export default function Footer() {
+  const location = useLocation();
+
+  // Show footer only on the Explore page
+  if (location.pathname !== "/explore") {
+    return null;
+  }
+
   return (
     <footer className="main-footer">
       <div className="container footer-inner">
@@ -65,11 +72,6 @@ export default function Footer() {
 
         <div className="footer-bottom flex-between border-t pt-md mt-xl text-xs text-muted">
           <span>© {new Date().getFullYear()} CampusStay. All rights reserved. Made with ❤️ for Indian Students.</span>
-          <span className="flex gap-md">
-            <span>🛡️ 100% Verified</span>
-            <span>⚡ Zero Brokerage</span>
-            <span>🔒 Secure Payments</span>
-          </span>
         </div>
       </div>
     </footer>
