@@ -548,7 +548,7 @@ export default function PropertyDetail() {
             </div>
 
             <button className="btn btn-primary btn-lg w-full" onClick={() => handleBookNow(rooms[0]?.id || "r1")}>
-              🔒 Book a Room
+              ⚡ Book a Room
             </button>
 
             {/* Contact Actions */}
