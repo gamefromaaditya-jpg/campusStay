@@ -76,3 +76,30 @@ export async function getBookingById(id: string): Promise<BookingData | null> {
     return null;
   }
 }
+
+// Listen to all bookings for Owner / Admin Dashboard
+export function onAllBookings(callback: (bookings: BookingData[]) => void): Unsubscribe {
+  try {
+    const q = query(collection(db, BOOKINGS_COLLECTION));
+    return onSnapshot(q, (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookingData);
+      callback(list);
+    }, () => {
+      callback([]);
+    });
+  } catch {
+    callback([]);
+    return () => {};
+  }
+}
+
+// Update booking status
+export async function updateBookingStatus(id: string, status: "confirmed" | "pending" | "cancelled") {
+  try {
+    const ref = doc(db, BOOKINGS_COLLECTION, id);
+    await updateDoc(ref, { status });
+  } catch (err) {
+    console.warn("Error updating booking status:", err);
+  }
+}
+
