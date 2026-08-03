@@ -79,7 +79,18 @@
 .footer-helpline-card {
   background: var(--cs-glass-bg);
   border: 1px solid var(--cs-border-strong);
-  border-radius: var(--cs-radius-lg);
+  border-radius: var(--cs-radius-xl);
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+.helpline-number {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--cs-primary);
+  letter-spacing: 0.5px;
+  margin: 6px 0 14px;
+  display: block;
 }
 
 @media (max-width: 860px) {

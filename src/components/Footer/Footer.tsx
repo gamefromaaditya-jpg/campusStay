@@ -48,11 +48,11 @@ export default function Footer() {
             <h4 className="footer-heading">24/7 Student Helpline</h4>
             <div className="footer-helpline-card card p-md mt-xs">
               <span className="text-xs text-muted block">Direct Support Helpline</span>
-              <strong className="text-primary text-lg block font-display">+91 8999582126</strong>
-              <div className="flex gap-xs mt-xs">
-                <a href="tel:8999582126" className="btn btn-primary btn-xs">📞 Call</a>
-                <a href="https://wa.me/918999582126" target="_blank" rel="noreferrer" className="btn btn-whatsapp btn-xs">
-                  <WhatsAppIcon size={12} color="#fff" /> WA
+              <strong className="helpline-number">+91 8999582126</strong>
+              <div className="flex items-center gap-xs">
+                <a href="tel:8999582126" className="btn btn-primary btn-sm">📞 Call Now</a>
+                <a href="https://wa.me/918999582126" target="_blank" rel="noreferrer" className="btn btn-whatsapp btn-sm">
+                  <WhatsAppIcon size={14} color="#fff" /> WA
                 </a>
               </div>
             </div>
