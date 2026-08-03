@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
 import { getHostelsByOwner, type HostelData } from "../services/hostel";
-import { onOwnerEnquiries, updateEnquiryStatus, createEnquiry, type EnquiryData } from "../services/enquiry";
+import { onOwnerEnquiries, updateEnquiryStatus, deleteEnquiry, type EnquiryData } from "../services/enquiry";
 import { onAllBookings, updateBookingStatus, type BookingData } from "../services/booking";
 import StudentDetailModal from "../components/StudentDetailModal/StudentDetailModal";
 import WhatsAppIcon from "../components/WhatsAppIcon";
@@ -81,6 +81,15 @@ export default function Dashboard() {
       await updateEnquiryStatus(id, newStatus);
     } catch {
       alert("Failed to update enquiry status.");
+    }
+  };
+
+  const handleDeleteEnquiry = async (id: string) => {
+    try {
+      setEnquiries((prev) => prev.filter((e) => e.id !== id));
+      await deleteEnquiry(id);
+    } catch {
+      alert("Failed to delete enquiry.");
     }
   };
 
@@ -292,6 +301,13 @@ export default function Dashboard() {
                             <a href={`tel:${enq.studentPhone}`} className="btn btn-secondary btn-xs">
                               📞 Call
                             </a>
+                            <button
+                              className="btn btn-error btn-xs"
+                              onClick={() => enq.id && handleDeleteEnquiry(enq.id)}
+                              title="Delete Enquiry"
+                            >
+                              🗑️
+                            </button>
                           </div>
                         </td>
                       </tr>

@@ -4,6 +4,7 @@ import {
   query,
   onSnapshot,
   updateDoc,
+  deleteDoc,
   doc,
   serverTimestamp,
   type Timestamp,
@@ -31,7 +32,11 @@ const LOCAL_ENQUIRIES_KEY = "campusstay_local_enquiries";
 function getLocalEnquiries(): EnquiryData[] {
   try {
     const raw = localStorage.getItem(LOCAL_ENQUIRIES_KEY);
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+    const list = (JSON.parse(raw) as EnquiryData[]).filter(
+      (e) => !e.studentId?.startsWith("s_demo_") && e.studentName !== "Ananya Deshmukh"
+    );
+    return list;
   } catch {
     return [];
   }
@@ -183,6 +188,20 @@ export async function updateEnquiryStatus(enquiryId: string, status: "pending" |
     const ref = doc(db, "enquiries", enquiryId);
     await updateDoc(ref, { status });
   } catch (err) {
-    console.warn("Firestore updateEnquiryStatus fallback to local:", err);
+    console.warn("Firestore updateEnquiryStatus error:", err);
+  }
+}
+
+// 5. Delete an enquiry
+export async function deleteEnquiry(enquiryId: string) {
+  // Remove from local storage
+  const list = getLocalEnquiries().filter((e) => e.id !== enquiryId);
+  localStorage.setItem(LOCAL_ENQUIRIES_KEY, JSON.stringify(list));
+
+  try {
+    const ref = doc(db, "enquiries", enquiryId);
+    await deleteDoc(ref);
+  } catch (err) {
+    console.warn("Firestore deleteEnquiry error:", err);
   }
 }
