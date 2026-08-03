@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getBookingById, type BookingData } from "../services/booking";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./InvoicePage.css";
 
 const MOCK_INVOICE: BookingData = {
@@ -110,7 +111,7 @@ export default function InvoicePage() {
                 📞 Call Owner (8999582126)
               </a>
               <a href={`https://wa.me/918999582126?text=Hi! I have booked room ${booking.roomId} for ${booking.hostelTitle}`} target="_blank" rel="noreferrer" className="chip chip-sm active">
-                💬 WhatsApp
+                <WhatsAppIcon size={14} color="#25D366" /> WhatsApp
               </a>
             </div>
           </div>

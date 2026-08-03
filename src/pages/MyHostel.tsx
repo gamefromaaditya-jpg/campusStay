@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { onUserBookings, type BookingData } from "../services/booking";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./MyHostel.css";
 
 export default function MyHostel() {
@@ -182,7 +183,7 @@ export default function MyHostel() {
                   rel="noreferrer"
                   className="btn btn-secondary w-full text-center"
                 >
-                  💬 WhatsApp Owner Directly
+                  <WhatsAppIcon size={16} color="#25D366" /> WhatsApp Owner Directly
                 </a>
               </div>
 

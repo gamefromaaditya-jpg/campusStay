@@ -7,6 +7,7 @@ import {
   sendMessage,
   type ChatMessage,
 } from "../../services/chat";
+import WhatsAppIcon from "../WhatsAppIcon";
 import "./SupportWidget.css";
 
 export default function SupportWidget() {
@@ -87,8 +88,8 @@ export default function SupportWidget() {
               <a href="tel:8999582126" className="btn btn-secondary btn-xs" title="Call Support 8999582126">
                 📞 Call
               </a>
-              <a href="https://wa.me/918999582126" target="_blank" rel="noreferrer" className="btn btn-success btn-xs" title="WhatsApp 8999582126">
-                💬 WA
+              <a href="https://wa.me/918999582126" target="_blank" rel="noreferrer" className="btn btn-whatsapp btn-xs" title="WhatsApp 8999582126">
+                <WhatsAppIcon size={12} color="#fff" /> WA
               </a>
               <button className="btn-icon" onClick={() => setIsOpen(false)}>✕</button>
             </div>

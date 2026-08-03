@@ -8,6 +8,7 @@ import { toggleFavorite, checkIsFavorite } from "../services/favorites";
 import { getOrCreateChat } from "../services/chat";
 import { createBooking, type BookingData } from "../services/booking";
 import { payWithWallet } from "../services/wallet";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import InvoiceModal from "../components/InvoiceModal/InvoiceModal";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
@@ -312,7 +313,7 @@ export default function PropertyDetail() {
                     rel="noopener noreferrer"
                     className="btn btn-sm whatsapp-btn"
                   >
-                    💬 WhatsApp Direct
+                    <WhatsAppIcon size={16} color="#25D366" /> WhatsApp Direct
                   </a>
                 </div>
               </div>
@@ -518,7 +519,7 @@ export default function PropertyDetail() {
                 <>
                   <a href={`tel:${ownerPhone}`} className="btn btn-ghost btn-lg w-full">📞 Call Owner</a>
                   <a href={`https://wa.me/${ownerPhone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer" className="btn btn-lg w-full whatsapp-btn">
-                    💬 WhatsApp
+                    <WhatsAppIcon size={16} color="#25D366" /> WhatsApp
                   </a>
                 </>
               )}

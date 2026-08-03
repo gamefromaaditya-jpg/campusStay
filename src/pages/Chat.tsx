@@ -8,6 +8,7 @@ import {
   type ChatRoom,
   type ChatMessage,
 } from "../services/chat";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./Chat.css";
 
 export default function Chat() {
@@ -147,8 +148,8 @@ export default function Chat() {
                   <a href="tel:8999582126" className="btn btn-secondary btn-xs" title="Call Owner Directly">
                     📞 Call Owner (8999582126)
                   </a>
-                  <a href="https://wa.me/918999582126" target="_blank" rel="noreferrer" className="btn btn-success btn-xs">
-                    💬 WhatsApp
+                  <a href="https://wa.me/918999582126" target="_blank" rel="noreferrer" className="btn btn-whatsapp btn-xs">
+                    <WhatsAppIcon size={14} color="#fff" /> WhatsApp
                   </a>
                 </div>
               </div>
