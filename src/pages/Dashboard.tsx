@@ -52,14 +52,16 @@ export default function Dashboard() {
     };
   }, [user]);
 
-  // Derived Real Metrics
-  const totalHostels = hostels.length || 3;
-  const totalRoomsCount = hostels.reduce((sum, h) => sum + (h.totalRooms || 10), 0) || 30;
-  const occupiedRoomsCount = hostels.reduce((sum, h) => sum + Math.floor((h.totalRooms || 10) * 0.8), 0) || 24;
-  const occupancyPercentage = Math.round((occupiedRoomsCount / totalRoomsCount) * 100) || 80;
+  // 100% Real Dynamic Metrics Calculated From Firestore
+  const totalHostels = hostels.length;
+  const activeBookings = bookings.filter((b) => b.status !== "cancelled");
+  const totalBookingsCount = activeBookings.length;
 
-  const totalBookingsCount = bookings.length || 12;
-  const monthlyRevenue = bookings.reduce((sum, b) => sum + (b.rent || 0), 0) || 185000;
+  const totalRoomsCount = hostels.reduce((sum, h) => sum + (h.totalRooms || 10), 0);
+  const occupiedRoomsCount = totalBookingsCount;
+  const occupancyPercentage = totalRoomsCount > 0 ? Math.round((occupiedRoomsCount / totalRoomsCount) * 100) : 0;
+
+  const monthlyRevenue = activeBookings.reduce((sum, b) => sum + (b.rent || 0), 0);
 
   const handleBookingAction = async (id: string, newStatus: "confirmed" | "cancelled") => {
     try {
@@ -347,23 +349,14 @@ export default function Dashboard() {
 
             <div className="grid grid-3 gap-md">
               {hostels.length === 0 ? (
-                <>
-                  <div className="card p-md border">
-                    <strong className="block text-md">St. Xavier's Student Residence</strong>
-                    <span className="text-xs text-muted block">Fort, Mumbai • ₹8,500/mo</span>
-                    <span className="badge badge-success mt-xs">Active</span>
-                  </div>
-                  <div className="card p-md border">
-                    <strong className="block text-md">Royal Girls Luxury PG</strong>
-                    <span className="text-xs text-muted block">Viman Nagar, Pune • ₹7,200/mo</span>
-                    <span className="badge badge-success mt-xs">Active</span>
-                  </div>
-                  <div className="card p-md border">
-                    <strong className="block text-md">Campus Elite Boys Hostel</strong>
-                    <span className="text-xs text-muted block">Koramangala, Bangalore • ₹9,000/mo</span>
-                    <span className="badge badge-success mt-xs">Active</span>
-                  </div>
-                </>
+                <div className="card p-xl border text-center col-span-3">
+                  <span className="text-3xl block mb-xs">🏢</span>
+                  <h4>No Hostels Listed Yet</h4>
+                  <p className="text-muted text-xs mb-md">Add your hostel or PG to start receiving student bookings.</p>
+                  <button className="btn btn-primary btn-sm" onClick={() => navigate("/my-hostels")}>
+                    ➕ Add Your First Hostel
+                  </button>
+                </div>
               ) : (
                 hostels.map((h) => (
                   <div key={h.id} className="card p-md border">
