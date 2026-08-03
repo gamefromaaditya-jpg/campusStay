@@ -20,8 +20,9 @@ export default function PaymentPage() {
   const roomType = searchParams.get("roomType") || "double";
   const rent = Number(searchParams.get("rent")) || 8500;
   const deposit = Number(searchParams.get("deposit")) || 15000;
+  const platformCommission = Math.round(rent * 0.01); // 1% commission on rent
 
-  const totalAmount = rent + deposit;
+  const totalAmount = rent + deposit + platformCommission;
 
   const [paymentMethod, setPaymentMethod] = useState<"wallet" | "upi" | "card" | "netbanking">("wallet");
   const [wallet, setWallet] = useState<UserWallet | null>(null);
@@ -77,6 +78,7 @@ export default function PaymentPage() {
         roomType,
         rent,
         deposit,
+        platformCommission,
         totalPaid: totalAmount,
         paymentMethod,
         paymentRef,
@@ -141,6 +143,10 @@ export default function PaymentPage() {
             <div className="price-row flex-between mb-xs">
               <span>Security Deposit (Refundable)</span>
               <strong>₹{deposit.toLocaleString("en-IN")}</strong>
+            </div>
+            <div className="price-row flex-between mb-xs text-xs text-muted">
+              <span>Platform Service Fee (1% on Rent)</span>
+              <strong>+ ₹{platformCommission.toLocaleString("en-IN")}</strong>
             </div>
             <div className="price-row flex-between total-row pt-sm border-t mt-sm">
               <span>Total Payable Amount</span>

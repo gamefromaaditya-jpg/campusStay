@@ -32,6 +32,7 @@ export interface BookingData {
   roomType: string;
   rent: number;
   deposit: number;
+  platformCommission?: number;
   totalPaid: number;
   paymentMethod: "wallet" | "upi" | "card" | "netbanking" | "razorpay";
   paymentRef: string;

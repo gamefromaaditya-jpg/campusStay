@@ -72,6 +72,11 @@ export default function InvoiceModal({ booking, onClose }: InvoiceModalProps) {
               <td>One-time Deposit</td>
               <td className="text-right">₹{booking.deposit.toLocaleString("en-IN")}</td>
             </tr>
+            <tr>
+              <td>Platform Service Fee (1% Commission on Rent)</td>
+              <td>Platform Fee</td>
+              <td className="text-right">₹{(booking.platformCommission || Math.round(booking.rent * 0.01)).toLocaleString("en-IN")}</td>
+            </tr>
           </tbody>
           <tfoot>
             <tr>
