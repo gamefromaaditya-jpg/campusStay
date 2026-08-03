@@ -35,6 +35,7 @@ export default function Navbar() {
             {user && (role === "student" || isAdmin) && <Link to="/bookings" className="nav-link">Bookings</Link>}
             {user && isOwner && <Link to="/my-hostels" className="nav-link">My Hostels</Link>}
             {user && isOwner && <Link to="/dashboard" className="nav-link">Dashboard</Link>}
+            {user && <Link to="/profile" className="nav-link">👤 Profile</Link>}
             {user && isAdmin && <Link to="/admin" className="nav-link nav-link-admin">⚙️ Admin</Link>}
           </div>
         )}
