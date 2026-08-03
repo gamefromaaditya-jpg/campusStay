@@ -182,13 +182,14 @@ export default function Explore() {
       {/* 🔍 STANDALONE TOP SEARCH BAR (Separate from Filters) */}
       <div className="card search-bar-standalone card-glass p-md mb-lg">
         <div className="standalone-search-grid">
-          {/* Keyword & College Search */}
-          <div className="search-input-wrapper">
-            <span className="search-icon-prefix">🎓</span>
+          {/* Keyword & College Search (Uiverse.io Modern Gradient Search Bar) */}
+          <div className="InputContainer search-input-wrapper">
             <input
+              placeholder="Search by College Name, Street or Hostel..."
+              id="input"
+              className="input"
+              name="text"
               type="text"
-              className="input search-main-input"
-              placeholder="Search by College Name, Institute, Street Address or Hostel Title..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
