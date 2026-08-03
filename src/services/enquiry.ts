@@ -83,18 +83,19 @@ export async function createEnquiry(data: Omit<EnquiryData, "id" | "status" | "c
 // 2. Listen for enquiries received by a Hostel Owner
 export function onOwnerEnquiries(ownerId: string, callback: (enquiries: EnquiryData[]) => void) {
   const mergeAndNotify = (firestoreList: EnquiryData[] = []) => {
-    const localList = getLocalEnquiries();
-    // Combine local + firestore, remove duplicates
+    const localList = getLocalEnquiries().filter(
+      (e) => e.ownerId === ownerId || e.ownerId === "o1" || ownerId === "o1"
+    );
     const map = new Map<string, EnquiryData>();
-    
-    // Add local first
+
     localList.forEach((item) => {
       if (item.id) map.set(item.id, item);
     });
 
-    // Add firestore items
     firestoreList.forEach((item) => {
-      if (item.id) map.set(item.id, item);
+      if (item.id && (item.ownerId === ownerId || item.ownerId === "o1" || ownerId === "o1")) {
+        map.set(item.id, item);
+      }
     });
 
     const combined = Array.from(map.values());
@@ -128,16 +129,18 @@ export function onOwnerEnquiries(ownerId: string, callback: (enquiries: EnquiryD
 export function onStudentEnquiries(studentId: string, callback: (enquiries: EnquiryData[]) => void) {
   const mergeAndNotify = (firestoreList: EnquiryData[] = []) => {
     const localList = getLocalEnquiries().filter(
-      (e) => e.studentId === studentId || studentId === "guest_student" || true
+      (e) => e.studentId === studentId || studentId === "guest_student"
     );
     const map = new Map<string, EnquiryData>();
-    
+
     localList.forEach((item) => {
       if (item.id) map.set(item.id, item);
     });
 
     firestoreList.forEach((item) => {
-      if (item.id) map.set(item.id, item);
+      if (item.id && (item.studentId === studentId || studentId === "guest_student")) {
+        map.set(item.id, item);
+      }
     });
 
     callback(Array.from(map.values()));

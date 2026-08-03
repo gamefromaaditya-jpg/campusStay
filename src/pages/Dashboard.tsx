@@ -19,7 +19,6 @@ export default function Dashboard() {
   const [enquiries, setEnquiries] = useState<EnquiryData[]>([]);
   const [bookings, setBookings] = useState<BookingData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [sampleSending, setSampleSending] = useState(false);
   const [selectedStudentBooking, setSelectedStudentBooking] = useState<BookingData | null>(null);
 
   useEffect(() => {
@@ -74,30 +73,6 @@ export default function Dashboard() {
       await updateEnquiryStatus(id, newStatus);
     } catch {
       alert("Failed to update enquiry status.");
-    }
-  };
-
-  // Demo helper: Send sample enquiry to test instant receiving
-  const handleSendTestEnquiry = async () => {
-    if (!user) return;
-    setSampleSending(true);
-    try {
-      await createEnquiry({
-        hostelId: hostels[0]?.id || "p1",
-        hostelTitle: hostels[0]?.title || "St. Xavier's Student Residence",
-        ownerId: user.uid,
-        studentId: "s_demo_" + Date.now(),
-        studentName: "Ananya Deshmukh",
-        studentEmail: "ananya.student@gmail.com",
-        studentPhone: "+91 98230 49182",
-        preferredMoveInDate: "15 August 2026",
-        sharingType: "Double",
-        message: "Hi Sir! Is double sharing room available with attached bath and AC?",
-      });
-    } catch (err) {
-      console.warn("Test enquiry error:", err);
-    } finally {
-      setSampleSending(false);
     }
   };
 
@@ -334,14 +309,6 @@ export default function Dashboard() {
                 <h3 className="mb-xs">📩 Student Room Enquiries ({enquiries.length})</h3>
                 <p className="text-muted text-xs">Direct room inquiries submitted by prospective student tenants.</p>
               </div>
-              <button
-                className="btn btn-secondary btn-xs"
-                onClick={handleSendTestEnquiry}
-                disabled={sampleSending}
-                title="Send a sample student enquiry to verify instant reception"
-              >
-                {sampleSending ? "Sending Test..." : "🧪 Send Test Student Enquiry"}
-              </button>
             </div>
 
             {enquiries.length === 0 ? (
@@ -349,11 +316,8 @@ export default function Dashboard() {
                 <span className="text-4xl block mb-sm">📩</span>
                 <h4>No student room enquiries received yet.</h4>
                 <p className="text-muted text-xs max-w-sm mx-auto mt-xs mb-md">
-                  When students click <strong>📩 Send Quick Enquiry</strong> on your hostel listing page, their questions and contact details will appear here!
+                  When students click <strong>📩 Send Quick Enquiry</strong> on your hostel listing page, their questions and contact details will appear here in real-time!
                 </p>
-                <button className="btn btn-primary btn-sm" onClick={handleSendTestEnquiry} disabled={sampleSending}>
-                  🧪 Click to Generate Sample Test Enquiry
-                </button>
               </div>
             ) : (
               <div className="table-responsive">
