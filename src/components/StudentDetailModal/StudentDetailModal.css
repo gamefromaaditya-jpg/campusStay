@@ -1,0 +1,26 @@
+.student-detail-modal-card {
+  width: 100%;
+  max-width: 620px;
+  border-radius: var(--cs-radius-xl);
+  box-shadow: var(--cs-shadow-xl);
+  animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.detail-item-box {
+  background: var(--cs-bg);
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-md);
+}
+
+.avatar-placeholder.avatar-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--cs-gradient-primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
