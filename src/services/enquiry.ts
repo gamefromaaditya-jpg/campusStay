@@ -61,6 +61,11 @@ export async function createEnquiry(data: Omit<EnquiryData, "id" | "status" | "c
   // Always save locally first so owner sees it immediately!
   saveLocalEnquiry(enquiryItem);
 
+  // Dispatch real-time browser notification event
+  try {
+    window.dispatchEvent(new CustomEvent("new_student_enquiry", { detail: enquiryItem }));
+  } catch {}
+
   try {
     const ref = collection(db, "enquiries");
     const docRef = await addDoc(ref, {

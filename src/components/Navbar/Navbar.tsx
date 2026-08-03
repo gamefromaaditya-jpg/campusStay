@@ -1,7 +1,10 @@
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { logOut } from "../../services/auth";
+import { onOwnerEnquiries, type EnquiryData } from "../../services/enquiry";
+import WhatsAppIcon from "../WhatsAppIcon";
 import "./Navbar.css";
 
 export default function Navbar() {
@@ -10,14 +13,41 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const handleLogout = async () => {
-    await logOut();
-    navigate("/");
-  };
+  const [pendingEnquiriesCount, setPendingEnquiriesCount] = useState(0);
+  const [toastNotification, setToastNotification] = useState<EnquiryData | null>(null);
 
   const isAdmin = role === "admin";
   const isOwner = role === "owner" || isAdmin;
   const isLoginPage = location.pathname === "/login";
+
+  useEffect(() => {
+    if (!user || !isOwner) return;
+
+    // 1. Subscribe to pending enquiries count
+    const unsub = onOwnerEnquiries(user.uid, (list) => {
+      const pending = list.filter((e) => e.status === "pending");
+      setPendingEnquiriesCount(pending.length);
+    });
+
+    // 2. Listen to real-time custom event for new student enquiries
+    const handleNewEnquiry = (e: Event) => {
+      const detail = (e as CustomEvent).detail as EnquiryData;
+      setToastNotification(detail);
+      setTimeout(() => setToastNotification(null), 7000);
+    };
+
+    window.addEventListener("new_student_enquiry", handleNewEnquiry);
+
+    return () => {
+      unsub();
+      window.removeEventListener("new_student_enquiry", handleNewEnquiry);
+    };
+  }, [user, isOwner]);
+
+  const handleLogout = async () => {
+    await logOut();
+    navigate("/");
+  };
 
   return (
     <nav className="navbar">
@@ -34,7 +64,16 @@ export default function Navbar() {
             {user && <Link to="/wallet" className="nav-link">💳 Wallet</Link>}
             {user && (role === "student" || isAdmin) && <Link to="/bookings" className="nav-link">Bookings</Link>}
             {user && isOwner && <Link to="/my-hostels" className="nav-link">My Hostels</Link>}
-            {user && isOwner && <Link to="/dashboard" className="nav-link">Dashboard</Link>}
+            {user && isOwner && (
+              <Link to="/dashboard" className="nav-link flex items-center gap-xs">
+                Dashboard
+                {pendingEnquiriesCount > 0 && (
+                  <span className="nav-badge-pulse" title={`${pendingEnquiriesCount} Pending Student Enquiries`}>
+                    {pendingEnquiriesCount}
+                  </span>
+                )}
+              </Link>
+            )}
             {user && <Link to="/profile" className="nav-link">👤 Profile</Link>}
             {user && isAdmin && <Link to="/admin" className="nav-link nav-link-admin">⚙️ Admin</Link>}
           </div>
@@ -75,7 +114,7 @@ export default function Navbar() {
                   {(role === "student" || isAdmin) && <Link to="/my-hostel" className="dropdown-item">🏠 My Hostel / PG</Link>}
                   {(role === "student" || isAdmin) && <Link to="/bookings" className="dropdown-item">📋 My Bookings</Link>}
                   {isOwner && <Link to="/my-hostels" className="dropdown-item">🏨 My Hostels</Link>}
-                  {isOwner && <Link to="/dashboard" className="dropdown-item">📊 Dashboard</Link>}
+                  {isOwner && <Link to="/dashboard" className="dropdown-item">📊 Dashboard {pendingEnquiriesCount > 0 ? `(${pendingEnquiriesCount})` : ""}</Link>}
                   <Link to="/chat" className="dropdown-item">💬 Messages</Link>
                   {isAdmin && (
                     <>
@@ -93,6 +132,38 @@ export default function Navbar() {
           )}
         </div>
       </div>
+
+      {/* 🔔 Floating Real-Time Enquiry Toast Banner */}
+      {toastNotification && (
+        <div className="enquiry-toast-banner card card-glass p-md animate-fade-in-down">
+          <div className="flex items-center justify-between gap-md">
+            <div className="flex items-center gap-sm">
+              <span className="toast-pulse-icon">🔔</span>
+              <div>
+                <strong className="block text-sm">New Room Enquiry from {toastNotification.studentName}!</strong>
+                <span className="text-xs text-muted block">
+                  🏡 {toastNotification.hostelTitle} • 📞 {toastNotification.studentPhone}
+                </span>
+                <p className="text-xs text-muted mt-2xs italic max-w-xs">"{toastNotification.message}"</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-xs">
+              <a
+                href={`https://wa.me/${toastNotification.studentPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi ${toastNotification.studentName}! Regarding your enquiry for ${toastNotification.hostelTitle}:`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-whatsapp btn-xs"
+              >
+                <WhatsAppIcon size={12} color="#fff" /> WA
+              </a>
+              <Link to="/dashboard" className="btn btn-primary btn-xs" onClick={() => setToastNotification(null)}>
+                Dashboard →
+              </Link>
+              <button className="btn-icon text-xs" onClick={() => setToastNotification(null)}>✕</button>
+            </div>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }
