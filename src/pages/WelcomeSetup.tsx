@@ -18,15 +18,15 @@ export default function WelcomeSetup() {
 
   // Common Profile Fields
   const [name, setName] = useState(user?.displayName || "");
-  const [phone, setPhone] = useState(localStorage.getItem("student_phone") || "+91 8999582126");
+  const [phone, setPhone] = useState(localStorage.getItem("student_phone") || user?.phoneNumber || "");
 
   // 🎓 Student-Specific Fields
   const [targetCity, setTargetCity] = useState("Mumbai");
   const [targetCollege, setTargetCollege] = useState(localStorage.getItem("student_college") || "St. Xavier's College, Mumbai");
   const [budget, setBudget] = useState(10000);
   const [genderPref, setGenderPref] = useState<"boys" | "girls" | "both">("boys");
-  const [guardianName, setGuardianName] = useState(localStorage.getItem("student_guardian_name") || "Rajesh Guardian");
-  const [guardianPhone, setGuardianPhone] = useState(localStorage.getItem("student_guardian_phone") || "9876543210");
+  const [guardianName, setGuardianName] = useState(localStorage.getItem("student_guardian_name") || "");
+  const [guardianPhone, setGuardianPhone] = useState(localStorage.getItem("student_guardian_phone") || "");
 
   // 🏢 Owner-Specific Fields
   const [businessName, setBusinessName] = useState("Deshmukh Student Living");

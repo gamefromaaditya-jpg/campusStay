@@ -13,11 +13,17 @@ interface EnquiryModalProps {
 export default function EnquiryModal({ property, isOpen, onClose }: EnquiryModalProps) {
   const { user } = useAuth();
 
-  const [studentPhone, setStudentPhone] = useState(
-    localStorage.getItem("student_phone") || user?.phoneNumber || ""
+  // Auto-fetch phone from profile (localStorage first, then Firebase Auth)
+  const profilePhone = localStorage.getItem("student_phone") || user?.phoneNumber || "";
+  const isPhoneFromProfile = !!profilePhone;
+
+  const [studentPhone, setStudentPhone] = useState(profilePhone);
+  const [preferredMoveInDate, setPreferredMoveInDate] = useState(
+    localStorage.getItem("student_movein_date") || ""
   );
-  const [preferredMoveInDate, setPreferredMoveInDate] = useState("");
-  const [sharingType, setSharingType] = useState("Single");
+  const [sharingType, setSharingType] = useState(
+    localStorage.getItem("student_sharing_type") || "Single"
+  );
   const [message, setMessage] = useState("Hi! I am interested in this hostel. Please let me know room availability and visit timings.");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -36,7 +42,7 @@ export default function EnquiryModal({ property, isOpen, onClose }: EnquiryModal
         studentId: user?.uid || "guest_student",
         studentName: user?.displayName || "Interested Student",
         studentEmail: user?.email || "student@campusstay.com",
-        studentPhone: studentPhone || "+91 8999582126",
+        studentPhone: studentPhone,
         preferredMoveInDate: preferredMoveInDate || "As soon as possible",
         sharingType,
         message,
@@ -88,15 +94,27 @@ export default function EnquiryModal({ property, isOpen, onClose }: EnquiryModal
             </div>
 
             <div className="form-group mb-sm">
-              <label>Your Mobile Number (For Owner Call/WhatsApp)</label>
+              <label>
+                Your Mobile Number (For Owner Call/WhatsApp)
+                {isPhoneFromProfile && (
+                  <span className="badge badge-success" style={{ marginLeft: 8, fontSize: '0.65rem' }}>
+                    ✓ Fetched from Profile
+                  </span>
+                )}
+              </label>
               <input
                 type="tel"
                 className="input"
-                placeholder="+91 8999582126"
+                placeholder="Enter your 10-digit mobile number"
                 value={studentPhone}
                 onChange={(e) => setStudentPhone(e.target.value)}
                 required
               />
+              {!isPhoneFromProfile && (
+                <span className="text-xs text-muted" style={{ marginTop: 4, display: 'block' }}>
+                  💡 Save your number in <strong>Profile → Edit Profile</strong> to auto-fill next time.
+                </span>
+              )}
             </div>
 
             <div className="grid grid-2 gap-md mb-sm">

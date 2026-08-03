@@ -65,7 +65,7 @@ export default function PaymentPage() {
         studentId: user.uid,
         studentName: user.displayName || "Student User",
         studentEmail: user.email || "",
-        studentPhone: studentPhone || user.phoneNumber || "8999582126",
+        studentPhone: studentPhone || user.phoneNumber || "",
         studentGovtIdType: idType,
         studentGovtIdNumber: idNo,
         guardianName,

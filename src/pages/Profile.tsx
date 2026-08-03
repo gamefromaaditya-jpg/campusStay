@@ -21,7 +21,7 @@ export default function Profile() {
 
   // Form State
   const [name, setName] = useState(user?.displayName || "Student User");
-  const [phone, setPhone] = useState(localStorage.getItem("student_phone") || "+91 8999582126");
+  const [phone, setPhone] = useState(localStorage.getItem("student_phone") || user?.phoneNumber || "");
   const [college, setCollege] = useState(localStorage.getItem("student_college") || "St. Xavier's College, Mumbai");
   const [govtIdType, setGovtIdType] = useState(localStorage.getItem("student_id_type") || "Aadhaar Card");
   const [govtIdNumber, setGovtIdNumber] = useState(localStorage.getItem("student_id_no") || "");
