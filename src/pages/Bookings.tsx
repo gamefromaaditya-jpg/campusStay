@@ -5,6 +5,9 @@ import { onUserBookings, deleteBooking, type BookingData } from "../services/boo
 import InvoiceModal from "../components/InvoiceModal/InvoiceModal";
 import "./Bookings.css";
 
+import { getOrCreateChat } from "../services/chat";
+import { getHostelById } from "../services/hostel";
+
 const STATUS_MAP = {
   confirmed: { label: "Active Stay", className: "badge-success" },
   pending: { label: "Pending", className: "badge-warning" },
@@ -33,6 +36,26 @@ export default function Bookings() {
 
     return () => unsub();
   }, [user, authLoading]);
+
+  const handleChatBookingOwner = async (booking: BookingData) => {
+    if (!user) return;
+    try {
+      const hostelDetails = await getHostelById(booking.hostelId);
+      const ownerId = hostelDetails?.ownerId || "owner-1";
+      const ownerName = hostelDetails?.ownerName || "Hostel Owner";
+      const chatId = await getOrCreateChat(
+        user.uid,
+        ownerId,
+        user.displayName || "Student User",
+        ownerName,
+        booking.hostelId,
+        booking.hostelTitle
+      );
+      navigate(`/chat?room=${chatId}`);
+    } catch {
+      navigate("/chat");
+    }
+  };
 
   const handleDeleteBooking = async (id?: string) => {
     if (!id) return;
@@ -133,8 +156,8 @@ export default function Bookings() {
                     <button className="btn btn-secondary btn-sm" onClick={() => setActiveInvoice(b)}>
                       📄 View Official Invoice
                     </button>
-                    <button className="btn btn-primary btn-sm" onClick={() => navigate("/chat")}>
-                      💬 Chat Support
+                    <button className="btn btn-primary btn-sm" onClick={() => handleChatBookingOwner(b)}>
+                      💬 Chat with Owner
                     </button>
                   </div>
                 </div>
