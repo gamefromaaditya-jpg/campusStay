@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
 import { getHostelsByOwner, type HostelData } from "../services/hostel";
 import { onOwnerEnquiries, updateEnquiryStatus, deleteEnquiry, type EnquiryData } from "../services/enquiry";
-import { onAllBookings, updateBookingStatus, type BookingData } from "../services/booking";
+import { onAllBookings, updateBookingStatus, deleteBooking, type BookingData } from "../services/booking";
 import StudentDetailModal from "../components/StudentDetailModal/StudentDetailModal";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./Dashboard.css";
@@ -90,6 +90,16 @@ export default function Dashboard() {
       await deleteEnquiry(id);
     } catch {
       alert("Failed to delete enquiry.");
+    }
+  };
+
+  const handleDeleteBooking = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this booking record?")) return;
+    try {
+      setBookings((prev) => prev.filter((b) => b.id !== id));
+      await deleteBooking(id);
+    } catch {
+      alert("Failed to delete booking.");
     }
   };
 
@@ -233,6 +243,9 @@ export default function Dashboard() {
                               </button>
                             </>
                           )}
+                          <button className="btn btn-ghost btn-xs text-error" onClick={() => b.id && handleDeleteBooking(b.id)} title="Delete record">
+                            🗑️
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -398,9 +411,14 @@ export default function Dashboard() {
                       <td>₹{b.deposit?.toLocaleString("en-IN")}</td>
                       <td><span className="badge badge-primary">{b.paymentMethod.toUpperCase()}</span></td>
                       <td>
-                        <Link to={`/invoice/${b.id}`} className="btn btn-secondary btn-xs">
-                          📄 Download GST Receipt
-                        </Link>
+                        <div className="flex gap-xs">
+                          <Link to={`/invoice/${b.id}`} className="btn btn-secondary btn-xs">
+                            📄 Download GST Receipt
+                          </Link>
+                          <button className="btn btn-ghost btn-xs text-error" onClick={() => b.id && handleDeleteBooking(b.id)} title="Delete record">
+                            🗑️
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
