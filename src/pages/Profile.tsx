@@ -7,14 +7,17 @@ import { onUserBookings } from "../services/booking";
 import { onUserWallet, type UserWallet } from "../services/wallet";
 import { onUserFavorites, type FavoriteItem } from "../services/favorites";
 import { uploadProfileImage } from "../services/storage";
+import { onStudentEnquiries, type EnquiryData } from "../services/enquiry";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./Profile.css";
 
 export default function Profile() {
   const { user, role } = useAuth();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState<"info" | "security" | "notifications" | "wallet">("info");
+  const [activeTab, setActiveTab] = useState<"info" | "enquiries" | "security" | "wallet">("info");
   const [isEditing, setIsEditing] = useState(false);
+  const [studentEnquiries, setStudentEnquiries] = useState<EnquiryData[]>([]);
 
   // Form State
   const [name, setName] = useState(user?.displayName || "Student User");
@@ -55,10 +58,16 @@ export default function Profile() {
       setWishlistCount(favs.length);
     });
 
+    // 4. Fetch Sent Room Enquiries
+    const unsubEnquiries = onStudentEnquiries(user.uid, (list) => {
+      setStudentEnquiries(list);
+    });
+
     return () => {
       unsubBookings();
       unsubWallet();
       unsubFavs();
+      unsubEnquiries();
     };
   }, [user]);
 
@@ -186,6 +195,12 @@ export default function Profile() {
               👤 Personal Info & Security
             </button>
             <button
+              className={`profile-nav-item ${activeTab === "enquiries" ? "active" : ""}`}
+              onClick={() => setActiveTab("enquiries")}
+            >
+              📩 Sent Room Enquiries ({studentEnquiries.length})
+            </button>
+            <button
               className={`profile-nav-item ${activeTab === "security" ? "active" : ""}`}
               onClick={() => setActiveTab("security")}
             >
@@ -305,6 +320,63 @@ export default function Profile() {
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {activeTab === "enquiries" && (
+            <div className="card profile-info-card card-glass p-xl">
+              <div className="flex-between mb-md border-b pb-sm">
+                <div>
+                  <h2>📩 My Sent Room Enquiries</h2>
+                  <p className="text-muted text-xs">Track room availability queries submitted to hostel owners.</p>
+                </div>
+                <button className="btn btn-primary btn-sm" onClick={() => navigate("/explore")}>
+                  🔍 Explore More Hostels
+                </button>
+              </div>
+
+              {studentEnquiries.length === 0 ? (
+                <div className="p-2xl text-center">
+                  <span className="text-4xl block mb-sm">📩</span>
+                  <h4>No room enquiries submitted yet.</h4>
+                  <p className="text-muted text-xs max-w-sm mx-auto mt-xs mb-md">
+                    Browse hostels on the Explore page and click <strong>📩 Send Quick Enquiry</strong> to ask questions directly to hostel owners.
+                  </p>
+                  <button className="btn btn-primary btn-sm" onClick={() => navigate("/explore")}>
+                    🔍 Find Hostels
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-1 gap-md">
+                  {studentEnquiries.map((enq) => (
+                    <div key={enq.id} className="card p-md bg-surface border flex-between">
+                      <div>
+                        <div className="flex items-center gap-xs">
+                          <strong className="text-md">{enq.hostelTitle}</strong>
+                          <span className={`badge ${enq.status === "pending" ? "badge-warning" : enq.status === "replied" ? "badge-success" : "badge-secondary"}`}>
+                            {enq.status === "pending" ? "⏳ AWAITING OWNER REPLY" : enq.status === "replied" ? "✅ REPLIED BY OWNER" : enq.status.toUpperCase()}
+                          </span>
+                        </div>
+                        <span className="text-xs text-muted block mt-2xs">
+                          🛏️ {enq.sharingType} Occupancy • Preferred Move-in: <strong>{enq.preferredMoveInDate}</strong>
+                        </span>
+                        <p className="text-xs text-muted mt-xs italic">"{enq.message}"</p>
+                      </div>
+
+                      <div className="flex items-center gap-xs">
+                        <a
+                          href={`https://wa.me/918999582126?text=${encodeURIComponent(`Hi! I sent an enquiry for ${enq.hostelTitle}. My contact is ${enq.studentPhone}.`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-whatsapp btn-xs"
+                        >
+                          <WhatsAppIcon size={12} color="#fff" /> WA Owner
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

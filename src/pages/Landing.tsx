@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PropertyCard from "../components/PropertyCard/PropertyCard";
-import SupportSection from "../components/SupportSection/SupportSection";
 import type { Property } from "../types";
 import "./Landing.css";
 
@@ -290,13 +289,6 @@ export default function Landing() {
           <button onClick={() => navigate('/explore')} className="btn btn-primary btn-lg" style={{ padding: '16px 40px', fontSize: '1.1rem' }}>
             🔍 Explore Hostels Now
           </button>
-        </div>
-      </section>
-
-      {/* 🎧 Support */}
-      <section className="features-section">
-        <div className="container">
-          <SupportSection />
         </div>
       </section>
     </div>
