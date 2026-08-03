@@ -539,16 +539,6 @@ export default function OwnerHostels() {
               </span>
             </div>
 
-            <div className="form-row">
-              <div className="form-group">
-                <label>Latitude (Optional)</label>
-                <input type="number" step="any" className="input" value={latitude} onChange={(e) => setLatitude(e.target.value)} placeholder="e.g. 18.9438" />
-              </div>
-              <div className="form-group">
-                <label>Longitude (Optional)</label>
-                <input type="number" step="any" className="input" value={longitude} onChange={(e) => setLongitude(e.target.value)} placeholder="e.g. 72.8315" />
-              </div>
-            </div>
             <div className="form-group"><label>Description</label><textarea className="input textarea" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe your hostel..." rows={3} /></div>
 
             <div className="form-row">

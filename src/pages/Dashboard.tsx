@@ -20,6 +20,7 @@ export default function Dashboard() {
   const [bookings, setBookings] = useState<BookingData[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedStudentBooking, setSelectedStudentBooking] = useState<BookingData | null>(null);
+  const [demoCancelledIds, setDemoCancelledIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!user) {
@@ -62,6 +63,13 @@ export default function Dashboard() {
 
   const handleBookingAction = async (id: string, newStatus: "confirmed" | "cancelled") => {
     try {
+      if (newStatus === "cancelled") {
+        // Instantly delete & remove from overview
+        setBookings((prev) => prev.filter((b) => b.id !== id));
+        if (id.startsWith("b_demo_")) {
+          setDemoCancelledIds((prev) => [...prev, id]);
+        }
+      }
       await updateBookingStatus(id, newStatus);
     } catch {
       alert("Failed to update booking status.");
@@ -168,87 +176,91 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {bookings.length === 0 ? (
+                {bookings.filter(b => b.status !== "cancelled").length === 0 ? (
                   <>
-                    <tr className="cursor-pointer" onClick={() => setSelectedStudentBooking({
-                      id: "b_demo_1",
-                      studentId: "s1",
-                      studentName: "Rahul Sharma",
-                      studentEmail: "rahul.sharma@iitb.ac.in",
-                      studentPhone: "+91 98230 49182",
-                      hostelId: "p1",
-                      hostelTitle: "St. Xavier's Student Residence",
-                      hostelAddress: "Fort, Mumbai",
-                      hostelCity: "Mumbai",
-                      roomId: "r102",
-                      roomType: "Double Sharing AC",
-                      rent: 8500,
-                      deposit: 15000,
-                      totalPaid: 23500,
-                      paymentMethod: "wallet",
-                      paymentRef: "WAL_8492019",
-                      status: "pending"
-                    })}>
-                      <td>
-                        <div className="student-cell">
-                          <span className="avatar-placeholder">RS</span>
-                          <div>
-                            <strong>Rahul Sharma ℹ️</strong>
-                            <span className="text-tertiary block text-xs">rahul.sharma@iitb.ac.in • Click for Details</span>
+                    {!demoCancelledIds.includes("b_demo_1") && (
+                      <tr className="cursor-pointer" onClick={() => setSelectedStudentBooking({
+                        id: "b_demo_1",
+                        studentId: "s1",
+                        studentName: "Rahul Sharma",
+                        studentEmail: "rahul.sharma@iitb.ac.in",
+                        studentPhone: "+91 98230 49182",
+                        hostelId: "p1",
+                        hostelTitle: "St. Xavier's Student Residence",
+                        hostelAddress: "Fort, Mumbai",
+                        hostelCity: "Mumbai",
+                        roomId: "r102",
+                        roomType: "Double Sharing AC",
+                        rent: 8500,
+                        deposit: 15000,
+                        totalPaid: 23500,
+                        paymentMethod: "wallet",
+                        paymentRef: "WAL_8492019",
+                        status: "pending"
+                      })}>
+                        <td>
+                          <div className="student-cell">
+                            <span className="avatar-placeholder">RS</span>
+                            <div>
+                              <strong>Rahul Sharma ℹ️</strong>
+                              <span className="text-tertiary block text-xs">rahul.sharma@iitb.ac.in • Click for Details</span>
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                      <td>St. Xavier's Residence (Room 102)</td>
-                      <td>₹8,500/mo</td>
-                      <td><span className="badge badge-warning">PENDING</span></td>
-                      <td>
-                        <div className="action-buttons">
-                          <button className="btn btn-primary btn-xs">✅ Confirm</button>
-                          <button className="btn btn-error btn-xs">✕ Cancel</button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr className="cursor-pointer" onClick={() => setSelectedStudentBooking({
-                      id: "b_demo_2",
-                      studentId: "s2",
-                      studentName: "Priya Singh",
-                      studentEmail: "priya.singh@symbiosis.edu",
-                      studentPhone: "+91 98765 43210",
-                      hostelId: "p2",
-                      hostelTitle: "Royal Girls PG",
-                      hostelAddress: "Viman Nagar, Pune",
-                      hostelCity: "Pune",
-                      roomId: "r204",
-                      roomType: "Single Occupancy",
-                      rent: 7200,
-                      deposit: 12000,
-                      totalPaid: 19200,
-                      paymentMethod: "upi",
-                      paymentRef: "UPI_9481029",
-                      status: "confirmed"
-                    })}>
-                      <td>
-                        <div className="student-cell">
-                          <span className="avatar-placeholder">PS</span>
-                          <div>
-                            <strong>Priya Singh ℹ️</strong>
-                            <span className="text-tertiary block text-xs">priya.singh@symbiosis.edu • Click for Details</span>
+                        </td>
+                        <td>St. Xavier's Residence (Room 102)</td>
+                        <td>₹8,500/mo</td>
+                        <td><span className="badge badge-warning">PENDING</span></td>
+                        <td>
+                          <div className="action-buttons" onClick={(e) => e.stopPropagation()}>
+                            <button className="btn btn-primary btn-xs" onClick={() => alert("Booking confirmed!")}>✅ Confirm</button>
+                            <button className="btn btn-error btn-xs" onClick={() => handleBookingAction("b_demo_1", "cancelled")}>✕ Cancel</button>
                           </div>
-                        </div>
-                      </td>
-                      <td>Royal Girls PG (Room 204)</td>
-                      <td>₹7,200/mo</td>
-                      <td><span className="badge badge-success">CONFIRMED</span></td>
-                      <td>
-                        <div className="action-buttons">
-                          <Link to="/invoice/b_demo_2" className="btn btn-secondary btn-xs">📄 Invoice</Link>
-                          <button className="btn btn-error btn-xs" onClick={(e) => { e.stopPropagation(); }}>✕ Cancel</button>
-                        </div>
-                      </td>
-                    </tr>
+                        </td>
+                      </tr>
+                    )}
+                    {!demoCancelledIds.includes("b_demo_2") && (
+                      <tr className="cursor-pointer" onClick={() => setSelectedStudentBooking({
+                        id: "b_demo_2",
+                        studentId: "s2",
+                        studentName: "Priya Singh",
+                        studentEmail: "priya.singh@symbiosis.edu",
+                        studentPhone: "+91 98765 43210",
+                        hostelId: "p2",
+                        hostelTitle: "Royal Girls PG",
+                        hostelAddress: "Viman Nagar, Pune",
+                        hostelCity: "Pune",
+                        roomId: "r204",
+                        roomType: "Single Occupancy",
+                        rent: 7200,
+                        deposit: 12000,
+                        totalPaid: 19200,
+                        paymentMethod: "upi",
+                        paymentRef: "UPI_9481029",
+                        status: "confirmed"
+                      })}>
+                        <td>
+                          <div className="student-cell">
+                            <span className="avatar-placeholder">PS</span>
+                            <div>
+                              <strong>Priya Singh ℹ️</strong>
+                              <span className="text-tertiary block text-xs">priya.singh@symbiosis.edu • Click for Details</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>Royal Girls PG (Room 204)</td>
+                        <td>₹7,200/mo</td>
+                        <td><span className="badge badge-success">CONFIRMED</span></td>
+                        <td>
+                          <div className="action-buttons" onClick={(e) => e.stopPropagation()}>
+                            <Link to="/invoice/b_demo_2" className="btn btn-secondary btn-xs">📄 Invoice</Link>
+                            <button className="btn btn-error btn-xs" onClick={() => handleBookingAction("b_demo_2", "cancelled")}>✕ Cancel</button>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                   </>
                 ) : (
-                  bookings.map((b) => (
+                  bookings.filter(b => b.status !== "cancelled").map((b) => (
                     <tr key={b.id} className="cursor-pointer" onClick={() => setSelectedStudentBooking(b)}>
                       <td>
                         <div className="student-cell">
@@ -287,9 +299,6 @@ export default function Dashboard() {
                                 ✕ Cancel
                               </button>
                             </>
-                          )}
-                          {b.status === "cancelled" && (
-                            <span className="text-xs text-error">Cancelled</span>
                           )}
                         </div>
                       </td>

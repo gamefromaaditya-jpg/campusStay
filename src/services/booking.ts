@@ -8,6 +8,7 @@ import {
   where,
   onSnapshot,
   updateDoc,
+  deleteDoc,
   serverTimestamp,
   type Unsubscribe,
 } from "firebase/firestore";
@@ -97,9 +98,23 @@ export function onAllBookings(callback: (bookings: BookingData[]) => void): Unsu
 export async function updateBookingStatus(id: string, status: "confirmed" | "pending" | "cancelled") {
   try {
     const ref = doc(db, BOOKINGS_COLLECTION, id);
-    await updateDoc(ref, { status });
+    if (status === "cancelled") {
+      await deleteDoc(ref);
+    } else {
+      await updateDoc(ref, { status });
+    }
   } catch (err) {
     console.warn("Error updating booking status:", err);
+  }
+}
+
+// Delete booking record permanently
+export async function deleteBooking(id: string) {
+  try {
+    const ref = doc(db, BOOKINGS_COLLECTION, id);
+    await deleteDoc(ref);
+  } catch (err) {
+    console.warn("Error deleting booking:", err);
   }
 }
 
