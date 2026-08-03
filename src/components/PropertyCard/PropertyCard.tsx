@@ -28,7 +28,29 @@ export default function PropertyCard({ property, onFavoriteToggle, isFavorite, o
           {!property.available && <span className="badge badge-error">🔴 Closed</span>}
         </div>
         
-        <div className="card-top-actions">
+        <div className="card-top-actions flex items-center gap-xs">
+          <button
+            type="button"
+            className="compare-btn-badge"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const shareUrl = `${window.location.origin}/property/${property.id}`;
+              if (navigator.share) {
+                navigator.share({
+                  title: property.title,
+                  text: `Check out ${property.title} in ${property.city} on CampusStay!`,
+                  url: shareUrl,
+                }).catch(() => {});
+              } else {
+                navigator.clipboard.writeText(shareUrl);
+                alert("🔗 Hostel link copied to clipboard!");
+              }
+            }}
+            title="Share Hostel Link"
+          >
+            🔗 Share
+          </button>
           {onCompareToggle && (
             <button
               type="button"

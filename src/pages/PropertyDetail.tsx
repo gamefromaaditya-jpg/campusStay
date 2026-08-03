@@ -145,6 +145,21 @@ export default function PropertyDetail() {
   const [processingBooking, setProcessingBooking] = useState(false);
   const [showEnquiryModal, setShowEnquiryModal] = useState(false);
 
+  const handleToggleFav = async () => {
+    if (!user || !id) {
+      alert("Please sign in to save hostels to your wishlist!");
+      return;
+    }
+    const isNowFav = await toggleFavorite(user.uid, {
+      id,
+      title: property.title,
+      city: property.city,
+      rent: property.rent,
+      image: property.images[0],
+    });
+    setIsFav(isNowFav);
+  };
+
   const handleBookNow = (roomId: string) => {
     if (!user) { navigate("/login"); return; }
     setSelectedRoom(roomId);
@@ -282,14 +297,38 @@ export default function PropertyDetail() {
       <div className="container detail-layout">
         {/* Left: Details */}
         <div className="detail-main">
-          <div className="detail-header">
+          <div className="detail-header flex-between items-center mb-md">
             <div>
               <h1>{property.title}</h1>
               <p className="detail-address">📍 {property.address}, {property.city}</p>
             </div>
-            <div className="detail-rating">
-              <span className="rating-large">⭐ {property.rating.toFixed(1)}</span>
-              <span className="text-muted">{property.totalReviews} reviews</span>
+            <div className="flex items-center gap-xs">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  const shareUrl = window.location.href;
+                  if (navigator.share) {
+                    navigator.share({
+                      title: property.title,
+                      text: `Check out ${property.title} in ${property.city} on CampusStay!`,
+                      url: shareUrl,
+                    }).catch(() => {});
+                  } else {
+                    navigator.clipboard.writeText(shareUrl);
+                    alert("🔗 Hostel link copied to clipboard!");
+                  }
+                }}
+              >
+                🔗 Share
+              </button>
+              <button
+                type="button"
+                className={`btn btn-secondary btn-sm ${isFav ? "active" : ""}`}
+                onClick={handleToggleFav}
+              >
+                {isFav ? "❤️ Saved" : "🤍 Save"}
+              </button>
             </div>
           </div>
 

@@ -49,25 +49,12 @@ export async function getOrCreateWallet(userId: string): Promise<UserWallet> {
 
   const initialWallet: UserWallet = {
     userId,
-    balance: 1000, // ₹1,000 Sign-up Welcome Bonus!
+    balance: 0,
     currency: "INR",
     updatedAt: serverTimestamp(),
   };
 
   await setDoc(ref, initialWallet);
-
-  // Log initial welcome credit
-  await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
-    userId,
-    type: "credit",
-    amount: 1000,
-    description: "🎁 Welcome Bonus Credits",
-    paymentMethod: "wallet",
-    status: "success",
-    transactionRef: `BONUS-${Date.now()}`,
-    createdAt: serverTimestamp(),
-  });
-
   return initialWallet;
 }
 
