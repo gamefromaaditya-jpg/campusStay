@@ -14,7 +14,7 @@ import {
 } from "../services/auth";
 import { getAllHostelsAdmin, verifyHostel, updateHostel, deleteHostelByAdmin, type HostelData } from "../services/hostel";
 import { getOrCreateChat } from "../services/chat";
-import { addCollegeByAdmin, getAllColleges, deleteCollegeByAdmin, type College } from "../services/college";
+import { addCollegeByAdmin, getAllColleges, onCollegesList, deleteCollegeByAdmin, type College } from "../services/college";
 import "./AdminPanel.css";
 
 type AdminTab = "applications" | "kyc" | "add-owner" | "owners" | "hostels" | "colleges" | "pending" | "analytics";
@@ -61,6 +61,14 @@ export default function AdminPanel() {
       return;
     }
     loadData();
+
+    const unsubColleges = onCollegesList((list) => {
+      setColleges(list);
+    });
+
+    return () => {
+      unsubColleges();
+    };
   }, [role, authLoading, user]);
 
   async function loadData() {
@@ -111,13 +119,13 @@ export default function AdminPanel() {
     }
   }
 
-  async function handleDeleteCollege(id: string) {
-    if (!confirm("Are you sure you want to delete this college/institute?")) return;
+  async function handleDeleteCollege(id: string, name: string) {
+    if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
     try {
       setLoading(true);
+      setColleges((prev) => prev.filter((c) => c.id !== id && c.name.toLowerCase() !== name.toLowerCase()));
       await deleteCollegeByAdmin(id);
-      setSuccess("College deleted successfully.");
-      await loadData();
+      setSuccess(`College "${name}" deleted successfully.`);
     } catch (err) {
       setError("Failed to delete college.");
     } finally {
@@ -802,7 +810,7 @@ export default function AdminPanel() {
                           )}
                         </td>
                         <td>
-                          <button className="btn btn-ghost btn-sm text-error" onClick={() => handleDeleteCollege(c.id!)}>
+                          <button className="btn btn-ghost btn-sm text-error" onClick={() => handleDeleteCollege(c.id || c.name, c.name)}>
                             🗑️ Delete
                           </button>
                         </td>

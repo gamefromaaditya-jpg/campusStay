@@ -4,7 +4,10 @@ import {
   addDoc,
   getDocs,
   deleteDoc,
+  query,
+  onSnapshot,
   serverTimestamp,
+  type Unsubscribe,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
 
@@ -18,8 +21,8 @@ export interface College {
 }
 
 const COLLEGES_COLLECTION = "colleges";
+const LOCAL_COLLEGES_KEY = "campusstay_local_colleges";
 
-// Default pre-populated popular colleges if firestore collection is empty
 const DEFAULT_COLLEGES: College[] = [
   { id: "col-1", name: "St. Xavier's College", city: "Mumbai", address: "Fort, Mumbai, Maharashtra 400001", googleMapsUrl: "https://maps.google.com/maps?q=St.+Xavier's+College+Mumbai&output=embed" },
   { id: "col-2", name: "Symbiosis International University", city: "Pune", address: "Viman Nagar, Pune, Maharashtra 411014", googleMapsUrl: "https://maps.google.com/maps?q=Symbiosis+Viman+Nagar+Pune&output=embed" },
@@ -29,30 +32,87 @@ const DEFAULT_COLLEGES: College[] = [
   { id: "col-6", name: "Sardar Patel Institute of Technology (SPIT)", city: "Mumbai", address: "Andheri West, Mumbai, Maharashtra 400058", googleMapsUrl: "https://maps.google.com/maps?q=SPIT+Andheri+Mumbai&output=embed" },
 ];
 
+function getLocalColleges(): College[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_COLLEGES_KEY);
+    if (!raw) return DEFAULT_COLLEGES;
+    return JSON.parse(raw);
+  } catch {
+    return DEFAULT_COLLEGES;
+  }
+}
+
+function saveLocalColleges(list: College[]) {
+  try {
+    localStorage.setItem(LOCAL_COLLEGES_KEY, JSON.stringify(list));
+  } catch {}
+}
+
 export async function addCollegeByAdmin(data: Omit<College, "id" | "createdAt">): Promise<string> {
-  const ref = await addDoc(collection(db, COLLEGES_COLLECTION), {
+  const newCol: College = {
+    id: "col_" + Date.now(),
     ...data,
-    createdAt: serverTimestamp(),
-  });
-  return ref.id;
+  };
+  const list = getLocalColleges();
+  list.unshift(newCol);
+  saveLocalColleges(list);
+
+  try {
+    const ref = await addDoc(collection(db, COLLEGES_COLLECTION), {
+      ...data,
+      createdAt: serverTimestamp(),
+    });
+    return ref.id;
+  } catch {
+    return newCol.id!;
+  }
 }
 
 export async function getAllColleges(): Promise<College[]> {
   try {
     const snap = await getDocs(collection(db, COLLEGES_COLLECTION));
     const customColleges = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as College);
-    // Combine custom firestore colleges with default list
-    const combined = [...customColleges, ...DEFAULT_COLLEGES];
-    // Remove duplicates by name
+    const combined = [...customColleges, ...getLocalColleges()];
     const uniqueMap = new Map<string, College>();
     combined.forEach((c) => uniqueMap.set(c.name.toLowerCase(), c));
     return Array.from(uniqueMap.values());
-  } catch (err) {
-    console.warn("getAllColleges error:", err);
-    return DEFAULT_COLLEGES;
+  } catch {
+    return getLocalColleges();
+  }
+}
+
+export function onCollegesList(callback: (colleges: College[]) => void): Unsubscribe {
+  const notify = (firestoreList: College[] = []) => {
+    const local = getLocalColleges();
+    const combined = [...firestoreList, ...local];
+    const map = new Map<string, College>();
+    combined.forEach((c) => {
+      if (c.name) map.set(c.name.toLowerCase(), c);
+    });
+    callback(Array.from(map.values()));
+  };
+
+  try {
+    const q = query(collection(db, COLLEGES_COLLECTION));
+    return onSnapshot(
+      q,
+      (snap) => {
+        const firestoreList = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as College);
+        notify(firestoreList);
+      },
+      () => notify([])
+    );
+  } catch {
+    notify([]);
+    return () => {};
   }
 }
 
 export async function deleteCollegeByAdmin(id: string): Promise<void> {
-  await deleteDoc(doc(db, COLLEGES_COLLECTION, id));
+  const list = getLocalColleges().filter((c) => c.id !== id);
+  saveLocalColleges(list);
+
+  try {
+    await deleteDoc(doc(db, COLLEGES_COLLECTION, id));
+  } catch {}
 }
