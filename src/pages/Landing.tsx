@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import PropertyCard from "../components/PropertyCard/PropertyCard";
 import type { Property } from "../types";
 import "./Landing.css";
@@ -68,13 +69,27 @@ const FEATURED_PROPERTIES: Property[] = [
 ];
 
 export default function Landing() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState("All");
-  const navigate = useNavigate();
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [pendingTargetUrl, setPendingTargetUrl] = useState("");
+
+  const handleProtectedAction = (targetUrl: string) => {
+    if (!user) {
+      setPendingTargetUrl(targetUrl);
+      setShowAuthModal(true);
+    } else {
+      navigate(targetUrl);
+    }
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate(`/explore?search=${encodeURIComponent(searchQuery)}&city=${selectedCity}`);
+    const url = `/explore?search=${encodeURIComponent(searchQuery)}&city=${selectedCity}`;
+    handleProtectedAction(url);
   };
 
   return (
@@ -160,7 +175,7 @@ export default function Landing() {
             <h2 className="text-2xl font-bold">Top Verified Hostels Near You</h2>
             <p className="text-muted">Hand-picked student accommodations with zero brokerage</p>
           </div>
-          <button onClick={() => navigate('/explore')} className="btn btn-secondary btn-sm">
+          <button onClick={() => handleProtectedAction('/explore')} className="btn btn-secondary btn-sm">
             View All Hostels →
           </button>
         </div>
@@ -286,11 +301,50 @@ export default function Landing() {
           <p className="text-muted mb-xl" style={{ maxWidth: 500, margin: '0 auto var(--cs-space-xl)' }}>
             Join 50,000+ students who found their ideal accommodation through CampusStay.
           </p>
-          <button onClick={() => navigate('/explore')} className="btn btn-primary btn-lg" style={{ padding: '16px 40px', fontSize: '1.1rem' }}>
+          <button onClick={() => handleProtectedAction('/explore')} className="btn btn-primary btn-lg" style={{ padding: '16px 40px', fontSize: '1.1rem' }}>
             🔍 Explore Hostels Now
           </button>
         </div>
       </section>
+
+      {/* 🔒 AUTH / SIGN IN PROMPT MODAL */}
+      {showAuthModal && (
+        <div className="modal-overlay" onClick={() => setShowAuthModal(false)}>
+          <div className="modal-content card text-center p-xl max-w-md animate-fade-in-up" onClick={(e) => e.stopPropagation()}>
+            <div className="auth-modal-icon mb-sm" style={{ fontSize: "3rem" }}>🔒</div>
+            <h2 className="font-display">Sign In Required</h2>
+            <p className="text-muted text-sm my-md">
+              Please sign in or create your CampusStay account to search hostels, view room details, and contact owners directly.
+            </p>
+
+            <div className="flex flex-col gap-sm mt-lg" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <button
+                className="btn btn-primary btn-lg w-full"
+                onClick={() => {
+                  setShowAuthModal(false);
+                  navigate(`/login?redirect=${encodeURIComponent(pendingTargetUrl || "/explore")}`);
+                }}
+              >
+                🔑 Sign In / Sign Up Now
+              </button>
+
+              <button
+                className="btn btn-secondary w-full"
+                onClick={() => {
+                  setShowAuthModal(false);
+                  if (pendingTargetUrl) navigate(pendingTargetUrl);
+                }}
+              >
+                🌐 Continue as Guest
+              </button>
+
+              <button className="btn btn-ghost btn-sm mt-xs" onClick={() => setShowAuthModal(false)}>
+                ✕ Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
