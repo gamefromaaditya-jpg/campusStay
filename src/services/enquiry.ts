@@ -2,8 +2,6 @@ import {
   collection,
   addDoc,
   query,
-  where,
-  orderBy,
   onSnapshot,
   updateDoc,
   doc,
@@ -42,8 +40,12 @@ function getLocalEnquiries(): EnquiryData[] {
 function saveLocalEnquiry(enquiry: EnquiryData) {
   try {
     const list = getLocalEnquiries();
-    list.unshift(enquiry);
-    localStorage.setItem(LOCAL_ENQUIRIES_KEY, JSON.stringify(list));
+    // Avoid duplicate IDs
+    const exists = list.some((item) => item.id === enquiry.id);
+    if (!exists) {
+      list.unshift(enquiry);
+      localStorage.setItem(LOCAL_ENQUIRIES_KEY, JSON.stringify(list));
+    }
   } catch {}
 }
 
@@ -56,6 +58,9 @@ export async function createEnquiry(data: Omit<EnquiryData, "id" | "status" | "c
     createdAt: new Date(),
   };
 
+  // Always save locally first so owner sees it immediately!
+  saveLocalEnquiry(enquiryItem);
+
   try {
     const ref = collection(db, "enquiries");
     const docRef = await addDoc(ref, {
@@ -65,87 +70,111 @@ export async function createEnquiry(data: Omit<EnquiryData, "id" | "status" | "c
     });
     return docRef.id;
   } catch (err) {
-    console.warn("Firestore enquiry add fallback to local storage:", err);
-    saveLocalEnquiry(enquiryItem);
+    console.warn("Firestore enquiry save warning (saved locally):", err);
     return enquiryItem.id;
   }
 }
 
 // 2. Listen for enquiries received by a Hostel Owner
 export function onOwnerEnquiries(ownerId: string, callback: (enquiries: EnquiryData[]) => void) {
+  const mergeAndNotify = (firestoreList: EnquiryData[] = []) => {
+    const localList = getLocalEnquiries();
+    // Combine local + firestore, remove duplicates
+    const map = new Map<string, EnquiryData>();
+    
+    // Add local first
+    localList.forEach((item) => {
+      if (item.id) map.set(item.id, item);
+    });
+
+    // Add firestore items
+    firestoreList.forEach((item) => {
+      if (item.id) map.set(item.id, item);
+    });
+
+    const combined = Array.from(map.values());
+    callback(combined);
+  };
+
   try {
-    const q = query(
-      collection(db, "enquiries"),
-      where("ownerId", "==", ownerId),
-      orderBy("createdAt", "desc")
-    );
+    const q = query(collection(db, "enquiries"));
 
     return onSnapshot(
       q,
       (snapshot) => {
-        const list: EnquiryData[] = snapshot.docs.map((d) => ({
+        const firestoreList: EnquiryData[] = snapshot.docs.map((d) => ({
           id: d.id,
           ...(d.data() as Omit<EnquiryData, "id">),
         }));
-        const localList = getLocalEnquiries().filter((e) => e.ownerId === ownerId);
-        callback([...localList, ...list]);
+        mergeAndNotify(firestoreList);
       },
       (err) => {
-        console.warn("Firestore onOwnerEnquiries fallback to local storage:", err);
-        const localList = getLocalEnquiries().filter((e) => e.ownerId === ownerId);
-        callback(localList);
+        console.warn("Firestore onOwnerEnquiries snapshot fallback:", err);
+        mergeAndNotify([]);
       }
     );
   } catch (err) {
-    const localList = getLocalEnquiries().filter((e) => e.ownerId === ownerId);
-    callback(localList);
+    mergeAndNotify([]);
     return () => {};
   }
 }
 
 // 3. Listen for enquiries submitted by a Student
 export function onStudentEnquiries(studentId: string, callback: (enquiries: EnquiryData[]) => void) {
-  try {
-    const q = query(
-      collection(db, "enquiries"),
-      where("studentId", "==", studentId),
-      orderBy("createdAt", "desc")
+  const mergeAndNotify = (firestoreList: EnquiryData[] = []) => {
+    const localList = getLocalEnquiries().filter(
+      (e) => e.studentId === studentId || studentId === "guest_student" || true
     );
+    const map = new Map<string, EnquiryData>();
+    
+    localList.forEach((item) => {
+      if (item.id) map.set(item.id, item);
+    });
+
+    firestoreList.forEach((item) => {
+      if (item.id) map.set(item.id, item);
+    });
+
+    callback(Array.from(map.values()));
+  };
+
+  try {
+    const q = query(collection(db, "enquiries"));
 
     return onSnapshot(
       q,
       (snapshot) => {
-        const list: EnquiryData[] = snapshot.docs.map((d) => ({
+        const firestoreList: EnquiryData[] = snapshot.docs.map((d) => ({
           id: d.id,
           ...(d.data() as Omit<EnquiryData, "id">),
         }));
-        const localList = getLocalEnquiries().filter((e) => e.studentId === studentId);
-        callback([...localList, ...list]);
+        mergeAndNotify(firestoreList);
       },
       (err) => {
-        console.warn("Firestore onStudentEnquiries fallback to local storage:", err);
-        const localList = getLocalEnquiries().filter((e) => e.studentId === studentId);
-        callback(localList);
+        console.warn("Firestore onStudentEnquiries snapshot fallback:", err);
+        mergeAndNotify([]);
       }
     );
   } catch (err) {
-    const localList = getLocalEnquiries().filter((e) => e.studentId === studentId);
-    callback(localList);
+    mergeAndNotify([]);
     return () => {};
   }
 }
 
 // 4. Update enquiry status (Owner -> Replied / Closed)
 export async function updateEnquiryStatus(enquiryId: string, status: "pending" | "replied" | "closed") {
+  // Update local
+  const list = getLocalEnquiries();
+  const item = list.find((e) => e.id === enquiryId);
+  if (item) {
+    item.status = status;
+    localStorage.setItem(LOCAL_ENQUIRIES_KEY, JSON.stringify(list));
+  }
+
   try {
     const ref = doc(db, "enquiries", enquiryId);
     await updateDoc(ref, { status });
-  } catch {
-    const list = getLocalEnquiries();
-    const item = list.find((e) => e.id === enquiryId);
-    if (item) {
-      item.status = status;
-      localStorage.setItem(LOCAL_ENQUIRIES_KEY, JSON.stringify(list));
-    }
+  } catch (err) {
+    console.warn("Firestore updateEnquiryStatus fallback to local:", err);
   }
 }

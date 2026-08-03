@@ -12,6 +12,8 @@ import { submitOwnerKYC } from "../services/auth";
 import { uploadKYCDocument, uploadHostelImage } from "../services/storage";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
+import { onOwnerEnquiries, updateEnquiryStatus, type EnquiryData } from "../services/enquiry";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./OwnerHostels.css";
 
 const AMENITY_OPTIONS = [
@@ -36,6 +38,15 @@ export default function OwnerHostels() {
   const [editId, setEditId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
+  const [enquiries, setEnquiries] = useState<EnquiryData[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    const unsub = onOwnerEnquiries(user.uid, (list) => {
+      setEnquiries(list);
+    });
+    return () => unsub();
+  }, [user]);
 
   // Compulsory Owner KYC state
   const [kycStatus, setKycStatus] = useState<string>("unverified");
@@ -341,6 +352,48 @@ export default function OwnerHostels() {
           </button>
         )}
       </div>
+
+      {/* Student Enquiries Quick Banner */}
+      {enquiries.length > 0 && (
+        <div className="card p-lg mb-xl card-glass">
+          <div className="flex-between mb-sm">
+            <h3 className="flex items-center gap-xs">
+              📩 Student Room Enquiries ({enquiries.filter(e => e.status === "pending").length} Pending)
+            </h3>
+            <button className="btn btn-secondary btn-xs" onClick={() => navigate("/dashboard")}>
+              📊 View All on Dashboard
+            </button>
+          </div>
+          <div className="grid grid-3 gap-md mt-sm">
+            {enquiries.slice(0, 3).map((enq) => (
+              <div key={enq.id} className="card p-sm bg-surface border">
+                <div className="flex-between">
+                  <strong>{enq.studentName}</strong>
+                  <span className={`badge ${enq.status === "pending" ? "badge-warning" : "badge-success"}`}>
+                    {enq.status.toUpperCase()}
+                  </span>
+                </div>
+                <span className="text-xs text-muted block mt-2xs">🏡 {enq.hostelTitle} • {enq.sharingType}</span>
+                <p className="text-xs text-muted mt-xs line-clamp-2">"{enq.message}"</p>
+                <div className="flex gap-xs mt-sm">
+                  <a
+                    href={`https://wa.me/${enq.studentPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi ${enq.studentName}! Regarding your enquiry for ${enq.hostelTitle}:`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-whatsapp btn-xs flex-1 justify-center"
+                    onClick={() => enq.id && updateEnquiryStatus(enq.id, "replied")}
+                  >
+                    <WhatsAppIcon size={12} color="#fff" /> Reply WA
+                  </a>
+                  <a href={`tel:${enq.studentPhone}`} className="btn btn-secondary btn-xs">
+                    📞 Call
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* KYC Banner */}
       <div className="card kyc-banner-card mb-xl">
