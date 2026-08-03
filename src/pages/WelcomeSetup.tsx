@@ -10,47 +10,46 @@ export default function WelcomeSetup() {
   const { user, role: currentRole } = useAuth();
   const navigate = useNavigate();
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [loading, setLoading] = useState(false);
-
-  // Step 1: Core Account & Role
+  // Role Selection (Default based on login state or student)
   const [selectedRole, setSelectedRole] = useState<"student" | "owner">(currentRole === "owner" ? "owner" : "student");
-  const [name, setName] = useState(user?.displayName || "");
-  const [phone, setPhone] = useState(localStorage.getItem("student_phone") || "+91 8999582126");
-  const [avatarIndex, setAvatarIndex] = useState(0);
-
-  // Step 2: Student Preferences
-  const [targetCity, setTargetCity] = useState("Mumbai");
-  const [targetCollege, setTargetCollege] = useState("St. Xavier's College, Mumbai");
-  const [genderPref, setGenderPref] = useState<"boys" | "girls" | "both">("boys");
-  const [budget, setBudget] = useState(10000);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [loading, setLoading] = useState(false);
   const [collegesList, setCollegesList] = useState<College[]>([]);
 
-  // Step 2: Owner Details
+  // Common Profile Fields
+  const [name, setName] = useState(user?.displayName || "");
+  const [phone, setPhone] = useState(localStorage.getItem("student_phone") || "+91 8999582126");
+  const [govtIdType, setGovtIdType] = useState(localStorage.getItem("student_id_type") || "Aadhaar Card");
+  const [govtIdNumber, setGovtIdNumber] = useState(localStorage.getItem("student_id_no") || "5847-9201-4829");
+
+  // 🎓 Student-Specific Fields
+  const [targetCity, setTargetCity] = useState("Mumbai");
+  const [targetCollege, setTargetCollege] = useState(localStorage.getItem("student_college") || "St. Xavier's College, Mumbai");
+  const [budget, setBudget] = useState(10000);
+  const [genderPref, setGenderPref] = useState<"boys" | "girls" | "both">("boys");
+  const [guardianName, setGuardianName] = useState(localStorage.getItem("student_guardian_name") || "Rajesh Guardian");
+  const [guardianPhone, setGuardianPhone] = useState(localStorage.getItem("student_guardian_phone") || "9876543210");
+
+  // 🏢 Owner-Specific Fields
   const [businessName, setBusinessName] = useState("Deshmukh Student Living");
-  const [govtIdType, setGovtIdType] = useState("Aadhaar Card");
-  const [govtIdNumber, setGovtIdNumber] = useState("5847-9201-4829");
+  const [nearbyCollege, setNearbyCollege] = useState("St. Xavier's College, Mumbai");
+  const [totalCapacity, setTotalCapacity] = useState(25);
   const [upiId, setUpiId] = useState("owner@upi");
 
-  const avatarOptions = [
-    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80",
-    "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80",
-    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80",
-    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=250&q=80",
-  ];
-
   useEffect(() => {
-    getAllColleges().then((cols) => setCollegesList(cols));
+    getAllColleges().then((cols) => setCollegesList(cols || []));
   }, []);
 
   const handleNextStep = () => {
     if (step === 1) {
       if (!name.trim()) {
-        alert("Please enter your name to continue setup.");
+        alert("Please enter your full name to proceed.");
         return;
       }
       setStep(2);
     } else if (step === 2) {
+      setStep(3);
+    } else if (step === 3) {
       handleCompleteSetup();
     }
   };
@@ -58,22 +57,29 @@ export default function WelcomeSetup() {
   const handleCompleteSetup = async () => {
     setLoading(true);
     try {
-      if (auth.currentUser) {
+      if (auth.currentUser && name.trim()) {
         await updateProfile(auth.currentUser, {
           displayName: name,
-          photoURL: avatarOptions[avatarIndex],
         });
       }
 
-      // Save locally
+      // Save complete details locally
       localStorage.setItem("user_role", selectedRole);
       localStorage.setItem("student_phone", phone);
-      localStorage.setItem("student_college", targetCollege);
       localStorage.setItem("student_id_type", govtIdType);
       localStorage.setItem("student_id_no", govtIdNumber);
-      localStorage.setItem("onboarding_complete", "true");
 
-      setStep(3);
+      if (selectedRole === "student") {
+        localStorage.setItem("student_college", targetCollege);
+        localStorage.setItem("student_guardian_name", guardianName);
+        localStorage.setItem("student_guardian_phone", guardianPhone);
+      } else {
+        localStorage.setItem("owner_business_name", businessName);
+        localStorage.setItem("owner_upi", upiId);
+      }
+
+      localStorage.setItem("onboarding_complete", "true");
+      setStep(4);
     } catch {
       alert("Failed to save profile settings.");
     } finally {
@@ -92,80 +98,88 @@ export default function WelcomeSetup() {
   return (
     <div className="welcome-setup-page container page-enter">
       <div className="welcome-card card card-glass">
-        {/* Step Progress Header */}
+        {/* Header Badge & Title */}
         <div className="welcome-header text-center">
-          <span className="welcome-badge">👋 WELCOME TO CAMPUSSTAY</span>
-          <h1 className="font-display mt-xs">Let's Setup Your Account</h1>
+          <span className="welcome-badge">
+            {selectedRole === "owner" ? "🏢 OWNER ACCOUNT SETUP" : "🎓 STUDENT ACCOUNT SETUP"}
+          </span>
+          <h1 className="font-display mt-xs">
+            {selectedRole === "owner" ? "Configure Your Hostel Management Profile" : "Personalize Your Student Home Experience"}
+          </h1>
           <p className="text-muted text-sm max-w-md mx-auto">
-            Personalize your experience to find verified student accommodation or manage properties seamlessly.
+            {selectedRole === "owner"
+              ? "Set up your verified business profile, receiving account & hostel payout details."
+              : "Set up your verified profile and campus preferences for 1-click room bookings."}
           </p>
 
+          {/* Role Switch Toggle */}
+          {step === 1 && (
+            <div className="role-switch-container flex justify-center gap-xs mt-md">
+              <button
+                type="button"
+                className={`btn btn-sm ${selectedRole === "student" ? "btn-primary" : "btn-secondary"}`}
+                onClick={() => setSelectedRole("student")}
+              >
+                🎓 Student Account
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${selectedRole === "owner" ? "btn-primary" : "btn-secondary"}`}
+                onClick={() => setSelectedRole("owner")}
+              >
+                🏢 Hostel Owner / Manager
+              </button>
+            </div>
+          )}
+
+          {/* 4-Step Progress Indicator Bar */}
           <div className="step-bar mt-lg">
             <div className={`step-item ${step >= 1 ? "active" : ""}`}>
               <div className="step-circle">1</div>
-              <span>Role & Identity</span>
+              <span>Identity</span>
             </div>
             <div className="step-line" />
             <div className={`step-item ${step >= 2 ? "active" : ""}`}>
               <div className="step-circle">2</div>
-              <span>Preferences</span>
+              <span>{selectedRole === "owner" ? "Property" : "Campus"}</span>
             </div>
             <div className="step-line" />
             <div className={`step-item ${step >= 3 ? "active" : ""}`}>
               <div className="step-circle">3</div>
-              <span>Ready!</span>
+              <span>Verification</span>
+            </div>
+            <div className="step-line" />
+            <div className={`step-item ${step >= 4 ? "active" : ""}`}>
+              <div className="step-circle">4</div>
+              <span>Launch</span>
             </div>
           </div>
         </div>
 
-        {/* STEP 1: ROLE & CORE INFO */}
+        {/* ========================================== */}
+        {/* STEP 1: IDENTITY & CONTACT DETAILS */}
+        {/* ========================================== */}
         {step === 1 && (
-          <div className="setup-step-body mt-xl">
-            <h3 className="mb-md">1️⃣ Choose Your Role on CampusStay</h3>
+          <div className="setup-step-body mt-xl animate-fade-in-up">
+            <h3 className="mb-md">1️⃣ {selectedRole === "owner" ? "Owner Identity & Phone" : "Student Contact & Emergency Contact"}</h3>
             
-            <div className="role-selection-grid grid grid-2 gap-md mb-lg">
-              <div
-                className={`role-option-card ${selectedRole === "student" ? "selected" : ""}`}
-                onClick={() => setSelectedRole("student")}
-              >
-                <div className="role-icon">🎓</div>
-                <h4>Student / Resident</h4>
-                <p className="text-muted text-xs">
-                  Looking for verified hostels, PGs, or apartments near my college campus.
-                </p>
-                {selectedRole === "student" && <span className="selected-check">✓ Selected</span>}
-              </div>
-
-              <div
-                className={`role-option-card ${selectedRole === "owner" ? "selected" : ""}`}
-                onClick={() => setSelectedRole("owner")}
-              >
-                <div className="role-icon">🏢</div>
-                <h4>Hostel Owner / Manager</h4>
-                <p className="text-muted text-xs">
-                  Listing hostels or PGs, receiving student enquiries & managing bookings.
-                </p>
-                {selectedRole === "owner" && <span className="selected-check">✓ Selected</span>}
-              </div>
-            </div>
-
-            <h3 className="mb-md border-t pt-lg">👤 Profile Information</h3>
             <div className="form-row">
               <div className="form-group">
-                <label>Your Full Name *</label>
+                <label>{selectedRole === "owner" ? "Owner Full Name *" : "Student Full Name *"}</label>
                 <input
                   type="text"
                   className="input"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Rahul Sharma"
+                  placeholder={selectedRole === "owner" ? "e.g. Rajesh Kumar" : "e.g. Rahul Sharma"}
                   required
                 />
               </div>
+
               <div className="form-group">
-                <label>WhatsApp / Phone Number *</label>
+                <label>{selectedRole === "owner" ? "Official Phone Number *" : "WhatsApp Mobile Number *"}</label>
                 <input
-                  type="text"
+                  type="tel"
                   className="input"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -175,21 +189,63 @@ export default function WelcomeSetup() {
               </div>
             </div>
 
+            {selectedRole === "student" ? (
+              <div className="form-row mt-md">
+                <div className="form-group">
+                  <label>Parent / Guardian Full Name *</label>
+                  <input
+                    type="text"
+                    className="input"
+                    value={guardianName}
+                    onChange={(e) => setGuardianName(e.target.value)}
+                    placeholder="e.g. Rajesh Guardian"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Guardian Emergency Mobile *</label>
+                  <input
+                    type="tel"
+                    className="input"
+                    value={guardianPhone}
+                    onChange={(e) => setGuardianPhone(e.target.value)}
+                    placeholder="e.g. 9876543210"
+                    required
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="form-group mt-md">
+                <label>Property / Business Brand Name *</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="e.g. Royal Student Housing & Hostels"
+                  required
+                />
+              </div>
+            )}
 
             <div className="flex-end mt-xl">
               <button className="btn btn-primary btn-lg" onClick={handleNextStep}>
-                Next: Preferences →
+                Next: {selectedRole === "owner" ? "Property Details" : "Campus Preferences"} →
               </button>
             </div>
           </div>
         )}
 
-        {/* STEP 2: PREFERENCES (STUDENT OR OWNER) */}
+        {/* ========================================== */}
+        {/* STEP 2: CAMPUS OR PROPERTY PREFERENCES */}
+        {/* ========================================== */}
         {step === 2 && (
-          <div className="setup-step-body mt-xl">
+          <div className="setup-step-body mt-xl animate-fade-in-up">
             {selectedRole === "student" ? (
               <>
-                <h3 className="mb-md">🎯 Student Campus & Location Setup</h3>
+                <h3 className="mb-md">2️⃣ Student Campus & Location Setup</h3>
+                
                 <div className="form-row">
                   <div className="form-group">
                     <label>Target City for Accommodation *</label>
@@ -222,21 +278,21 @@ export default function WelcomeSetup() {
 
                 <div className="form-row mt-md">
                   <div className="form-group">
-                    <label>Occupancy Gender Preference</label>
-                    <div className="gender-toggle-row flex gap-xs mt-xs">
+                    <label>Gender Occupancy Preference</label>
+                    <div className="flex gap-xs mt-xs">
                       <button
                         type="button"
                         className={`btn ${genderPref === "boys" ? "btn-primary" : "btn-secondary"}`}
                         onClick={() => setGenderPref("boys")}
                       >
-                        🧑 Boys Hostel
+                        🧑 Boys Only
                       </button>
                       <button
                         type="button"
                         className={`btn ${genderPref === "girls" ? "btn-primary" : "btn-secondary"}`}
                         onClick={() => setGenderPref("girls")}
                       >
-                        👩 Girls Hostel
+                        👩 Girls Only
                       </button>
                       <button
                         type="button"
@@ -264,54 +320,43 @@ export default function WelcomeSetup() {
               </>
             ) : (
               <>
-                <h3 className="mb-md">🏢 Hostel Business & Payout Setup</h3>
+                <h3 className="mb-md">2️⃣ Property Location & Campus Proximity</h3>
+                
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Property / Business Brand Name *</label>
-                    <input
-                      type="text"
-                      className="input"
-                      value={businessName}
-                      onChange={(e) => setBusinessName(e.target.value)}
-                      placeholder="e.g. Deshmukh Student Living"
-                      required
-                    />
+                    <label>Property Location City *</label>
+                    <select className="input" value={targetCity} onChange={(e) => setTargetCity(e.target.value)}>
+                      <option value="Mumbai">Mumbai</option>
+                      <option value="Pune">Pune</option>
+                      <option value="Bangalore">Bangalore</option>
+                      <option value="Delhi">Delhi</option>
+                      <option value="Kota">Kota</option>
+                    </select>
                   </div>
 
                   <div className="form-group">
-                    <label>Government Identity Proof *</label>
-                    <select className="input" value={govtIdType} onChange={(e) => setGovtIdType(e.target.value)}>
-                      <option value="Aadhaar Card">Aadhaar Card</option>
-                      <option value="PAN Card">PAN Card</option>
-                      <option value="Passport">Passport</option>
-                    </select>
+                    <label>Nearest Student College Campus *</label>
+                    <input
+                      type="text"
+                      className="input"
+                      value={nearbyCollege}
+                      onChange={(e) => setNearbyCollege(e.target.value)}
+                      placeholder="e.g. Symbiosis / St. Xavier's Campus"
+                      list="college-options"
+                    />
                   </div>
                 </div>
 
-                <div className="form-row mt-md">
-                  <div className="form-group">
-                    <label>Govt ID Number *</label>
-                    <input
-                      type="text"
-                      className="input"
-                      value={govtIdNumber}
-                      onChange={(e) => setGovtIdNumber(e.target.value)}
-                      placeholder="e.g. 5847-9201-4829"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>UPI ID for Student Rent Payouts *</label>
-                    <input
-                      type="text"
-                      className="input"
-                      value={upiId}
-                      onChange={(e) => setUpiId(e.target.value)}
-                      placeholder="e.g. owner@upi"
-                      required
-                    />
-                  </div>
+                <div className="form-group mt-md">
+                  <label>Total Rooms Capacity in Hostel / PG *</label>
+                  <input
+                    type="number"
+                    className="input"
+                    value={totalCapacity}
+                    onChange={(e) => setTotalCapacity(Number(e.target.value))}
+                    min={1}
+                    max={500}
+                  />
                 </div>
               </>
             )}
@@ -320,20 +365,81 @@ export default function WelcomeSetup() {
               <button className="btn btn-secondary" onClick={() => setStep(1)}>
                 ← Back
               </button>
-              <button className="btn btn-primary btn-lg" onClick={handleNextStep} disabled={loading}>
-                {loading ? "Saving Profile..." : "Complete Setup ✨"}
+              <button className="btn btn-primary btn-lg" onClick={handleNextStep}>
+                Next: Identity Verification →
               </button>
             </div>
           </div>
         )}
 
-        {/* STEP 3: CELEBRATION & LAUNCH */}
+        {/* ========================================== */}
+        {/* STEP 3: IDENTITY & PAYOUT CLEARANCE */}
+        {/* ========================================== */}
         {step === 3 && (
-          <div className="setup-step-body text-center py-xl mt-md">
+          <div className="setup-step-body mt-xl animate-fade-in-up">
+            <h3 className="mb-xs">3️⃣ {selectedRole === "owner" ? "Owner Identity & Rent Payout Setup" : "Student Security & Identity Clearance"}</h3>
+            <p className="text-muted text-xs mb-lg">
+              Saved ONCE to your profile so hostel room booking payment checkouts are 1-click easy and super fast!
+            </p>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Government Identity Proof Type *</label>
+                <select className="input" value={govtIdType} onChange={(e) => setGovtIdType(e.target.value)}>
+                  <option value="Aadhaar Card">🪪 Aadhaar Card</option>
+                  <option value="PAN Card">🪪 PAN Card</option>
+                  <option value="Passport">🪪 Passport</option>
+                  {selectedRole === "student" && <option value="College Student ID">🎓 College Student ID</option>}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Govt ID Document Number *</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={govtIdNumber}
+                  onChange={(e) => setGovtIdNumber(e.target.value)}
+                  placeholder="e.g. 5847-9201-4829"
+                  required
+                />
+              </div>
+            </div>
+
+            {selectedRole === "owner" && (
+              <div className="form-group mt-md">
+                <label>UPI ID for Direct Student Rent Settlements *</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={upiId}
+                  onChange={(e) => setUpiId(e.target.value)}
+                  placeholder="e.g. owner@upi"
+                  required
+                />
+              </div>
+            )}
+
+            <div className="flex-between mt-xl">
+              <button className="btn btn-secondary" onClick={() => setStep(2)}>
+                ← Back
+              </button>
+              <button className="btn btn-primary btn-lg" onClick={handleCompleteSetup} disabled={loading}>
+                {loading ? "Saving Setup..." : "Complete & Verify ✨"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================== */}
+        {/* STEP 4: SUCCESS LAUNCH SCREEN */}
+        {/* ========================================== */}
+        {step === 4 && (
+          <div className="setup-step-body text-center py-xl mt-md animate-fade-in-up">
             <div className="celebration-badge">🎉 SETUP COMPLETE!</div>
             <h2 className="font-display mt-md">Welcome Aboard, {name}!</h2>
             <p className="text-muted max-w-md mx-auto mt-xs">
-              Your CampusStay account is configured and ready. You are now logged in as a{" "}
+              Your CampusStay profile is fully verified and ready. You are logged in as a{" "}
               <strong>{selectedRole === "owner" ? "Hostel Owner / Manager" : "Student Resident"}</strong>.
             </p>
 
@@ -343,7 +449,7 @@ export default function WelcomeSetup() {
                 <div className="text-left">
                   <h4 className="m-0">{name}</h4>
                   <span className="badge badge-primary text-xs mt-xs">
-                    {selectedRole === "owner" ? "🏢 Verified Host Owner" : `🎓 Student • ${targetCity}`}
+                    {selectedRole === "owner" ? `🏢 Owner • ${businessName}` : `🎓 Student • ${targetCollege}`}
                   </span>
                   <p className="text-xs text-muted mt-xs">📞 {phone}</p>
                 </div>
