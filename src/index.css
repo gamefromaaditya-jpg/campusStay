@@ -674,3 +674,28 @@ input, select, textarea { font-family: inherit; }
 }
 .status-dot.online { background: var(--cs-success); box-shadow: 0 0 6px rgba(0,184,148,0.5); }
 .status-dot.offline { background: var(--cs-text-tertiary); }
+
+/* Official WhatsApp Brand Button Styling */
+.btn-whatsapp {
+  background: #25D366 !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-whatsapp:hover {
+  background: #20BA5A !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
+}
+
+.whatsapp-badge {
+  background: rgba(37, 211, 102, 0.12);
+  color: #25D366;
+  border: 1px solid rgba(37, 211, 102, 0.25);
+}
+

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "../config/firebase";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./SupportPage.css";
 
 const SUPPORT_PHONE = "8999582126";
@@ -125,7 +126,7 @@ export default function SupportPage() {
         {/* WhatsApp Card */}
         <div className="card support-channel-card card-glass p-xl text-center glow-hover">
           <div className="channel-icon-bg whatsapp-bg mx-auto mb-md">
-            💬
+            <WhatsAppIcon size={32} color="#25D366" />
           </div>
           <h3>Instant WhatsApp Chat</h3>
           <p className="text-muted text-xs mb-md">Get instant replies and send room photos on WhatsApp.</p>
@@ -139,9 +140,9 @@ export default function SupportPage() {
             href={`https://wa.me/91${SUPPORT_PHONE}?text=${encodeURIComponent("Hi CampusStay Support! I need help with hostel booking and room verification.")}`}
             target="_blank"
             rel="noreferrer"
-            className="btn btn-success btn-block btn-lg flex items-center justify-center gap-xs"
+            className="btn btn-whatsapp btn-block btn-lg flex items-center justify-center gap-xs"
           >
-            💬 Chat on WhatsApp
+            <WhatsAppIcon size={20} color="#FFFFFF" /> Chat on WhatsApp
           </a>
         </div>
 
