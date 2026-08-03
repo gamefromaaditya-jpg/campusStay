@@ -62,6 +62,10 @@ export default function Dashboard() {
   const occupancyPercentage = totalRoomsCount > 0 ? Math.round((occupiedRoomsCount / totalRoomsCount) * 100) : 0;
 
   const monthlyRevenue = activeBookings.reduce((sum, b) => sum + (b.rent || 0), 0);
+  const platformCommissionEarnings = activeBookings.reduce(
+    (sum, b) => sum + (b.platformCommission || Math.round((b.rent || 0) * 0.01)),
+    0
+  );
 
   const handleBookingAction = async (id: string, newStatus: "confirmed" | "cancelled") => {
     try {
@@ -148,7 +152,10 @@ export default function Dashboard() {
           <span className="stat-icon">💰</span>
           <div>
             <span className="stat-value">₹{monthlyRevenue.toLocaleString("en-IN")}</span>
-            <span className="stat-name">Monthly Revenue Payout</span>
+            <span className="stat-name">Monthly Rent Revenue</span>
+            <span className="text-xs text-primary block mt-xs font-semibold">
+              ⚡ 1% Commission: ₹{platformCommissionEarnings.toLocaleString("en-IN")}
+            </span>
           </div>
         </div>
       </div>

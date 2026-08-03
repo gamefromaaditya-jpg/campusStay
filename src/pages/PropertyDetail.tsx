@@ -173,7 +173,8 @@ export default function PropertyDetail() {
 
     setProcessingBooking(true);
     try {
-      const totalAmount = targetRoom.rent + targetRoom.deposit;
+      const platformCommission = Math.round(targetRoom.rent * 0.01);
+      const totalAmount = targetRoom.rent + targetRoom.deposit + platformCommission;
       const paymentRef = `TXN-${Date.now()}`;
 
       // Deduct from wallet if wallet payment selected
@@ -195,6 +196,7 @@ export default function PropertyDetail() {
         roomType: targetRoom.type,
         rent: targetRoom.rent,
         deposit: targetRoom.deposit,
+        platformCommission,
         totalPaid: totalAmount,
         paymentMethod: paymentMethodSelect,
         paymentRef,
@@ -600,12 +602,15 @@ export default function PropertyDetail() {
                   {selectedRoom && (() => {
                     const room = rooms.find(r => r.id === selectedRoom) || rooms[0];
                     if (!room) return null;
+                    const comm = Math.round(room.rent * 0.01);
+                    const totalDue = room.rent + room.deposit + comm;
                     return (
                       <div className="booking-details">
                         <div className="highlight-row"><span>Room Type</span><strong>{room.type} Sharing</strong></div>
                         <div className="highlight-row"><span>Monthly Rent</span><strong>₹{room.rent.toLocaleString('en-IN')}</strong></div>
                         <div className="highlight-row"><span>Security Deposit</span><strong>₹{room.deposit.toLocaleString('en-IN')}</strong></div>
-                        <div className="highlight-row total"><span>Total Due Now</span><strong>₹{(room.rent + room.deposit).toLocaleString('en-IN')}</strong></div>
+                        <div className="highlight-row text-xs text-muted"><span>Platform Service Fee (1% Commission on Rent)</span><strong>+ ₹{comm.toLocaleString('en-IN')}</strong></div>
+                        <div className="highlight-row total"><span>Total Due Now</span><strong>₹{totalDue.toLocaleString('en-IN')}</strong></div>
                       </div>
                     );
                   })()}
