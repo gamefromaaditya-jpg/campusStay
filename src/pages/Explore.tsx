@@ -5,6 +5,8 @@ import CompareModal from "../components/CompareModal/CompareModal";
 import type { Property } from "../types";
 import { getVerifiedHostelsForStudents, type HostelData } from "../services/hostel";
 import { getAllColleges, type College } from "../services/college";
+import { useAuth } from "../context/AuthContext";
+import { onUserFavorites, toggleFavorite } from "../services/favorites";
 import "./Explore.css";
 
 const MOCK_EXPLORE_PROPERTIES: Property[] = [
@@ -39,12 +41,14 @@ const MOCK_EXPLORE_PROPERTIES: Property[] = [
 ];
 
 export default function Explore() {
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const initialSearch = searchParams.get("search") || "";
   const initialCity = searchParams.get("city") || "All";
 
   const [properties, setProperties] = useState<Property[]>(MOCK_EXPLORE_PROPERTIES);
   const [collegesList, setCollegesList] = useState<College[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [search, setSearch] = useState(initialSearch);
   const [city, setCity] = useState(initialCity);
   const [collegeFilter, setCollegeFilter] = useState("all");
@@ -61,6 +65,30 @@ export default function Explore() {
   useEffect(() => {
     loadLiveHostels();
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const unsubFavs = onUserFavorites(user.uid, (items) => {
+      setFavoriteIds(items.map((f) => f.hostelId));
+    });
+    return () => unsubFavs();
+  }, [user]);
+
+  const handleFavoriteToggle = async (propertyId: string) => {
+    if (!user) {
+      alert("Please sign in to save hostels to your wishlist!");
+      return;
+    }
+    const prop = properties.find((p) => p.id === propertyId);
+    if (!prop) return;
+    await toggleFavorite(user.uid, {
+      id: prop.id,
+      title: prop.title,
+      city: prop.city,
+      rent: prop.rent,
+      image: prop.images[0],
+    });
+  };
 
   async function loadLiveHostels(forceRefresh = false) {
     setLoading(true);
@@ -258,6 +286,8 @@ export default function Explore() {
                     property={p}
                     onCompareToggle={handleCompareToggle}
                     isCompared={comparedProperties.some(c => c.id === p.id)}
+                    onFavoriteToggle={handleFavoriteToggle}
+                    isFavorite={favoriteIds.includes(p.id)}
                   />
                 ))}
               </div>
