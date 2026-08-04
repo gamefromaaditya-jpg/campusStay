@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { onUserBookings, deleteBooking, type BookingData } from "../services/booking";
 import InvoiceModal from "../components/InvoiceModal/InvoiceModal";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./Bookings.css";
 
 import { getOrCreateChat } from "../services/chat";
@@ -38,22 +39,15 @@ export default function Bookings() {
   }, [user, authLoading]);
 
   const handleChatBookingOwner = async (booking: BookingData) => {
-    if (!user) return;
     try {
       const hostelDetails = await getHostelById(booking.hostelId);
-      const ownerId = hostelDetails?.ownerId || "owner-1";
-      const ownerName = hostelDetails?.ownerName || "Hostel Owner";
-      const chatId = await getOrCreateChat(
-        user.uid,
-        ownerId,
-        user.displayName || "Student User",
-        ownerName,
-        booking.hostelId,
-        booking.hostelTitle
-      );
-      navigate(`/chat?room=${chatId}`);
+      const rawPhone = hostelDetails?.ownerPhone || "8999582126";
+      const cleanPhone = rawPhone.replace(/[^0-9]/g, "");
+      const fullPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+      const msg = encodeURIComponent(`Hi! I am ${booking.studentName || "a student"}. I booked a room at ${booking.hostelTitle} (${booking.roomType}). Want to chat with you regarding my stay!`);
+      window.open(`https://wa.me/${fullPhone}?text=${msg}`, "_blank");
     } catch {
-      navigate("/chat");
+      window.open(`https://wa.me/918999582126?text=${encodeURIComponent(`Hi! I booked a room at ${booking.hostelTitle}. Want to connect regarding my stay!`)}`, "_blank");
     }
   };
 
@@ -156,8 +150,8 @@ export default function Bookings() {
                     <button className="btn btn-secondary btn-sm" onClick={() => setActiveInvoice(b)}>
                       📄 View Official Invoice
                     </button>
-                    <button className="btn btn-primary btn-sm" onClick={() => handleChatBookingOwner(b)}>
-                      💬 Chat with Owner
+                    <button className="btn btn-whatsapp btn-sm flex items-center gap-xs" onClick={() => handleChatBookingOwner(b)}>
+                      <WhatsAppIcon size={14} color="#fff" /> Chat with Owner on WhatsApp
                     </button>
                   </div>
                 </div>

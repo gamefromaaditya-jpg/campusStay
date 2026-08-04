@@ -564,16 +564,16 @@ export default function PropertyDetail() {
               <button className="btn btn-primary btn-lg w-full" onClick={() => setShowEnquiryModal(true)}>
                 📩 Send Quick Enquiry
               </button>
-              <button className="btn btn-secondary btn-lg w-full" onClick={handleChatWithOwner} disabled={chatLoading}>
-                {chatLoading ? "Opening chat..." : "💬 Chat with Owner"}
-              </button>
+              <a
+                href={`https://wa.me/${(ownerPhone || "8999582126").replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi! I am interested in ${property.title}. Want to chat regarding room availability!`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp btn-lg w-full flex items-center justify-center gap-xs"
+              >
+                <WhatsAppIcon size={18} color="#fff" /> Chat with Owner on WhatsApp
+              </a>
               {ownerPhone && (
-                <>
-                  <a href={`tel:${ownerPhone}`} className="btn btn-ghost btn-lg w-full">📞 Call Owner</a>
-                  <a href={`https://wa.me/${ownerPhone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer" className="btn btn-lg w-full whatsapp-btn">
-                    <WhatsAppIcon size={16} color="#25D366" /> WhatsApp
-                  </a>
-                </>
+                <a href={`tel:${ownerPhone}`} className="btn btn-ghost btn-lg w-full">📞 Call Owner</a>
               )}
             </div>
           </div>
