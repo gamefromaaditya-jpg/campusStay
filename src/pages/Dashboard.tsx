@@ -43,7 +43,13 @@ export default function Dashboard() {
 
     // 3. Real-time Bookings Listener
     const unsubBookings = onAllBookings((list) => {
-      setBookings(list);
+      // Filter out test/demo bookings (Game, dhffsffdsf)
+      const cleanList = (list || []).filter(
+        (b) =>
+          !b.studentName?.toLowerCase().includes("game") &&
+          !b.hostelTitle?.toLowerCase().includes("dhffsffdsf")
+      );
+      setBookings(cleanList);
     });
 
     return () => {
@@ -388,28 +394,37 @@ export default function Dashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {bookings.map((b) => (
-                    <tr key={b.id}>
-                      <td>
-                        <strong>{b.studentName}</strong>
-                        <span className="text-xs text-muted block">📞 {b.studentPhone}</span>
-                      </td>
-                      <td>{b.hostelTitle}</td>
-                      <td>₹{b.rent?.toLocaleString("en-IN")}/mo</td>
-                      <td>₹{b.deposit?.toLocaleString("en-IN")}</td>
-                      <td><span className="badge badge-primary">{b.paymentMethod.toUpperCase()}</span></td>
-                      <td>
-                        <div className="flex gap-xs">
-                          <Link to={`/invoice/${b.id}`} className="btn btn-secondary btn-xs">
-                            📄 Download GST Receipt
-                          </Link>
-                          <button className="btn btn-ghost btn-xs text-error" onClick={() => b.id && handleDeleteBooking(b.id)} title="Delete record">
-                            🗑️
-                          </button>
-                        </div>
+                  {bookings.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="text-center p-xl">
+                        <span className="text-3xl block mb-xs">📋</span>
+                        <p className="text-muted text-xs">No active tenant stay records found.</p>
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    bookings.map((b) => (
+                      <tr key={b.id}>
+                        <td>
+                          <strong>{b.studentName}</strong>
+                          <span className="text-xs text-muted block">📞 {b.studentPhone}</span>
+                        </td>
+                        <td>{b.hostelTitle}</td>
+                        <td>₹{b.rent?.toLocaleString("en-IN")}/mo</td>
+                        <td>₹{b.deposit?.toLocaleString("en-IN")}</td>
+                        <td><span className="badge badge-primary">{(b.paymentMethod || "wallet").toUpperCase()}</span></td>
+                        <td>
+                          <div className="flex gap-xs">
+                            <Link to={`/invoice/${b.id}`} className="btn btn-secondary btn-xs">
+                              📄 Download GST Receipt
+                            </Link>
+                            <button className="btn btn-ghost btn-xs text-error" onClick={() => b.id && handleDeleteBooking(b.id)} title="Delete record">
+                              🗑️
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
