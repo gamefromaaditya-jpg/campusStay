@@ -453,8 +453,9 @@ export default function OwnerHostels() {
         </div>
       )}
 
-      {/* KYC Banner */}
-      <div className="card kyc-banner-card mb-xl">
+      {/* KYC Banner — Only show if not verified yet */}
+      {kycStatus !== "approved" && (
+        <div className="card kyc-banner-card mb-xl">
         <div className="kyc-banner-header">
           <div>
             <h3>
@@ -547,6 +548,7 @@ export default function OwnerHostels() {
           </form>
         )}
       </div>
+      )}
 
       {/* Stats */}
       <div className="grid grid-4 mb-xl">
