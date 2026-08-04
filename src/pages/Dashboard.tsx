@@ -236,14 +236,9 @@ export default function Dashboard() {
                             </>
                           )}
                           {b.status === "confirmed" && (
-                            <>
-                              <Link to={`/invoice/${b.id}`} className="btn btn-secondary btn-xs">
-                                📄 Invoice
-                              </Link>
-                              <button className="btn btn-error btn-xs" onClick={() => b.id && handleBookingAction(b.id, "cancelled")}>
-                                ✕ Cancel
-                              </button>
-                            </>
+                            <Link to={`/invoice/${b.id}`} className="btn btn-secondary btn-xs">
+                              📄 Invoice
+                            </Link>
                           )}
                           <button className="btn btn-ghost btn-xs text-error" onClick={() => b.id && handleDeleteBooking(b.id)} title="Delete record">
                             🗑️
