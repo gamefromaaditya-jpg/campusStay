@@ -115,7 +115,6 @@ export default function Navbar() {
                   {(role === "student" || isAdmin) && <Link to="/bookings" className="dropdown-item">📋 My Bookings</Link>}
                   {isOwner && <Link to="/my-hostels" className="dropdown-item">🏨 My Hostels</Link>}
                   {isOwner && <Link to="/dashboard" className="dropdown-item">📊 Dashboard {pendingEnquiriesCount > 0 ? `(${pendingEnquiriesCount})` : ""}</Link>}
-                  <Link to="/chat" className="dropdown-item">💬 Messages</Link>
                   {isAdmin && (
                     <>
                       <div className="dropdown-divider" />

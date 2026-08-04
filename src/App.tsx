@@ -7,7 +7,6 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import PropertyDetail from "./pages/PropertyDetail";
 import Bookings from "./pages/Bookings";
-import Chat from "./pages/Chat";
 import Profile from "./pages/Profile";
 import AdminPanel from "./pages/AdminPanel";
 import OwnerHostels from "./pages/OwnerHostels";
@@ -45,7 +44,6 @@ export default function App() {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/property/:id" element={<PropertyDetail />} />
                 <Route path="/bookings" element={<Bookings />} />
-                <Route path="/chat" element={<Chat />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/admin" element={<AdminPanel />} />
                 <Route path="/my-hostels" element={<OwnerHostels />} />
