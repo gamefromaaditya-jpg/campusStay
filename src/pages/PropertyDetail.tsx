@@ -302,7 +302,13 @@ export default function PropertyDetail() {
           <div className="detail-header flex-between items-center mb-md">
             <div>
               <h1>{property.title}</h1>
-              <p className="detail-address">📍 {property.address}, {property.city}</p>
+              <div className="flex items-center gap-sm mt-xs">
+                <p className="detail-address mb-none">📍 {property.address}, {property.city}</p>
+                <div className="rating-tag">
+                  ⭐ <span>{property.rating > 0 ? property.rating.toFixed(1) : 'New'}</span>
+                  {property.totalReviews > 0 && <span className="text-tertiary">({property.totalReviews})</span>}
+                </div>
+              </div>
             </div>
             <div className="flex items-center gap-xs">
               <button
