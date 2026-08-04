@@ -418,10 +418,14 @@ export default function PropertyDetail() {
               />
             </div>
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+              href={
+                customMapUrl && customMapUrl.startsWith("http")
+                  ? customMapUrl
+                  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${property.title}, ${property.address}, ${property.city}`)}`
+              }
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-secondary btn-sm mt-sm"
+              className="btn btn-secondary btn-sm mt-sm flex items-center gap-xs"
             >
               🗺️ Open in Google Maps
             </a>
