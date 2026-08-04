@@ -6,7 +6,11 @@ import {
   getHostelsByOwner,
   updateHostel,
   deleteHostel,
+  addRoom,
+  getRoomsByHostel,
+  deleteRoom,
   type HostelData,
+  type RoomData,
 } from "../services/hostel";
 import { submitOwnerKYC } from "../services/auth";
 import { uploadKYCDocument, uploadHostelImage } from "../services/storage";
@@ -88,6 +92,60 @@ export default function OwnerHostels() {
   const [googleMapsUrl, setGoogleMapsUrl] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
+
+  // Hostel image upload
+  // Room Management State
+  const [managingRoomsHostel, setManagingRoomsHostel] = useState<HostelData | null>(null);
+  const [hostelRoomsList, setHostelRoomsList] = useState<RoomData[]>([]);
+  const [showAddRoomModal, setShowAddRoomModal] = useState(false);
+  const [roomType, setRoomType] = useState("double");
+  const [roomCapacity, setRoomCapacity] = useState("2");
+  const [roomRent, setRoomRent] = useState("");
+  const [roomDeposit, setRoomDeposit] = useState("");
+  const [roomAmenities, setRoomAmenities] = useState<string[]>(["AC", "Attached Bath", "Study Desk"]);
+  const [roomSubmitting, setRoomSubmitting] = useState(false);
+
+  async function openRoomManagement(h: HostelData) {
+    setManagingRoomsHostel(h);
+    const rooms = await getRoomsByHostel(h.id!);
+    setHostelRoomsList(rooms);
+  }
+
+  async function handleAddRoomSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!managingRoomsHostel?.id) return;
+    if (!roomRent || !roomDeposit) { alert("Please enter Rent and Deposit."); return; }
+    setRoomSubmitting(true);
+    try {
+      await addRoom({
+        hostelId: managingRoomsHostel.id,
+        type: roomType as RoomData["type"],
+        capacity: Number(roomCapacity),
+        occupied: 0,
+        rent: Number(roomRent),
+        deposit: Number(roomDeposit),
+        amenities: roomAmenities,
+        images: ["https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80"],
+        available: true,
+      });
+      setShowAddRoomModal(false);
+      setRoomRent(""); setRoomDeposit("");
+      const updatedRooms = await getRoomsByHostel(managingRoomsHostel.id);
+      setHostelRoomsList(updatedRooms);
+    } catch (err) {
+      alert("Failed to add room type. Please try again.");
+    } finally {
+      setRoomSubmitting(false);
+    }
+  }
+
+  async function handleDeleteRoomItem(roomId: string) {
+    if (!confirm("Are you sure you want to delete this room type?")) return;
+    if (!managingRoomsHostel?.id) return;
+    await deleteRoom(roomId);
+    const updated = await getRoomsByHostel(managingRoomsHostel.id);
+    setHostelRoomsList(updated);
+  }
 
   // Hostel image upload
   const [hostelImages, setHostelImages] = useState<string[]>([]);
@@ -683,12 +741,133 @@ export default function OwnerHostels() {
                   >
                     {h.available ? "🔴 Mark Closed" : "🟢 Mark Available"}
                   </button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => openRoomManagement(h)}>
+                    🛏️ Manage Rooms
+                  </button>
                   <button className="btn btn-secondary btn-sm" onClick={() => handleEdit(h)}>✏️ Edit</button>
                   <button className="btn btn-ghost btn-sm" onClick={() => handleDelete(h.id!)}>🗑️ Delete</button>
                 </div>
               </div>
             ))
           )}
+        </div>
+      )}
+
+      {/* 🛏️ ROOM TYPES MANAGEMENT MODAL */}
+      {managingRoomsHostel && (
+        <div className="modal-backdrop animate-fade-in" style={{ zIndex: 1100 }}>
+          <div className="modal-card p-xl card card-glass" style={{ maxWidth: '650px', width: '90%' }}>
+            <div className="flex-between border-b pb-md mb-md">
+              <div>
+                <h3 className="flex items-center gap-xs text-xl">
+                  🛏️ Manage Room Types — {managingRoomsHostel.title}
+                </h3>
+                <p className="text-xs text-muted mt-2xs">Add single, double, triple sharing rooms, rent, deposits & amenities</p>
+              </div>
+              <button className="btn-icon" onClick={() => setManagingRoomsHostel(null)}>✕</button>
+            </div>
+
+            {/* Existing Rooms List */}
+            <div className="mb-lg">
+              <div className="flex-between items-center mb-sm">
+                <h4 className="font-display">Active Room Categories ({hostelRoomsList.length})</h4>
+                <button className="btn btn-primary btn-sm" onClick={() => setShowAddRoomModal(true)}>
+                  ➕ Add New Room Type
+                </button>
+              </div>
+
+              {hostelRoomsList.length === 0 ? (
+                <div className="p-lg card text-center bg-surface border">
+                  <span className="text-2xl block mb-xs">🛏️</span>
+                  <p className="text-xs text-muted">No custom room types added yet. Default single & double sharing are auto-displayed for students!</p>
+                </div>
+              ) : (
+                <div className="grid grid-1 gap-sm">
+                  {hostelRoomsList.map((r) => (
+                    <div key={r.id} className="card p-md bg-surface border flex-between items-center">
+                      <div>
+                        <div className="flex items-center gap-xs">
+                          <strong className="text-md capitalize">{r.type} Sharing Room</strong>
+                          <span className="badge badge-success text-xs">{r.capacity - r.occupied} beds left</span>
+                        </div>
+                        <p className="text-sm font-semibold text-primary mt-2xs">
+                          ₹{r.rent.toLocaleString("en-IN")}/mo <span className="text-xs text-muted font-normal">+ ₹{r.deposit.toLocaleString("en-IN")} deposit</span>
+                        </p>
+                        <div className="flex gap-2xs mt-xs">
+                          {r.amenities.map((a, i) => (
+                            <span key={i} className="chip chip-sm">{a}</span>
+                          ))}
+                        </div>
+                      </div>
+                      <button className="btn btn-ghost text-error btn-sm" onClick={() => handleDeleteRoomItem(r.id!)}>
+                        🗑️ Delete
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Add Room Modal Sub-form */}
+            {showAddRoomModal && (
+              <form onSubmit={handleAddRoomSubmit} className="card p-lg border bg-surface mt-md">
+                <h4 className="mb-md font-display text-primary">✨ Add Room Category</h4>
+
+                <div className="grid grid-2 gap-md mb-sm">
+                  <div className="form-group">
+                    <label>Sharing Type *</label>
+                    <select className="input" value={roomType} onChange={(e) => setRoomType(e.target.value)}>
+                      <option value="single">Single Sharing</option>
+                      <option value="double">Double Sharing</option>
+                      <option value="triple">Triple Sharing</option>
+                      <option value="four">Four Sharing</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Bed Capacity *</label>
+                    <input type="number" className="input" value={roomCapacity} onChange={(e) => setRoomCapacity(e.target.value)} required min="1" />
+                  </div>
+                </div>
+
+                <div className="grid grid-2 gap-md mb-sm">
+                  <div className="form-group">
+                    <label>Monthly Rent (₹) *</label>
+                    <input type="number" className="input" value={roomRent} onChange={(e) => setRoomRent(e.target.value)} placeholder="e.g. 8500" required />
+                  </div>
+                  <div className="form-group">
+                    <label>Security Deposit (₹) *</label>
+                    <input type="number" className="input" value={roomDeposit} onChange={(e) => setRoomDeposit(e.target.value)} placeholder="e.g. 15000" required />
+                  </div>
+                </div>
+
+                <div className="form-group mb-md">
+                  <label>Room Amenities (comma separated)</label>
+                  <input
+                    type="text"
+                    className="input"
+                    value={roomAmenities.join(", ")}
+                    onChange={(e) => setRoomAmenities(e.target.value.split(",").map((s) => s.trim()).filter(Boolean))}
+                    placeholder="AC, Attached Bath, Study Desk, Balcony"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-sm">
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowAddRoomModal(false)}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn-primary btn-sm" disabled={roomSubmitting}>
+                    {roomSubmitting ? "Adding..." : "💾 Save Room Category"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="flex justify-end mt-lg">
+              <button className="btn btn-secondary" onClick={() => setManagingRoomsHostel(null)}>
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
