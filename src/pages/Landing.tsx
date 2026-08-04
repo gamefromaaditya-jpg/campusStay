@@ -72,8 +72,6 @@ export default function Landing() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCity, setSelectedCity] = useState("All");
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [pendingTargetUrl, setPendingTargetUrl] = useState("");
 
@@ -84,12 +82,6 @@ export default function Landing() {
     } else {
       navigate(targetUrl);
     }
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const url = `/explore?search=${encodeURIComponent(searchQuery)}&city=${selectedCity}`;
-    handleProtectedAction(url);
   };
 
   return (
@@ -109,42 +101,7 @@ export default function Landing() {
             Search, compare, visit, and book online in under 5 minutes.
           </p>
 
-          {/* Search Box */}
-          <form className="hero-search-box card-glass animate-fade-in-up stagger-3" onSubmit={handleSearch}>
-            <div className="search-field">
-              <span className="field-icon">🎓</span>
-              <div className="field-inputs">
-                <label>College or City</label>
-                <input
-                  type="text"
-                  placeholder="e.g. St. Xavier's, Symbiosis, Pune"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-            </div>
 
-            <div className="search-divider" />
-
-            <div className="search-field">
-              <span className="field-icon">📍</span>
-              <div className="field-inputs">
-                <label>City</label>
-                <select value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)}>
-                  <option value="All">All Cities</option>
-                  <option value="Mumbai">Mumbai</option>
-                  <option value="Pune">Pune</option>
-                  <option value="Bangalore">Bangalore</option>
-                  <option value="Delhi">Delhi / NCR</option>
-                  <option value="Kota">Kota</option>
-                </select>
-              </div>
-            </div>
-
-            <button type="submit" className="btn btn-primary btn-lg search-submit-btn">
-              <span>🔍 Search Accommodation</span>
-            </button>
-          </form>
 
           {/* Quick Stats */}
           <div className="hero-stats animate-fade-in-up stagger-4">
