@@ -23,6 +23,16 @@ import SupportPage from "./pages/SupportPage";
 import Footer from "./components/Footer/Footer";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
 
+import { useAuth } from "./context/AuthContext";
+import { Navigate } from "react-router-dom";
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -36,21 +46,21 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/explore" element={<Explore />} />
                 <Route path="/support" element={<SupportPage />} />
-                <Route path="/favorites" element={<Favorites />} />
-                <Route path="/wallet" element={<WalletPage />} />
-                <Route path="/my-hostel" element={<MyHostel />} />
-                <Route path="/payment" element={<PaymentPage />} />
-                <Route path="/invoice/:id" element={<InvoicePage />} />
+                <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
+                <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
+                <Route path="/my-hostel" element={<ProtectedRoute><MyHostel /></ProtectedRoute>} />
+                <Route path="/payment" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
+                <Route path="/invoice/:id" element={<ProtectedRoute><InvoicePage /></ProtectedRoute>} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/welcome" element={<WelcomeSetup />} />
-                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/welcome" element={<ProtectedRoute><WelcomeSetup /></ProtectedRoute>} />
+                <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                 <Route path="/property/:id" element={<PropertyDetail />} />
-                <Route path="/bookings" element={<Bookings />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/admin" element={<AdminPanel />} />
-                <Route path="/my-hostels" element={<OwnerHostels />} />
-                <Route path="/owner-verification" element={<OwnerVerificationPage />} />
-                <Route path="*" element={<Explore />} />
+                <Route path="/bookings" element={<ProtectedRoute><Bookings /></ProtectedRoute>} />
+                <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                <Route path="/admin" element={<ProtectedRoute><AdminPanel /></ProtectedRoute>} />
+                <Route path="/my-hostels" element={<ProtectedRoute><OwnerHostels /></ProtectedRoute>} />
+                <Route path="/owner-verification" element={<ProtectedRoute><OwnerVerificationPage /></ProtectedRoute>} />
+                <Route path="*" element={<Home />} />
               </Routes>
             </main>
             <Footer />
