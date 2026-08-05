@@ -12,7 +12,7 @@ import {
   approveOwnerApplication,
   type OwnerRecord,
 } from "../services/auth";
-import { getAllHostelsAdmin, verifyHostel, updateHostel, deleteHostelByAdmin, type HostelData } from "../services/hostel";
+import { getAllHostelsAdmin, verifyHostel, updateHostel, deleteHostelByAdmin, invalidateHostelCache, type HostelData } from "../services/hostel";
 import { getOrCreateChat } from "../services/chat";
 import { addCollegeByAdmin, getAllColleges, onCollegesList, deleteCollegeByAdmin, type College } from "../services/college";
 import "./AdminPanel.css";
@@ -262,6 +262,7 @@ export default function AdminPanel() {
 
   async function handleVerifyHostel(id: string, current: boolean) {
     await verifyHostel(id, !current);
+    invalidateHostelCache();
     setSuccess(!current ? "Hostel approved and published live!" : "Hostel unpublished.");
     if (inspectHostel?.id === id) {
       setInspectHostel(prev => prev ? { ...prev, verified: !current, available: !current } : null);

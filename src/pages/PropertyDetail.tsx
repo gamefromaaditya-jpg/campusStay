@@ -428,10 +428,18 @@ export default function PropertyDetail() {
             </a>
           </div>
 
-          {/* Available Rooms — Rendered ONLY when rooms are listed */}
-          {rooms.length > 0 && (
-            <div className="section-block">
-              <h2>🛏️ Available Rooms</h2>
+          {/* Rooms */}
+          <div className="section-block">
+            <h2>🛏️ Available Rooms</h2>
+            {rooms.length === 0 ? (
+              <div className="card p-lg text-center bg-secondary rounded-lg">
+                <span className="text-2xl block mb-xs">🛏️</span>
+                <p className="text-muted text-sm">No custom room types listed for this property yet.</p>
+                <button className="btn btn-primary btn-sm mt-sm" onClick={() => setShowBookingModal(true)}>
+                  ⚡ Book General Stay (₹{property.rent.toLocaleString("en-IN")}/mo)
+                </button>
+              </div>
+            ) : (
               <div className="rooms-list">
                 {rooms.map((room) => (
                   <div key={room.id} className={`room-card card ${selectedRoom === room.id ? 'selected' : ''}`}>
@@ -458,8 +466,8 @@ export default function PropertyDetail() {
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Reviews */}
           <div className="section-block">
