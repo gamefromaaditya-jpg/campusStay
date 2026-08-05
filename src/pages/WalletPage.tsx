@@ -31,8 +31,6 @@ export default function WalletPage() {
   const [scratchCards, setScratchCards] = useState<ScratchCard[]>([]);
   const [activeScratchCard, setActiveScratchCard] = useState<ScratchCard | null>(null);
   const [referralData, setReferralData] = useState<ReferralData | null>(null);
-  const [inputRefCode, setInputRefCode] = useState("");
-  const [applyingRef, setApplyingRef] = useState(false);
   const [copiedRefCode, setCopiedRefCode] = useState(false);
 
   const [topupAmount, setTopupAmount] = useState<number>(1000);
