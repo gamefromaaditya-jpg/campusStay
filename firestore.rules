@@ -103,5 +103,10 @@ service cloud.firestore {
     match /complaints/{complaintId} {
       allow read, write: if isAuth();
     }
+
+    // ── Scratch Cards & Rewards ──
+    match /scratchCards/{cardId} {
+      allow read, write: if isAuth();
+    }
   }
 }
