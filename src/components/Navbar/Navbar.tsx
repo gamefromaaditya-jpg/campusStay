@@ -57,14 +57,14 @@ export default function Navbar() {
           <span className="brand-text">Campus<span className="brand-accent">Stay</span></span>
         </Link>
 
-        {!isLoginPage && (
+        {!isLoginPage && user && (
           <div className="navbar-links">
             <Link to="/explore" className="nav-link">Explore</Link>
-            {user && <Link to="/favorites" className="nav-link">Wishlist</Link>}
-            {user && <Link to="/wallet" className="nav-link">💳 Wallet</Link>}
-            {user && (role === "student" || isAdmin) && <Link to="/bookings" className="nav-link">Bookings</Link>}
-            {user && isOwner && <Link to="/my-hostels" className="nav-link">My Hostels</Link>}
-            {user && isOwner && (
+            <Link to="/favorites" className="nav-link">Wishlist</Link>
+            <Link to="/wallet" className="nav-link">💳 Wallet</Link>
+            {(role === "student" || isAdmin) && <Link to="/bookings" className="nav-link">Bookings</Link>}
+            {isOwner && <Link to="/my-hostels" className="nav-link">My Hostels</Link>}
+            {isOwner && (
               <Link to="/dashboard" className="nav-link flex items-center gap-xs">
                 Dashboard
                 {pendingEnquiriesCount > 0 && (
@@ -74,8 +74,8 @@ export default function Navbar() {
                 )}
               </Link>
             )}
-            {user && <Link to="/profile" className="nav-link">👤 Profile</Link>}
-            {user && isAdmin && <Link to="/admin" className="nav-link nav-link-admin">⚙️ Admin</Link>}
+            <Link to="/profile" className="nav-link">👤 Profile</Link>
+            {isAdmin && <Link to="/admin" className="nav-link nav-link-admin">⚙️ Admin</Link>}
           </div>
         )}
 
