@@ -17,12 +17,26 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
+  const checkOnboardingAndNavigate = (targetRole?: string) => {
+    const isComplete = localStorage.getItem("onboarding_complete") === "true";
+    const userRole = targetRole || localStorage.getItem("user_role") || role;
+    if (isComplete) {
+      if (userRole === "owner") {
+        navigate("/dashboard");
+      } else {
+        navigate("/explore");
+      }
+    } else {
+      navigate("/welcome");
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
       setError("");
       await signInWithGoogle();
-      navigate("/welcome");
+      checkOnboardingAndNavigate();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to sign in with Google");
     } finally {
@@ -43,7 +57,7 @@ export default function Login() {
         if (userObj.email?.toLowerCase() === "yuvrajlaptop2008@gmail.com") {
           navigate("/admin");
         } else {
-          navigate("/welcome");
+          checkOnboardingAndNavigate();
         }
       }
     } catch (err: unknown) {

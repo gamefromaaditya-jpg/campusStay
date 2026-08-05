@@ -21,9 +21,10 @@ import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./OwnerHostels.css";
 
 const AMENITY_OPTIONS = [
-  "WiFi", "AC", "Geyser", "Laundry", "Mess",
-  "Study Room", "CCTV", "Power Backup", "Parking",
-  "Water Purifier", "Attached Bathroom", "Balcony", "TV Room",
+  "WiFi", "AC", "3 Meals/Day", "Geyser", "Laundry", "Mess",
+  "Study Room", "CCTV Security", "Power Backup", "Parking",
+  "Water Purifier", "Attached Bathroom", "Balcony", "Gaming Room",
+  "Daily Housekeeping", "Biometric Entry", "Refrigerator", "Microwave",
 ];
 
 const CITY_OPTIONS = [
@@ -74,6 +75,7 @@ export default function OwnerHostels() {
   const [businessName, setBusinessName] = useState<string>("");
 
   // Hostel form state
+  const [propertyType, setPropertyType] = useState<"hostel" | "pg" | "apartment">("hostel");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [city, setCity] = useState("");
@@ -200,7 +202,7 @@ export default function OwnerHostels() {
   }
 
   function resetForm() {
-    setTitle(""); setDescription(""); setCity(""); setAddress("");
+    setPropertyType("hostel"); setTitle(""); setDescription(""); setCity(""); setAddress("");
     setRent(""); setDeposit(""); setGender("both");
     setTotalRooms(""); setAmenities([]); setPhone(""); setWhatsapp("");
     setInTime("10:00 PM"); setRules(""); setCollegeNearby(""); setDistanceToCollege("");
@@ -211,6 +213,7 @@ export default function OwnerHostels() {
 
   function handleEdit(h: HostelData) {
     setEditId(h.id!);
+    setPropertyType(h.type || "hostel");
     setTitle(h.title);
     setDescription(h.description);
     setCity(h.city);
@@ -341,6 +344,7 @@ export default function OwnerHostels() {
       ownerName: user.displayName || businessName || "",
       ownerPhone: phone,
       ownerWhatsApp: whatsapp || phone,
+      type: propertyType,
       inTime,
       rules,
       collegeNearby,
@@ -568,8 +572,19 @@ export default function OwnerHostels() {
             <button className="btn btn-ghost btn-sm" onClick={resetForm}>✕ Cancel</button>
           </div>
           <form onSubmit={handleSubmit}>
+            <div className="form-group mb-md">
+              <label>🏠 Property Category / Accommodation Type *</label>
+              <div className="role-selector">
+                {(["hostel", "pg", "apartment"] as const).map(pt => (
+                  <button type="button" key={pt} className={`chip ${propertyType === pt ? "active" : ""}`} onClick={() => setPropertyType(pt)}>
+                    {pt === "hostel" ? "🏨 Student Hostel" : pt === "pg" ? "🏡 Paying Guest (PG)" : "🏢 Luxury Student Flat / Apartment"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="form-row">
-              <div className="form-group"><label>Hostel Name *</label><input type="text" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Royal Student Hostel" required /></div>
+              <div className="form-group"><label>Hostel / PG Name *</label><input type="text" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Royal Student Hostel / PG" required /></div>
               <div className="form-group"><label>City *</label><select className="input" value={city} onChange={(e) => setCity(e.target.value)} required><option value="">Select City</option>{CITY_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
             </div>
             <div className="form-group"><label>Full Address *</label><input type="text" className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="42, MG Road, Near XYZ College" required /></div>
