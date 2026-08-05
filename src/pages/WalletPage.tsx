@@ -453,11 +453,11 @@ export default function WalletPage() {
             <span style={{ fontSize: "2.5rem" }} className="block mb-xs">🪙</span>
             <h4 className="font-display text-primary">No Transactions Stored Yet</h4>
             <p className="text-muted text-xs max-w-sm mx-auto mb-md">
-              Top-up your wallet or claim your 50,000 free student points to see your permanent transaction record here.
+              Top-up your wallet or invite friends to earn 500 CampusCoins to see your permanent transaction record here.
             </p>
             <div className="flex gap-sm justify-center flex-wrap">
-              <button type="button" className="btn btn-primary btn-sm" onClick={handleClaimBonus} disabled={loading}>
-                🎁 Claim 50,000 Free Pts (₹500)
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleShareWhatsApp}>
+                🤝 Invite Friends & Earn 500 Coins
               </button>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAddMoneyModal(true)}>
                 ➕ Top-up Points Now
