@@ -17,6 +17,7 @@ import { uploadKYCDocument, uploadHostelImage } from "../services/storage";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { onCollegesList, type College } from "../services/college";
+import { onOwnerEnquiries, updateEnquiryStatus, type EnquiryData } from "../services/enquiry";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./OwnerHostels.css";
 
