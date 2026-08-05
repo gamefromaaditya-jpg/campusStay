@@ -432,12 +432,33 @@ export default function PropertyDetail() {
           <div className="section-block">
             <h2>🛏️ Available Rooms</h2>
             {rooms.length === 0 ? (
-              <div className="card p-lg text-center bg-secondary rounded-lg">
-                <span className="text-2xl block mb-xs">🛏️</span>
-                <p className="text-muted text-sm">No custom room types listed for this property yet.</p>
-                <button className="btn btn-primary btn-sm mt-sm" onClick={() => setShowBookingModal(true)}>
-                  ⚡ Book General Stay (₹{property.rent.toLocaleString("en-IN")}/mo)
-                </button>
+              <div className="rooms-list">
+                <div className="room-card card selected">
+                  <div className="room-image-wrapper">
+                    <img src={property.images[0]} alt="Standard Room" className="room-image" />
+                  </div>
+                  <div className="room-info">
+                    <div className="room-header">
+                      <h3 className="room-type">Standard Student Room</h3>
+                      <span className="badge badge-success">Available</span>
+                    </div>
+                    <div className="room-amenities">
+                      {(property.amenities?.length ? property.amenities.slice(0, 4) : ["WiFi", "Water Purifier", "Security"]).map((a, i) => (
+                        <span key={i} className="chip">{a}</span>
+                      ))}
+                    </div>
+                    <div className="room-footer">
+                      <div className="room-price">
+                        <span className="price-amount">₹{property.rent.toLocaleString("en-IN")}</span>
+                        <span className="price-period">/ month</span>
+                        <span className="deposit-tag">+ ₹{property.deposit.toLocaleString("en-IN")} deposit</span>
+                      </div>
+                      <button className="btn btn-primary btn-sm" onClick={() => setShowBookingModal(true)}>
+                        Book Now
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             ) : (
               <div className="rooms-list">
