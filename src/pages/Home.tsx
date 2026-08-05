@@ -73,55 +73,6 @@ export default function Home() {
             Verified student residences opposite top universities in Mumbai, Pune, Delhi, Bangalore & Kota. 
             Zero brokerage, verified owners, biometric security & 3 meals included.
           </p>
-
-          {/* QUICK SEARCH BAR */}
-          <div className="hero-search-container card card-glass p-lg max-w-4xl mx-auto">
-            <form onSubmit={handleSearchSubmit} className="grid grid-4 gap-md items-end">
-              <div className="search-field text-left">
-                <label className="text-xs font-bold text-muted block mb-xs">📍 Select City</label>
-                <select value={searchCity} onChange={(e) => setSearchCity(e.target.value)} className="input w-full">
-                  <option value="Mumbai">Mumbai</option>
-                  <option value="Pune">Pune</option>
-                  <option value="Delhi">Delhi</option>
-                  <option value="Bangalore">Bangalore</option>
-                  <option value="Kota">Kota</option>
-                  <option value="Hyderabad">Hyderabad</option>
-                </select>
-              </div>
-
-              <div className="search-field text-left">
-                <label className="text-xs font-bold text-muted block mb-xs">🎓 Near College Campus</label>
-                <input
-                  type="text"
-                  placeholder="e.g. St. Xavier's / SPIT / Symbiosis"
-                  value={selectedCollege}
-                  onChange={(e) => setSelectedCollege(e.target.value)}
-                  className="input w-full"
-                  list="home-college-list"
-                />
-                <datalist id="home-college-list">
-                  {colleges.map((c) => (
-                    <option key={c.id || c.name} value={c.name}>
-                      {c.city ? `${c.name} (${c.city})` : c.name}
-                    </option>
-                  ))}
-                </datalist>
-              </div>
-
-              <div className="search-field text-left">
-                <label className="text-xs font-bold text-muted block mb-xs">👫 Occupancy</label>
-                <select value={genderFilter} onChange={(e) => setGenderFilter(e.target.value)} className="input w-full">
-                  <option value="all">Any / Both</option>
-                  <option value="boys">🧑 Boys Only</option>
-                  <option value="girls">👩 Girls Only</option>
-                </select>
-              </div>
-
-              <button type="submit" className="btn btn-primary btn-lg w-full">
-                🔍 Find Hostels
-              </button>
-            </form>
-          </div>
         </div>
       </section>
 
