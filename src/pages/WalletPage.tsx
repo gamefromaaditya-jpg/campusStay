@@ -177,14 +177,12 @@ export default function WalletPage() {
 
   const [activeTab, setActiveTab] = useState<"wallet" | "referral" | "rewards" | "ledger">("wallet");
   const [convertCoinsInput, setConvertCoinsInput] = useState<number>(1000);
+  const [txnTypeFilter, setTxnTypeFilter] = useState<"all" | "credit" | "debit" | "withdrawal">("all");
 
-  function scrollToSection(sectionId: "wallet-section" | "referral-section" | "rewards-section" | "ledger-section", tab: "wallet" | "referral" | "rewards" | "ledger") {
-    setActiveTab(tab);
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
+  const filteredTransactions = transactions.filter((t) => {
+    if (txnTypeFilter === "all") return true;
+    return t.type === txnTypeFilter;
+  });
 
   return (
     <div className="wallet-page container">
@@ -478,21 +476,49 @@ export default function WalletPage() {
             <span className="badge badge-primary font-semibold">{transactions.length} Records Stored</span>
           </div>
 
-        {transactions.length === 0 ? (
+          {/* Filter Chips Bar */}
+          <div className="flex gap-xs flex-wrap items-center mb-md pb-xs border-b" style={{ borderColor: "var(--cs-border)" }}>
+            <span className="text-2xs text-muted font-bold uppercase tracking-wider">Filter By:</span>
+            <button
+              type="button"
+              className={`btn btn-xs ${txnTypeFilter === "all" ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => setTxnTypeFilter("all")}
+            >
+              All ({transactions.length})
+            </button>
+            <button
+              type="button"
+              className={`btn btn-xs ${txnTypeFilter === "credit" ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => setTxnTypeFilter("credit")}
+            >
+              ⬇️ Credits
+            </button>
+            <button
+              type="button"
+              className={`btn btn-xs ${txnTypeFilter === "debit" ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => setTxnTypeFilter("debit")}
+            >
+              ⬆️ Debits
+            </button>
+            <button
+              type="button"
+              className={`btn btn-xs ${txnTypeFilter === "withdrawal" ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => setTxnTypeFilter("withdrawal")}
+            >
+              🔄 Withdrawals
+            </button>
+          </div>
+
+        {filteredTransactions.length === 0 ? (
           <div className="p-xl text-center border card bg-background" style={{ borderRadius: "14px" }}>
             <span style={{ fontSize: "2.5rem" }} className="block mb-xs">🪙</span>
-            <h4 className="font-display text-primary">No Transactions Stored Yet</h4>
+            <h4 className="font-display text-primary">No Matching Transactions</h4>
             <p className="text-muted text-xs max-w-sm mx-auto mb-md">
-              Top-up your wallet or invite friends to earn 500 CampusCoins to see your permanent transaction record here.
+              No transactions match your current filter selection.
             </p>
-            <div className="flex gap-sm justify-center flex-wrap">
-              <button type="button" className="btn btn-primary btn-sm" onClick={handleShareWhatsApp}>
-                🤝 Invite Friends & Share Code
-              </button>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAddMoneyModal(true)}>
-                ➕ Top-up Points Now
-              </button>
-            </div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setTxnTypeFilter("all")}>
+              Show All Transactions
+            </button>
           </div>
         ) : (
           <div className="table-responsive mt-md">
@@ -508,7 +534,7 @@ export default function WalletPage() {
                 </tr>
               </thead>
               <tbody>
-                {transactions.map((t) => (
+                {filteredTransactions.map((t) => (
                   <tr key={t.id || t.transactionRef}>
                     <td>
                       <span className={`badge ${t.type === "credit" ? "badge-success" : t.type === "debit" ? "badge-error" : "badge-warning"}`}>
