@@ -75,7 +75,7 @@ export default function OwnerHostels() {
   const [businessName, setBusinessName] = useState<string>("");
 
   // Hostel form state
-  const [propertyType, setPropertyType] = useState<"hostel" | "pg" | "apartment">("hostel");
+  const [propertyType, setPropertyType] = useState<"hostel" | "apartment">("hostel");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [city, setCity] = useState("");
@@ -213,7 +213,7 @@ export default function OwnerHostels() {
 
   function handleEdit(h: HostelData) {
     setEditId(h.id!);
-    setPropertyType(h.type || "hostel");
+    setPropertyType(h.type === "apartment" ? "apartment" : "hostel");
     setTitle(h.title);
     setDescription(h.description);
     setCity(h.city);
@@ -575,9 +575,9 @@ export default function OwnerHostels() {
             <div className="form-group mb-md">
               <label>🏠 Property Category / Accommodation Type *</label>
               <div className="role-selector">
-                {(["hostel", "pg", "apartment"] as const).map(pt => (
+                {(["hostel", "apartment"] as const).map(pt => (
                   <button type="button" key={pt} className={`chip ${propertyType === pt ? "active" : ""}`} onClick={() => setPropertyType(pt)}>
-                    {pt === "hostel" ? "🏨 Student Hostel" : pt === "pg" ? "🏡 Paying Guest (PG)" : "🏢 Luxury Student Flat / Apartment"}
+                    {pt === "hostel" ? "🏨 Student Hostel" : "🏢 Student Flat / Apartment"}
                   </button>
                 ))}
               </div>
