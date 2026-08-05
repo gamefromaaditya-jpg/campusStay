@@ -52,11 +52,25 @@ export async function createBooking(data: Omit<BookingData, "id" | "createdAt">)
   return ref.id;
 }
 
+const DELETED_BOOKINGS_KEY = "cs_deleted_booking_ids";
+
+function getDeletedBookingIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DELETED_BOOKINGS_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
 // Get student bookings (Real-Time)
 export function onUserBookings(studentId: string, callback: (bookings: BookingData[]) => void): Unsubscribe {
   const q = query(collection(db, BOOKINGS_COLLECTION), where("studentId", "==", studentId));
   return onSnapshot(q, (snap) => {
-    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookingData);
+    const deletedIds = getDeletedBookingIds();
+    const list = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }) as BookingData)
+      .filter((b) => !deletedIds.has(b.id || ""));
     list.sort((a, b) => {
       const tA = (a.createdAt as { seconds?: number })?.seconds || 0;
       const tB = (b.createdAt as { seconds?: number })?.seconds || 0;
@@ -69,6 +83,8 @@ export function onUserBookings(studentId: string, callback: (bookings: BookingDa
 // Get single booking by ID
 export async function getBookingById(id: string): Promise<BookingData | null> {
   try {
+    const deletedIds = getDeletedBookingIds();
+    if (deletedIds.has(id)) return null;
     const snap = await getDoc(doc(db, BOOKINGS_COLLECTION, id));
     if (snap.exists()) {
       return { id: snap.id, ...snap.data() } as BookingData;
@@ -84,7 +100,10 @@ export function onAllBookings(callback: (bookings: BookingData[]) => void): Unsu
   try {
     const q = query(collection(db, BOOKINGS_COLLECTION));
     return onSnapshot(q, (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookingData);
+      const deletedIds = getDeletedBookingIds();
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }) as BookingData)
+        .filter((b) => !deletedIds.has(b.id || ""));
       callback(list);
     }, () => {
       callback([]);
@@ -100,7 +119,7 @@ export async function updateBookingStatus(id: string, status: "confirmed" | "pen
   try {
     const ref = doc(db, BOOKINGS_COLLECTION, id);
     if (status === "cancelled") {
-      await deleteDoc(ref);
+      await deleteBooking(id);
     } else {
       await updateDoc(ref, { status });
     }
@@ -112,6 +131,10 @@ export async function updateBookingStatus(id: string, status: "confirmed" | "pen
 // Delete booking record permanently
 export async function deleteBooking(id: string) {
   try {
+    const deletedIds = getDeletedBookingIds();
+    deletedIds.add(id);
+    localStorage.setItem(DELETED_BOOKINGS_KEY, JSON.stringify(Array.from(deletedIds)));
+
     const ref = doc(db, BOOKINGS_COLLECTION, id);
     await deleteDoc(ref);
   } catch (err) {
