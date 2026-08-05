@@ -116,7 +116,7 @@ export default function WalletPage() {
 
   function handleShareWhatsApp() {
     if (!referralData?.referralCode) return;
-    const shareText = `Hey! Join CampusStay with my code ${referralData.referralCode} and get 500 CampusCoins (₹5) during account setup! 🏨 https://campusstay.in`;
+    const shareText = referralData.referralCode;
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
   }
 
