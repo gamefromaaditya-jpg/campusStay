@@ -17,6 +17,7 @@
 
 .hero-highlight {
   background: linear-gradient(135deg, var(--primary, #6C5CE7), #a29bfe);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
