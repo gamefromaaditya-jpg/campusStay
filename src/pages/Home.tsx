@@ -122,21 +122,6 @@ export default function Home() {
               </button>
             </form>
           </div>
-
-          {/* QUICK POPULAR COLLEGES BADGES */}
-          <div className="popular-colleges-row mt-lg flex items-center justify-center gap-xs flex-wrap">
-            <span className="text-xs text-muted">Popular Campuses:</span>
-            {["St. Xavier's Mumbai", "SPIT Mumbai", "Symbiosis Pune", "DU North Campus", "IIT Bombay", "Christ Bangalore"].map((cName) => (
-              <button
-                key={cName}
-                type="button"
-                className="chip chip-hover text-xs"
-                onClick={() => navigate(`/explore?search=${encodeURIComponent(cName)}`)}
-              >
-                🎓 {cName}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 
