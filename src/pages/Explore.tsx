@@ -63,7 +63,7 @@ export default function Explore() {
   const [showCompareModal, setShowCompareModal] = useState(false);
 
   useEffect(() => {
-    loadLiveHostels();
+    loadLiveHostels(true);
     const unsubCol = onCollegesList((list) => {
       setCollegesList(list || []);
     });

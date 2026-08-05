@@ -201,23 +201,30 @@ export async function getAllHostelsAdmin(): Promise<HostelData[]> {
 
 // Admin: Approve/Verify hostel (publishes it live to students!)
 export async function verifyHostel(id: string, verified: boolean) {
+  const defaultItem = DEFAULT_HOSTELS.find((h) => h.id === id);
   try {
-    await updateDoc(doc(db, "hostels", id), {
-      verified,
-      available: verified, // Once verified by admin, make it available live
-      updatedAt: serverTimestamp(),
-    });
-  } catch {
-    // If doc doesn't exist yet in Firestore (e.g. mock default hostel), setDoc with merge
-    await setDoc(
-      doc(db, "hostels", id),
-      {
+    const docRef = doc(db, "hostels", id);
+    const snap = await getDoc(docRef);
+    if (!snap.exists() && defaultItem) {
+      await setDoc(docRef, {
+        ...defaultItem,
         verified,
         available: verified,
         updatedAt: serverTimestamp(),
-      },
-      { merge: true }
-    );
+      });
+    } else {
+      await updateDoc(docRef, {
+        verified,
+        available: verified, // Once verified by admin, make it available live
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch {
+    // Fallback setDoc with merge for unseeded document
+    const payload = defaultItem
+      ? { ...defaultItem, verified, available: verified, updatedAt: serverTimestamp() }
+      : { verified, available: verified, updatedAt: serverTimestamp() };
+    await setDoc(doc(db, "hostels", id), payload, { merge: true });
   }
 }
 
