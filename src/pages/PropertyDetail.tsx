@@ -648,42 +648,77 @@ export default function PropertyDetail() {
         {/* Right: Sticky Booking Sidebar */}
         <aside className="detail-sidebar">
           <div className="card booking-sidebar-card">
-            <div className="sidebar-price">
-              <span className="price-from">Starting from</span>
-              <span className="price-amount-lg">₹{(property.rent || 0).toLocaleString('en-IN')}</span>
-              <span className="price-period">/ month</span>
-            </div>
+            {(() => {
+              const activeSelectedRoom = rooms.find(r => r.id === selectedRoom);
+              const displayRent = activeSelectedRoom ? activeSelectedRoom.rent : property.rent;
+              const displayDeposit = activeSelectedRoom ? activeSelectedRoom.deposit : property.deposit;
 
-            <div className="sidebar-highlights">
-              <div className="highlight-row"><span>🏠 Type</span><strong>Student Hostel</strong></div>
-              <div className="highlight-row">
-                <span>🛏️ Rooms</span>
-                <strong>
-                  {rooms.length > 0
-                    ? `${rooms.filter(r => r.available).length} of ${rooms.length} Available`
-                    : property.totalRooms
-                    ? `${Math.max(0, property.totalRooms - (property.occupiedRooms || 0))} of ${property.totalRooms} Available`
-                    : property.available
-                    ? "Available"
-                    : "Fully Booked"}
-                </strong>
-              </div>
-              <div className="highlight-row"><span>👤 Gender</span><strong>{property.gender === 'both' ? 'Unisex' : property.gender === 'boys' ? 'Boys Only' : 'Girls Only'}</strong></div>
-              <div className="highlight-row"><span>📋 Deposit</span><strong>₹{(property.deposit || 0).toLocaleString('en-IN')}</strong></div>
-              {property.foodIncluded && (
-                <div className="highlight-row"><span>🍱 Food / Mess</span><strong className="text-success">✅ Included in Rent</strong></div>
-              )}
-              {property.electricityIncluded && (
-                <div className="highlight-row"><span>⚡ Electricity</span><strong className="text-success">✅ Included in Rent</strong></div>
-              )}
-              {property.minStay && <div className="highlight-row"><span>📅 Min Stay</span><strong>{property.minStay}</strong></div>}
-              {property.noticePeriod && <div className="highlight-row"><span>📢 Notice Period</span><strong>{property.noticePeriod}</strong></div>}
-              {ownerPhone && <div className="highlight-row"><span>📞 Phone</span><strong>{ownerPhone}</strong></div>}
-            </div>
+              return (
+                <>
+                  <div className="sidebar-price">
+                    <span className="price-from">
+                      {activeSelectedRoom
+                        ? `Selected Room (${activeSelectedRoom.type ? activeSelectedRoom.type.charAt(0).toUpperCase() + activeSelectedRoom.type.slice(1) : "Standard"} Sharing)`
+                        : "Starting from"}
+                    </span>
+                    <span className="price-amount-lg">₹{(displayRent || 0).toLocaleString('en-IN')}</span>
+                    <span className="price-period">/ month</span>
+                  </div>
 
-            <button className="btn btn-primary btn-lg w-full" onClick={() => handleBookNow(rooms[0]?.id || "r1")}>
-              ⚡ Book a Room
-            </button>
+                  {rooms.length > 1 && (
+                    <div className="mb-md">
+                      <span className="text-xs text-muted block mb-2xs font-medium">Select Room Category:</span>
+                      <div className="flex flex-wrap gap-xs">
+                        {rooms.map((r) => (
+                          <button
+                            key={r.id}
+                            type="button"
+                            className={`chip chip-sm ${selectedRoom === r.id ? "chip-primary active" : ""}`}
+                            style={selectedRoom === r.id ? { background: "#6c5ce7", color: "#fff" } : {}}
+                            onClick={() => setSelectedRoom(r.id)}
+                          >
+                            {r.type ? r.type.charAt(0).toUpperCase() + r.type.slice(1) : "Room"} (₹{r.rent.toLocaleString('en-IN')})
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="sidebar-highlights">
+                    <div className="highlight-row"><span>🏠 Type</span><strong>Student Hostel</strong></div>
+                    <div className="highlight-row">
+                      <span>🛏️ Rooms</span>
+                      <strong>
+                        {activeSelectedRoom
+                          ? `${(activeSelectedRoom.capacity || 2) - (activeSelectedRoom.occupied || 0)} beds available`
+                          : rooms.length > 0
+                          ? `${rooms.filter(r => r.available).length} of ${rooms.length} Available`
+                          : property.totalRooms
+                          ? `${Math.max(0, property.totalRooms - (property.occupiedRooms || 0))} of ${property.totalRooms} Available`
+                          : property.available
+                          ? "Available"
+                          : "Fully Booked"}
+                      </strong>
+                    </div>
+                    <div className="highlight-row"><span>👤 Gender</span><strong>{property.gender === 'both' ? 'Unisex' : property.gender === 'boys' ? 'Boys Only' : 'Girls Only'}</strong></div>
+                    <div className="highlight-row"><span>📋 Deposit</span><strong>₹{(displayDeposit || 0).toLocaleString('en-IN')}</strong></div>
+                    {property.foodIncluded && (
+                      <div className="highlight-row"><span>🍱 Food / Mess</span><strong className="text-success">✅ Included in Rent</strong></div>
+                    )}
+                    {property.electricityIncluded && (
+                      <div className="highlight-row"><span>⚡ Electricity</span><strong className="text-success">✅ Included in Rent</strong></div>
+                    )}
+                    {property.minStay && <div className="highlight-row"><span>📅 Min Stay</span><strong>{property.minStay}</strong></div>}
+                    {property.noticePeriod && <div className="highlight-row"><span>📢 Notice Period</span><strong>{property.noticePeriod}</strong></div>}
+                    {ownerPhone && <div className="highlight-row"><span>📞 Phone</span><strong>{ownerPhone}</strong></div>}
+                  </div>
+
+                  <button className="btn btn-primary btn-lg w-full" onClick={() => handleBookNow(selectedRoom || rooms[0]?.id || "r1")}>
+                    ⚡ Book {activeSelectedRoom ? activeSelectedRoom.type : ""} Room Now
+                  </button>
+                </>
+              );
+            })()}
 
             {/* Contact Actions */}
             <div className="sidebar-contact-actions">
