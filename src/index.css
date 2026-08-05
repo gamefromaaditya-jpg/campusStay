@@ -7,7 +7,7 @@
 
 /* ── CSS Custom Properties ── */
 :root {
-  /* Brand */
+  /* Brand — Modern Neon Aurora Theme */
   --cs-primary: #6C5CE7;
   --cs-primary-light: #A29BFE;
   --cs-primary-dark: #5A4BD1;
@@ -19,45 +19,46 @@
   /* Semantic */
   --cs-success: #00B894;
   --cs-warning: #FDCB6E;
-  --cs-error: #E17055;
+  --cs-error: #FF7675;
   --cs-info: #74B9FF;
 
-  /* Surfaces — Light */
-  --cs-bg: #F8F9FE;
+  /* Surfaces — Light Elevated */
+  --cs-bg: #F4F6FC;
   --cs-bg-card: #FFFFFF;
   --cs-bg-elevated: #FFFFFF;
-  --cs-bg-glass: rgba(255, 255, 255, 0.72);
-  --cs-border: rgba(108, 92, 231, 0.08);
-  --cs-border-strong: rgba(108, 92, 231, 0.16);
+  --cs-bg-glass: rgba(255, 255, 255, 0.82);
+  --cs-border: rgba(108, 92, 231, 0.1);
+  --cs-border-strong: rgba(108, 92, 231, 0.22);
 
   /* Text */
-  --cs-text: #1A1A2E;
-  --cs-text-secondary: #636E85;
-  --cs-text-tertiary: #9CA3B8;
+  --cs-text: #0F172A;
+  --cs-text-secondary: #475569;
+  --cs-text-tertiary: #94A3B8;
   --cs-text-inverse: #FFFFFF;
 
-  /* Shadows */
-  --cs-shadow-sm: 0 1px 3px rgba(108, 92, 231, 0.06), 0 1px 2px rgba(0,0,0,0.04);
-  --cs-shadow-md: 0 4px 14px rgba(108, 92, 231, 0.08), 0 2px 6px rgba(0,0,0,0.04);
-  --cs-shadow-lg: 0 12px 40px rgba(108, 92, 231, 0.12), 0 4px 12px rgba(0,0,0,0.06);
-  --cs-shadow-xl: 0 20px 60px rgba(108, 92, 231, 0.16), 0 8px 20px rgba(0,0,0,0.08);
+  /* Shadows — Soft Elevated Glows */
+  --cs-shadow-sm: 0 2px 8px rgba(108, 92, 231, 0.05), 0 1px 3px rgba(0,0,0,0.03);
+  --cs-shadow-md: 0 8px 24px rgba(108, 92, 231, 0.1), 0 3px 10px rgba(0,0,0,0.04);
+  --cs-shadow-lg: 0 16px 48px rgba(108, 92, 231, 0.15), 0 6px 16px rgba(0,0,0,0.06);
+  --cs-shadow-xl: 0 24px 64px rgba(108, 92, 231, 0.2), 0 10px 24px rgba(0,0,0,0.08);
 
-  /* Glass */
-  --cs-glass-bg: rgba(255, 255, 255, 0.65);
-  --cs-glass-border: rgba(255, 255, 255, 0.3);
-  --cs-glass-blur: 20px;
+  /* Glassmorphism */
+  --cs-glass-bg: rgba(255, 255, 255, 0.78);
+  --cs-glass-border: rgba(255, 255, 255, 0.5);
+  --cs-glass-blur: 24px;
 
   /* Gradients */
-  --cs-gradient-primary: linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%);
-  --cs-gradient-secondary: linear-gradient(135deg, #00CEC9 0%, #81ECEC 100%);
-  --cs-gradient-hero: linear-gradient(135deg, #6C5CE7 0%, #A29BFE 50%, #FD79A8 100%);
-  --cs-gradient-dark: linear-gradient(180deg, #1A1A2E 0%, #16213E 100%);
+  --cs-gradient-primary: linear-gradient(135deg, #6C5CE7 0%, #8C7Ae6 50%, #A29BFE 100%);
+  --cs-gradient-secondary: linear-gradient(135deg, #00CEC9 0%, #00B894 100%);
+  --cs-gradient-hero: linear-gradient(135deg, #6C5CE7 0%, #A29BFE 40%, #FD79A8 100%);
+  --cs-gradient-dark: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+  --cs-gradient-glow: linear-gradient(135deg, rgba(108, 92, 231, 0.15) 0%, rgba(253, 121, 168, 0.15) 100%);
 
   /* Radii */
-  --cs-radius-sm: 8px;
-  --cs-radius-md: 12px;
-  --cs-radius-lg: 16px;
-  --cs-radius-xl: 24px;
+  --cs-radius-sm: 10px;
+  --cs-radius-md: 14px;
+  --cs-radius-lg: 20px;
+  --cs-radius-xl: 28px;
   --cs-radius-full: 9999px;
 
   /* Spacing */
@@ -74,28 +75,28 @@
   --cs-font-body: 'Inter', sans-serif;
 
   /* Transitions */
-  --cs-transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  --cs-transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --cs-transition: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  --cs-transition-slow: 450ms cubic-bezier(0.4, 0, 0.2, 1);
   --cs-transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ── Dark Mode ── */
+/* ── Dark Mode Aurora Surface ── */
 [data-theme="dark"] {
-  --cs-bg: #0F0F1A;
-  --cs-bg-card: #1A1A2E;
-  --cs-bg-elevated: #222240;
-  --cs-bg-glass: rgba(26, 26, 46, 0.75);
-  --cs-border: rgba(162, 155, 254, 0.08);
-  --cs-border-strong: rgba(162, 155, 254, 0.16);
-  --cs-text: #F0F0F8;
-  --cs-text-secondary: #A0A8C0;
-  --cs-text-tertiary: #6B7280;
-  --cs-glass-bg: rgba(26, 26, 46, 0.7);
-  --cs-glass-border: rgba(162, 155, 254, 0.12);
-  --cs-shadow-sm: 0 1px 3px rgba(0,0,0,0.2);
-  --cs-shadow-md: 0 4px 14px rgba(0,0,0,0.25);
-  --cs-shadow-lg: 0 12px 40px rgba(0,0,0,0.35);
-  --cs-shadow-xl: 0 20px 60px rgba(0,0,0,0.45);
+  --cs-bg: #090D16;
+  --cs-bg-card: #131C2E;
+  --cs-bg-elevated: #1E293B;
+  --cs-bg-glass: rgba(19, 28, 46, 0.85);
+  --cs-border: rgba(162, 155, 254, 0.12);
+  --cs-border-strong: rgba(162, 155, 254, 0.25);
+  --cs-text: #F8FAFC;
+  --cs-text-secondary: #CBD5E1;
+  --cs-text-tertiary: #64748B;
+  --cs-glass-bg: rgba(19, 28, 46, 0.8);
+  --cs-glass-border: rgba(162, 155, 254, 0.18);
+  --cs-shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --cs-shadow-md: 0 8px 24px rgba(0,0,0,0.4);
+  --cs-shadow-lg: 0 16px 48px rgba(0,0,0,0.55);
+  --cs-shadow-xl: 0 24px 64px rgba(0,0,0,0.7);
 }
 
 /* ── Reset ── */

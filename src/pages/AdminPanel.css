@@ -111,10 +111,17 @@
 }
 
 .verification-card {
-  padding: var(--cs-space-lg);
-  border: 1px solid var(--cs-border);
-  border-radius: var(--cs-radius-lg);
+  padding: var(--cs-space-xl);
+  border: 1px solid var(--cs-border-strong);
+  border-radius: var(--cs-radius-xl);
   background: var(--cs-bg-card);
+  box-shadow: var(--cs-shadow-md);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.verification-card:hover {
+  border-color: var(--cs-primary-light);
+  box-shadow: var(--cs-shadow-lg);
 }
 
 .verification-card-header {
