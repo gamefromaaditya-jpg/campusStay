@@ -361,7 +361,11 @@ export async function updateUserStatus(
 
 // Delete user/owner profile (admin)
 export async function deleteUserByAdmin(uid: string) {
-  await deleteDoc(doc(db, "users", uid));
+  try {
+    await deleteDoc(doc(db, "users", uid));
+  } catch (err) {
+    console.warn("deleteUserByAdmin fallback:", err);
+  }
 }
 
 // Delete pending owner
