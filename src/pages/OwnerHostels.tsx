@@ -113,6 +113,7 @@ export default function OwnerHostels() {
   // Room Management State
   const [managingRoomsHostel, setManagingRoomsHostel] = useState<HostelData | null>(null);
   const [hostelRoomsList, setHostelRoomsList] = useState<RoomData[]>([]);
+  const [hostelsRoomMap, setHostelsRoomMap] = useState<Record<string, RoomData[]>>({});
   const [showAddRoomModal, setShowAddRoomModal] = useState(false);
   const [editingRoomId, setEditingRoomId] = useState<string | null>(null);
   const [roomType, setRoomType] = useState("double");
@@ -126,8 +127,19 @@ export default function OwnerHostels() {
     setManagingRoomsHostel(h);
     setEditingRoomId(null);
     setShowAddRoomModal(false);
-    const rooms = await getRoomsByHostel(h.id!);
-    setHostelRoomsList(rooms);
+    if (h.id) {
+      const rooms = await getRoomsByHostel(h.id);
+      setHostelRoomsList(rooms);
+      setHostelsRoomMap((prev) => ({ ...prev, [h.id!]: rooms }));
+    }
+  }
+
+  async function refreshHostelRooms(hostelId: string) {
+    try {
+      const rms = await getRoomsByHostel(hostelId);
+      setHostelsRoomMap((prev) => ({ ...prev, [hostelId]: rms }));
+      setHostelRoomsList(rms);
+    } catch {}
   }
 
   function handleEditRoomCategory(r: RoomData) {
@@ -213,6 +225,20 @@ export default function OwnerHostels() {
     setLoading(true);
     const data = await getHostelsByOwner(user.uid);
     setHostels(data);
+
+    // Fetch rooms for all hostels in parallel
+    const rMap: Record<string, RoomData[]> = {};
+    await Promise.all(
+      data.map(async (h) => {
+        if (h.id) {
+          try {
+            const rms = await getRoomsByHostel(h.id);
+            rMap[h.id] = rms;
+          } catch {}
+        }
+      })
+    );
+    setHostelsRoomMap(rMap);
 
     if (role === "admin") {
       setIsOwnerApproved(true);
@@ -777,56 +803,131 @@ export default function OwnerHostels() {
               {isOwnerApproved && <button className="btn btn-primary mt-md" onClick={() => setShowForm(true)}>➕ Add Hostel</button>}
             </div>
           ) : (
-            hostels.map(h => (
-              <div key={h.id} className="card hostel-mgmt-card">
-                {/* Image preview strip */}
-                {h.images?.length > 0 && (
-                  <div className="hostel-card-images">
-                    {h.images.slice(0, 3).map((url, i) => (
-                      <img key={i} src={url} alt={`${h.title} ${i + 1}`} className="hostel-card-thumb" />
-                    ))}
-                    {h.images.length > 3 && <span className="more-images-badge">+{h.images.length - 3}</span>}
+            hostels.map(h => {
+              const hostelRooms = h.id ? (hostelsRoomMap[h.id] || []) : [];
+              const totalBeds = hostelRooms.reduce((s, r) => s + r.capacity, 0);
+              const occupiedBeds = hostelRooms.reduce((s, r) => s + r.occupied, 0);
+
+              return (
+                <div key={h.id} className="card hostel-mgmt-card">
+                  {/* Image preview strip */}
+                  {h.images?.length > 0 && (
+                    <div className="hostel-card-images">
+                      {h.images.slice(0, 3).map((url, i) => (
+                        <img key={i} src={url} alt={`${h.title} ${i + 1}`} className="hostel-card-thumb" />
+                      ))}
+                      {h.images.length > 3 && <span className="more-images-badge">+{h.images.length - 3}</span>}
+                    </div>
+                  )}
+                  <div className="hostel-mgmt-header">
+                    <div>
+                      <h3>{h.title}</h3>
+                      <p className="text-muted">📍 {h.address}, {h.city}</p>
+                      {h.collegeNearby && (
+                        <p className="text-xs text-primary font-medium mt-2xs">
+                          🎓 Near: {h.collegeNearby} {h.distanceToCollege ? `(${h.distanceToCollege})` : ""}
+                        </p>
+                      )}
+                      {h.ownerPhone && <p className="text-muted text-sm">📞 {h.ownerPhone}</p>}
+                    </div>
+                    <div className="hostel-badges">
+                      <span className={`badge ${h.verified ? "badge-success" : "badge-warning"}`}>
+                        {h.verified ? "🚀 Live" : "⏳ Pending"}
+                      </span>
+                      <span className={`badge ${h.available ? "badge-primary" : "badge-error"}`}>
+                        {h.available ? "Open" : "Closed"}
+                      </span>
+                    </div>
                   </div>
-                )}
-                <div className="hostel-mgmt-header">
-                  <div>
-                    <h3>{h.title}</h3>
-                    <p className="text-muted">📍 {h.address}, {h.city}</p>
-                    {h.ownerPhone && <p className="text-muted text-sm">📞 {h.ownerPhone}</p>}
+                  <div className="hostel-mgmt-stats">
+                    <div className="hm-stat"><span className="hm-label">Rent</span><strong>₹{h.rent?.toLocaleString("en-IN")}/mo</strong></div>
+                    <div className="hm-stat"><span className="hm-label">Deposit</span><strong>₹{h.deposit?.toLocaleString("en-IN")}</strong></div>
+                    <div className="hm-stat">
+                      <span className="hm-label">Beds & Rooms</span>
+                      <strong>{totalBeds > 0 ? `${occupiedBeds}/${totalBeds} Beds` : `${h.occupiedRooms || 0}/${h.totalRooms || 0}`}</strong>
+                    </div>
+                    <div className="hm-stat"><span className="hm-label">Gender</span><strong>{h.gender === "boys" ? "🧑 Boys" : h.gender === "girls" ? "👩 Girls" : "👫 Co-ed"}</strong></div>
                   </div>
-                  <div className="hostel-badges">
-                    <span className={`badge ${h.verified ? "badge-success" : "badge-warning"}`}>
-                      {h.verified ? "🚀 Live" : "⏳ Pending"}
-                    </span>
-                    <span className={`badge ${h.available ? "badge-primary" : "badge-error"}`}>
-                      {h.available ? "Open" : "Closed"}
-                    </span>
+                  {h.amenities?.length > 0 && (
+                    <div className="hostel-mgmt-amenities">{h.amenities.map(a => <span key={a} className="chip chip-sm">{a}</span>)}</div>
+                  )}
+                  <div className="hostel-mgmt-actions mb-sm">
+                    <button
+                      className={`btn ${h.available ? "btn-ghost" : "btn-primary"} btn-sm`}
+                      onClick={() => handleToggleAvailable(h)}
+                    >
+                      {h.available ? "🔴 Mark Closed" : "🟢 Mark Available"}
+                    </button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => openRoomManagement(h)}>
+                      🛏️ Manage Rooms
+                    </button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => handleEdit(h)}>✏️ Edit</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => handleDelete(h.id!)}>🗑️ Delete</button>
+                  </div>
+
+                  {/* Room Categories Strip Below Card */}
+                  <div className="pt-sm border-t" style={{ borderColor: "var(--cs-border)" }}>
+                    <div className="flex-between items-center mb-xs">
+                      <span className="text-xs font-semibold text-muted flex items-center gap-xs">
+                        🛏️ Room Categories ({hostelRooms.length})
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-xs text-primary"
+                        onClick={() => openRoomManagement(h)}
+                      >
+                        ⚙️ Manage Categories
+                      </button>
+                    </div>
+
+                    {hostelRooms.length > 0 ? (
+                      <div className="flex flex-wrap gap-xs">
+                        {hostelRooms.map((r) => {
+                          const roomLabel =
+                            r.type === "single"
+                              ? "Single"
+                              : r.type === "double"
+                              ? "Double"
+                              : r.type === "triple"
+                              ? "Triple"
+                              : r.type === "quad"
+                              ? "Quad"
+                              : r.type;
+                          const availBeds = Math.max(0, r.capacity - r.occupied);
+
+                          return (
+                            <div
+                              key={r.id}
+                              className="p-xs card border bg-surface flex items-center gap-xs"
+                              style={{ borderRadius: "8px", fontSize: "0.813rem" }}
+                            >
+                              <strong className="text-primary">{roomLabel} Sharing:</strong>
+                              <span>₹{r.rent.toLocaleString("en-IN")}/mo</span>
+                              <span className={`badge ${r.available && availBeds > 0 ? "badge-success" : "badge-error"} text-xs p-2xs`}>
+                                {r.available && availBeds > 0 ? `🟢 ${availBeds} beds left` : "🔴 Full"}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="flex-between items-center p-xs card border bg-surface" style={{ borderRadius: "8px" }}>
+                        <span className="text-xs text-muted">
+                          No custom room categories added yet. Default Double & Single rooms auto-shown.
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-xs"
+                          onClick={() => openRoomManagement(h)}
+                        >
+                          ➕ Add Rooms
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
-                <div className="hostel-mgmt-stats">
-                  <div className="hm-stat"><span className="hm-label">Rent</span><strong>₹{h.rent?.toLocaleString("en-IN")}/mo</strong></div>
-                  <div className="hm-stat"><span className="hm-label">Deposit</span><strong>₹{h.deposit?.toLocaleString("en-IN")}</strong></div>
-                  <div className="hm-stat"><span className="hm-label">Rooms</span><strong>{h.occupiedRooms || 0}/{h.totalRooms}</strong></div>
-                  <div className="hm-stat"><span className="hm-label">Gender</span><strong>{h.gender === "boys" ? "🧑 Boys" : h.gender === "girls" ? "👩 Girls" : "👫 Co-ed"}</strong></div>
-                </div>
-                {h.amenities?.length > 0 && (
-                  <div className="hostel-mgmt-amenities">{h.amenities.map(a => <span key={a} className="chip chip-sm">{a}</span>)}</div>
-                )}
-                <div className="hostel-mgmt-actions">
-                  <button
-                    className={`btn ${h.available ? "btn-ghost" : "btn-primary"} btn-sm`}
-                    onClick={() => handleToggleAvailable(h)}
-                  >
-                    {h.available ? "🔴 Mark Closed" : "🟢 Mark Available"}
-                  </button>
-                  <button className="btn btn-secondary btn-sm" onClick={() => openRoomManagement(h)}>
-                    🛏️ Manage Rooms
-                  </button>
-                  <button className="btn btn-secondary btn-sm" onClick={() => handleEdit(h)}>✏️ Edit</button>
-                  <button className="btn btn-ghost btn-sm" onClick={() => handleDelete(h.id!)}>🗑️ Delete</button>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       )}
