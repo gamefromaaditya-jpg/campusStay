@@ -29,7 +29,36 @@ const MOCK_PROPERTY: Property = {
   rating: 4.8, totalReviews: 42, createdAt: new Date(), updatedAt: new Date()
 };
 
-const MOCK_ROOMS: Room[] = [];
+const MOCK_ROOMS: Room[] = [
+  {
+    id: "r1",
+    propertyId: "p1",
+    type: "Double Sharing",
+    capacity: 2,
+    occupied: 0,
+    rent: 8500,
+    deposit: 15000,
+    amenities: ["WiFi", "AC", "3 Meals/Day", "Laundry", "Study Table"],
+    images: ["https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"],
+    available: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    id: "r2",
+    propertyId: "p1",
+    type: "Single Occupancy",
+    capacity: 1,
+    occupied: 0,
+    rent: 12000,
+    deposit: 20000,
+    amenities: ["WiFi", "AC", "Attached Bath", "Private Balcony", "3 Meals/Day"],
+    images: ["https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80"],
+    available: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  }
+];
 
 export default function PropertyDetail() {
   const { id } = useParams();
@@ -619,11 +648,26 @@ export default function PropertyDetail() {
 
             <div className="sidebar-highlights">
               <div className="highlight-row"><span>🏠 Type</span><strong>Student Hostel</strong></div>
-              <div className="highlight-row"><span>🛏️ Rooms</span><strong>{rooms.filter(r => r.available).length} of {rooms.length}</strong></div>
+              <div className="highlight-row">
+                <span>🛏️ Rooms</span>
+                <strong>
+                  {rooms.length > 0
+                    ? `${rooms.filter(r => r.available).length} of ${rooms.length} Available`
+                    : property.totalRooms
+                    ? `${Math.max(0, property.totalRooms - (property.occupiedRooms || 0))} of ${property.totalRooms} Available`
+                    : property.available
+                    ? "Available"
+                    : "Fully Booked"}
+                </strong>
+              </div>
               <div className="highlight-row"><span>👤 Gender</span><strong>{property.gender === 'both' ? 'Unisex' : property.gender === 'boys' ? 'Boys Only' : 'Girls Only'}</strong></div>
               <div className="highlight-row"><span>📋 Deposit</span><strong>₹{(property.deposit || 0).toLocaleString('en-IN')}</strong></div>
-              <div className="highlight-row"><span>🍱 Food / Mess</span><strong className={property.foodIncluded ? "text-success" : "text-tertiary"}>{property.foodIncluded ? "✅ Included" : "❌ Extra / Not Included"}</strong></div>
-              <div className="highlight-row"><span>⚡ Electricity</span><strong className={property.electricityIncluded ? "text-success" : "text-tertiary"}>{property.electricityIncluded ? "✅ Included" : "❌ As Per Meter"}</strong></div>
+              {property.foodIncluded && (
+                <div className="highlight-row"><span>🍱 Food / Mess</span><strong className="text-success">✅ Included in Rent</strong></div>
+              )}
+              {property.electricityIncluded && (
+                <div className="highlight-row"><span>⚡ Electricity</span><strong className="text-success">✅ Included in Rent</strong></div>
+              )}
               {property.minStay && <div className="highlight-row"><span>📅 Min Stay</span><strong>{property.minStay}</strong></div>}
               {property.noticePeriod && <div className="highlight-row"><span>📢 Notice Period</span><strong>{property.noticePeriod}</strong></div>}
               {ownerPhone && <div className="highlight-row"><span>📞 Phone</span><strong>{ownerPhone}</strong></div>}
