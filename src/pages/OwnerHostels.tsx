@@ -8,6 +8,7 @@ import {
   deleteHostel,
   addRoom,
   getRoomsByHostel,
+  updateRoom,
   deleteRoom,
   type HostelData,
   type RoomData,
@@ -253,6 +254,42 @@ export default function OwnerHostels() {
     setHostelImages(h.images || []);
     setImageFiles([]);
     setShowForm(true);
+  }
+
+  async function handleToggleAvailable(h: HostelData) {
+    if (!h.id) return;
+    const newStatus = !h.available;
+    try {
+      await updateHostel(h.id, { available: newStatus });
+      setHostels((prev) =>
+        prev.map((item) => (item.id === h.id ? { ...item, available: newStatus } : item))
+      );
+    } catch {
+      alert("Failed to update status. Please try again.");
+    }
+  }
+
+  async function handleUpdateRoomOccupied(roomId: string, newOccupied: number, capacity: number) {
+    if (!managingRoomsHostel?.id) return;
+    const isAvail = newOccupied < capacity;
+    try {
+      await updateRoom(roomId, { occupied: newOccupied, available: isAvail });
+      const updated = await getRoomsByHostel(managingRoomsHostel.id);
+      setHostelRoomsList(updated);
+    } catch {
+      alert("Failed to update room occupancy.");
+    }
+  }
+
+  async function handleToggleRoomAvailable(roomId: string, currentAvailable: boolean) {
+    if (!managingRoomsHostel?.id) return;
+    try {
+      await updateRoom(roomId, { available: !currentAvailable });
+      const updated = await getRoomsByHostel(managingRoomsHostel.id);
+      setHostelRoomsList(updated);
+    } catch {
+      alert("Failed to update room availability.");
+    }
   }
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
@@ -884,12 +921,12 @@ export default function OwnerHostels() {
                           : `${r.type} Sharing Room`;
 
                       return (
-                        <div key={r.id} className="card p-md bg-surface border flex-between items-center" style={{ borderRadius: "10px" }}>
+                        <div key={r.id} className="card p-md bg-surface border flex-between items-center" style={{ borderRadius: "10px", flexWrap: "wrap", gap: "12px" }}>
                           <div>
-                            <div className="flex items-center gap-xs">
+                            <div className="flex items-center gap-xs flex-wrap">
                               <strong className="text-md">{typeTitle}</strong>
-                              <span className="badge badge-success text-xs font-medium">
-                                🟢 {r.capacity - r.occupied} Beds Left ({r.capacity} Total)
+                              <span className={`badge ${r.available && (r.capacity - r.occupied > 0) ? 'badge-success' : 'badge-error'} text-xs font-medium`}>
+                                {r.available && (r.capacity - r.occupied > 0) ? `🟢 ${r.capacity - r.occupied} Beds Available` : "🔴 Fully Occupied / Closed"}
                               </span>
                             </div>
                             <p className="text-sm font-semibold text-primary mt-2xs mb-2xs">
@@ -903,9 +940,47 @@ export default function OwnerHostels() {
                               ))}
                             </div>
                           </div>
-                          <button className="btn btn-ghost text-error btn-sm" onClick={() => handleDeleteRoomItem(r.id!)}>
-                            🗑️ Delete
-                          </button>
+
+                          <div className="flex items-center gap-sm flex-wrap">
+                            {/* Bed Counter Controls */}
+                            <div className="flex items-center gap-2xs p-xs border bg-background" style={{ borderRadius: "8px" }}>
+                              <span className="text-xs text-muted mr-2xs font-medium">Occupied Beds:</span>
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-xs p-xs"
+                                style={{ minWidth: "24px", height: "24px", padding: 0 }}
+                                disabled={r.occupied <= 0}
+                                onClick={() => handleUpdateRoomOccupied(r.id!, Math.max(0, r.occupied - 1), r.capacity)}
+                                title="Remove Occupied Bed"
+                              >
+                                ➖
+                              </button>
+                              <strong className="text-sm px-xs">{r.occupied} / {r.capacity}</strong>
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-xs p-xs"
+                                style={{ minWidth: "24px", height: "24px", padding: 0 }}
+                                disabled={r.occupied >= r.capacity}
+                                onClick={() => handleUpdateRoomOccupied(r.id!, Math.min(r.capacity, r.occupied + 1), r.capacity)}
+                                title="Add Occupied Bed"
+                              >
+                                ➕
+                              </button>
+                            </div>
+
+                            {/* Availability Toggle Button */}
+                            <button
+                              type="button"
+                              className={`btn ${r.available ? 'btn-secondary' : 'btn-primary'} btn-xs`}
+                              onClick={() => handleToggleRoomAvailable(r.id!, r.available)}
+                            >
+                              {r.available ? "Mark Full" : "Mark Available"}
+                            </button>
+
+                            <button type="button" className="btn btn-ghost text-error btn-xs" onClick={() => handleDeleteRoomItem(r.id!)} title="Delete Category">
+                              🗑️
+                            </button>
+                          </div>
                         </div>
                       );
                     })}
