@@ -35,8 +35,8 @@ export interface UserWallet {
   updatedAt?: unknown;
 }
 
-const WALLETS_COLLECTION = "wallets";
-const TRANSACTIONS_COLLECTION = "transactions";
+export const WALLETS_COLLECTION = "wallets";
+export const TRANSACTIONS_COLLECTION = "transactions";
 
 // Ensure wallet exists for user
 export async function getOrCreateWallet(userId: string): Promise<UserWallet> {

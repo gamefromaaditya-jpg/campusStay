@@ -10,6 +10,12 @@ import {
   type UserWallet,
   type WalletTransaction,
 } from "../services/wallet";
+import {
+  getUserScratchCards,
+  createScratchCard,
+  type ScratchCard,
+} from "../services/rewards";
+import ScratchCardModal from "../components/ScratchCardModal";
 import "./WalletPage.css";
 
 export default function WalletPage() {
@@ -18,6 +24,8 @@ export default function WalletPage() {
 
   const [wallet, setWallet] = useState<UserWallet | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
+  const [scratchCards, setScratchCards] = useState<ScratchCard[]>([]);
+  const [activeScratchCard, setActiveScratchCard] = useState<ScratchCard | null>(null);
   const [topupAmount, setTopupAmount] = useState<number>(1000);
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "card" | "netbanking">("upi");
   const [upiId, setUpiId] = useState("student@upi");
@@ -39,12 +47,33 @@ export default function WalletPage() {
 
     const unsubW = onUserWallet(user.uid, setWallet);
     const unsubT = onUserTransactions(user.uid, setTransactions);
+    loadScratchCards();
 
     return () => {
       unsubW();
       unsubT();
     };
   }, [user, authLoading]);
+
+  async function loadScratchCards() {
+    if (!user) return;
+    const cards = await getUserScratchCards(user.uid);
+    setScratchCards(cards);
+  }
+
+  async function handleGenerateTestScratchCard(rent: number) {
+    if (!user) return;
+    setLoading(true);
+    try {
+      const newCard = await createScratchCard(user.uid, rent);
+      setActiveScratchCard(newCard);
+      await loadScratchCards();
+    } catch {
+      setErrorMsg("Failed to generate scratch card.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function handleClaimBonus() {
     if (!user) return;
@@ -221,6 +250,86 @@ export default function WalletPage() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* 🎯 CampusCoins Gamified Scratch Cards Hub */}
+      <div className="card p-lg border bg-surface mb-xl" style={{ borderRadius: "16px" }}>
+        <div className="flex-between items-center mb-md flex-wrap gap-xs">
+          <div>
+            <h3 className="font-display text-primary" style={{ margin: 0 }}>
+              🎯 CampusCoins Gamified Scratch Cards
+            </h3>
+            <p className="text-muted text-xs mt-2xs">
+              Guaranteed 0.05× to 0.15× rent reward in CampusCoins on every booking payment! (100 CampusCoins = ₹1 Credit).
+            </p>
+          </div>
+          <div className="flex gap-xs">
+            <button
+              type="button"
+              className="btn btn-secondary btn-xs"
+              onClick={() => handleGenerateTestScratchCard(10000)}
+              disabled={loading}
+            >
+              ✨ Simulate ₹10,000 Rent Scratch Card
+            </button>
+          </div>
+        </div>
+
+        {/* Scratch Cards Deck */}
+        {scratchCards.length === 0 ? (
+          <div className="p-lg text-center border card bg-background" style={{ borderRadius: "12px" }}>
+            <span style={{ fontSize: "2rem" }} className="block mb-xs">🎁</span>
+            <h4 className="font-display text-primary text-sm">No Scratch Cards Earned Yet</h4>
+            <p className="text-muted text-xs mb-sm">
+              Pay hostel rent or simulate a ₹10,000 rent payment to generate a guaranteed scratch card!
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary btn-xs"
+              onClick={() => handleGenerateTestScratchCard(10000)}
+              disabled={loading}
+            >
+              ⚡ Generate ₹10,000 Rent Scratch Card Now
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-3 gap-md">
+            {scratchCards.map((c) => (
+              <div
+                key={c.id}
+                className={`card p-md border cursor-pointer transition-all ${!c.scratched ? "bg-primary text-white shadow-lg" : "bg-background"}`}
+                style={{ borderRadius: "12px", border: !c.scratched ? "2px solid var(--cs-primary)" : "1px solid var(--cs-border)" }}
+                onClick={() => setActiveScratchCard(c)}
+              >
+                <div className="flex-between items-center mb-xs">
+                  <span className="text-xs font-semibold">
+                    {!c.scratched ? "✨ UNSCRATCHED CARD" : "✅ REVEALED"}
+                  </span>
+                  <span className="badge badge-warning text-xs">
+                    ₹{c.rentAmount.toLocaleString("en-IN")} Rent
+                  </span>
+                </div>
+
+                {!c.scratched ? (
+                  <div className="text-center py-sm">
+                    <span style={{ fontSize: "2.2rem" }} className="block animate-pulse">🎁</span>
+                    <strong className="text-sm block mt-xs">Click to Scratch & Reveal!</strong>
+                    <span className="text-xs opacity-80 block mt-2xs">0.05× to 0.15× Rent Reward</span>
+                  </div>
+                ) : (
+                  <div className="text-center py-xs">
+                    <strong className="text-primary text-md block font-display">
+                      + {c.coinsEarned.toLocaleString("en-IN")} Coins
+                    </strong>
+                    <span className="text-xs text-muted block mt-2xs">
+                      Worth ₹{c.inrCreditValue.toLocaleString("en-IN")} CampusStay Credit
+                    </span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 📜 Firestore Permanent Transaction Storage Ledger */}
@@ -444,6 +553,19 @@ export default function WalletPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* 🎯 Interactive Canvas ScratchCard Modal */}
+      {activeScratchCard && user && (
+        <ScratchCardModal
+          card={activeScratchCard}
+          userId={user.uid}
+          onClose={() => setActiveScratchCard(null)}
+          onClaimed={() => {
+            loadScratchCards();
+            if (user) onUserWallet(user.uid, setWallet);
+          }}
+        />
       )}
     </div>
   );
