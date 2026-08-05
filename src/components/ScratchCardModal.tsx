@@ -15,6 +15,7 @@ export default function ScratchCardModal({
   onClaimed,
 }: ScratchCardModalProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [isScratched, setIsScratched] = useState(card.scratched);
   const [claiming, setClaiming] = useState(false);
   const [claimed, setClaimed] = useState(card.scratched);
@@ -24,34 +25,36 @@ export default function ScratchCardModal({
   useEffect(() => {
     if (card.scratched) return;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Set Retina canvas dimensions for crisp text & foil
-    const width = 320;
-    const height = 190;
+    // Get exact container dimensions for 100% coverage
+    const rect = container.getBoundingClientRect();
+    const width = rect.width || 340;
+    const height = rect.height || 200;
     const dpr = window.devicePixelRatio || 1;
 
     canvas.width = width * dpr;
     canvas.height = height * dpr;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
 
     ctx.scale(dpr, dpr);
 
-    // Premium Metallic Gold Gradient Foil
+    // Premium Metallic Gold Gradient Foil covering 100% area
     const grad = ctx.createLinearGradient(0, 0, width, height);
     grad.addColorStop(0, "#ffd700");
-    grad.addColorStop(0.3, "#f39c12");
-    grad.addColorStop(0.6, "#d35400");
+    grad.addColorStop(0.25, "#f39c12");
+    grad.addColorStop(0.65, "#e67e22");
     grad.addColorStop(1, "#f1c40f");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle metallic sparkles overlay
-    ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
-    for (let i = 0; i < 30; i++) {
+    // Metallic sparkles overlay
+    ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+    for (let i = 0; i < 40; i++) {
       const rx = Math.random() * width;
       const ry = Math.random() * height;
       ctx.beginPath();
@@ -61,13 +64,13 @@ export default function ScratchCardModal({
 
     // Centered foil title text
     ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
-    ctx.shadowBlur = 6;
-    ctx.font = "900 17px system-ui, sans-serif";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 8;
+    ctx.font = "900 18px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("🪙 SCRATCH TO REVEAL 🪙", width / 2, height / 2 - 8);
-    ctx.font = "600 12px system-ui, sans-serif";
-    ctx.fillText("CampusCoins Reward", width / 2, height / 2 + 16);
+    ctx.font = "600 13px system-ui, sans-serif";
+    ctx.fillText("CampusCoins Reward Card", width / 2, height / 2 + 16);
   }, [card.scratched]);
 
   function checkScratchPercentage() {
@@ -181,10 +184,11 @@ export default function ScratchCardModal({
 
         {/* Scratch Card Outer Wrapper */}
         <div
-          className="relative mx-auto mb-md flex justify-center items-center"
+          ref={containerRef}
+          className="relative mx-auto mb-md flex justify-center items-center w-full"
           style={{
-            width: "320px",
-            height: "190px",
+            maxWidth: "340px",
+            height: "200px",
             borderRadius: "16px",
             overflow: "hidden",
             background: "linear-gradient(135deg, #181726 0%, #2e2b4f 100%)",
