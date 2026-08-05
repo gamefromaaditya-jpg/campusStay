@@ -178,7 +178,7 @@ export default function MyHostel() {
                   📞 Call Hostel Owner (8999582126)
                 </a>
                 <a
-                  href={`https://wa.me/918999582126?text=Hi! I am student ${user?.displayName || "Resident"} staying at ${activeBooking.hostelTitle} (Room ${activeBooking.roomId}).`}
+                  href={`https://wa.me/918999582126?text=${encodeURIComponent(`Hi! I am student ${user?.displayName || "Resident"} staying at ${activeBooking?.hostelTitle || "Hostel"} (Room ${activeBooking?.roomId || "Standard"}).`)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="btn btn-secondary w-full text-center"
