@@ -129,7 +129,7 @@ export interface OwnerRecord {
   email: string;
   phone: string;
   role: UserRole;
-  status: "active" | "suspended" | "pending";
+  status: "active" | "suspended" | "pending" | "deleted";
   verified?: boolean;
   verificationStatus?: "unverified" | "pending_verification" | "approved" | "rejected";
   rejectionReason?: string;
