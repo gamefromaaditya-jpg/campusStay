@@ -8,6 +8,8 @@ import { toggleFavorite, checkIsFavorite } from "../services/favorites";
 import { getOrCreateChat } from "../services/chat";
 import { createBooking, type BookingData } from "../services/booking";
 import { payWithWallet } from "../services/wallet";
+import { createScratchCard, type ScratchCard } from "../services/rewards";
+import ScratchCardModal from "../components/ScratchCardModal";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import InvoiceModal from "../components/InvoiceModal/InvoiceModal";
 import { doc, getDoc } from "firebase/firestore";
@@ -75,6 +77,7 @@ export default function PropertyDetail() {
   const [ownerId, setOwnerId] = useState("");
   const [detailRoomModal, setDetailRoomModal] = useState<Room | null>(null);
   const [chatLoading, setChatLoading] = useState(false);
+  const [earnedScratchCard, setEarnedScratchCard] = useState<ScratchCard | null>(null);
 
   // Reviews State
   const [reviewsList, setReviewsList] = useState<HostelReview[]>([]);
@@ -241,6 +244,14 @@ export default function PropertyDetail() {
       };
 
       const bookingDocId = await createBooking(bookingDataObj);
+
+      // Generate scratch card reward automatically on successful booking payment!
+      try {
+        const rewardCard = await createScratchCard(user.uid, targetRoom.rent, bookingDocId);
+        setEarnedScratchCard(rewardCard);
+      } catch (err) {
+        console.warn("Scratch card generation error:", err);
+      }
 
       setBookingSuccess(true);
       setTimeout(() => {
@@ -906,6 +917,15 @@ export default function PropertyDetail() {
           </div>
         );
       })()}
+
+      {/* 🪙 CampusCoins Gamified Scratch Card Modal on Booking Success */}
+      {earnedScratchCard && user && (
+        <ScratchCardModal
+          card={earnedScratchCard}
+          userId={user.uid}
+          onClose={() => setEarnedScratchCard(null)}
+        />
+      )}
     </div>
   );
 }

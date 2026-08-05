@@ -18,6 +18,7 @@ export default function ScratchCardModal({
   const [isScratched, setIsScratched] = useState(card.scratched);
   const [claiming, setClaiming] = useState(false);
   const [claimed, setClaimed] = useState(card.scratched);
+  const [showConfetti, setShowConfetti] = useState(false);
   const isDrawingRef = useRef(false);
 
   useEffect(() => {
@@ -27,24 +28,46 @@ export default function ScratchCardModal({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Fill scratch foil pattern
-    canvas.width = 300;
-    canvas.height = 180;
+    // Set Retina canvas dimensions for crisp text & foil
+    const width = 320;
+    const height = 190;
+    const dpr = window.devicePixelRatio || 1;
 
-    const grad = ctx.createLinearGradient(0, 0, 300, 180);
-    grad.addColorStop(0, "#f1c40f");
-    grad.addColorStop(0.5, "#e67e22");
-    grad.addColorStop(1, "#f39c12");
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+
+    ctx.scale(dpr, dpr);
+
+    // Premium Metallic Gold Gradient Foil
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, "#ffd700");
+    grad.addColorStop(0.3, "#f39c12");
+    grad.addColorStop(0.6, "#d35400");
+    grad.addColorStop(1, "#f1c40f");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 300, 180);
+    ctx.fillRect(0, 0, width, height);
 
-    // Pattern text
-    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-    ctx.font = "bold 16px sans-serif";
+    // Subtle metallic sparkles overlay
+    ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+    for (let i = 0; i < 30; i++) {
+      const rx = Math.random() * width;
+      const ry = Math.random() * height;
+      ctx.beginPath();
+      ctx.arc(rx, ry, Math.random() * 3 + 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Centered foil title text
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+    ctx.shadowBlur = 6;
+    ctx.font = "900 17px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("✨ Scratch Here to Reveal! ✨", 150, 90);
-    ctx.font = "12px sans-serif";
-    ctx.fillText("CampusCoins Rewards", 150, 115);
+    ctx.fillText("🪙 SCRATCH TO REVEAL 🪙", width / 2, height / 2 - 8);
+    ctx.font = "600 12px system-ui, sans-serif";
+    ctx.fillText("CampusCoins Reward", width / 2, height / 2 + 16);
   }, [card.scratched]);
 
   function checkScratchPercentage() {
@@ -53,13 +76,14 @@ export default function ScratchCardModal({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const dpr = window.devicePixelRatio || 1;
     const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     let cleared = 0;
     for (let i = 3; i < imgData.data.length; i += 4) {
       if (imgData.data[i] === 0) cleared++;
     }
     const percent = (cleared / (imgData.data.length / 4)) * 100;
-    if (percent > 40 && !isScratched) {
+    if (percent > 35 && !isScratched) {
       handleCompleteScratch();
     }
   }
@@ -70,9 +94,10 @@ export default function ScratchCardModal({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const dpr = window.devicePixelRatio || 1;
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
-    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.arc(x * dpr, y * dpr, 24 * dpr, 0, Math.PI * 2);
     ctx.fill();
     checkScratchPercentage();
   }
@@ -91,6 +116,7 @@ export default function ScratchCardModal({
   async function handleCompleteScratch() {
     if (isScratched || claiming) return;
     setIsScratched(true);
+    setShowConfetti(true);
     setClaiming(true);
     try {
       if (card.id) {
@@ -106,49 +132,126 @@ export default function ScratchCardModal({
   }
 
   return (
-    <div className="modal-overlay animate-fade-in" style={{ position: "fixed", inset: 0, zIndex: 1100, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center" }} onClick={onClose}>
-      <div className="modal-content card p-xl text-center" style={{ maxWidth: "420px", width: "90%", borderRadius: "20px", background: "var(--cs-bg-card)", border: "2px solid var(--cs-primary)" }} onClick={(e) => e.stopPropagation()}>
+    <div
+      className="modal-overlay animate-fade-in"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 1100,
+        background: "rgba(0,0,0,0.8)",
+        backdropFilter: "blur(6px)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+      onClick={onClose}
+    >
+      <div
+        className="modal-content card p-xl text-center relative overflow-hidden"
+        style={{
+          maxWidth: "420px",
+          width: "90%",
+          borderRadius: "24px",
+          background: "var(--cs-bg-card)",
+          border: "2px solid var(--cs-primary)",
+          boxShadow: "0 20px 40px rgba(0,0,0,0.4)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Celebration Particles Header */}
+        {showConfetti && (
+          <div className="absolute inset-0 pointer-events-none flex justify-center items-start pt-md" style={{ zIndex: 10 }}>
+            <span style={{ fontSize: "2rem" }} className="animate-bounce mr-2xs">🎉</span>
+            <span style={{ fontSize: "2rem" }} className="animate-bounce delay-100 mr-2xs">✨</span>
+            <span style={{ fontSize: "2rem" }} className="animate-bounce delay-200">🪙</span>
+          </div>
+        )}
+
         <div className="flex-between items-center mb-md">
-          <span className="badge badge-primary text-xs font-semibold">🪙 CampusCoins Loyalty Scratch Card</span>
-          <button type="button" className="btn-icon" onClick={onClose}>✕</button>
+          <span className="badge badge-primary text-xs font-semibold">🪙 CampusCoins Rewards</span>
+          <button type="button" className="btn-icon text-lg" onClick={onClose}>✕</button>
         </div>
 
         <h3 className="font-display text-primary mb-2xs">
           🎉 You won {card.coinsEarned.toLocaleString("en-IN")} CampusCoins!
         </h3>
-        <p className="text-muted text-xs mb-md">Earned on Rent Payment of ₹{card.rentAmount.toLocaleString("en-IN")}</p>
+        <p className="text-muted text-xs mb-md">
+          Earned on Rent Payment of ₹{card.rentAmount.toLocaleString("en-IN")}
+        </p>
 
-        {/* Scratch Area */}
-        <div className="relative mx-auto mb-md flex justify-center items-center" style={{ width: "300px", height: "180px", borderRadius: "14px", overflow: "hidden", background: "linear-gradient(135deg, #1e1e2f 0%, #2d2b55 100%)", boxShadow: "0 10px 25px rgba(0,0,0,0.3)" }}>
+        {/* Scratch Card Outer Wrapper */}
+        <div
+          className="relative mx-auto mb-md flex justify-center items-center"
+          style={{
+            width: "320px",
+            height: "190px",
+            borderRadius: "16px",
+            overflow: "hidden",
+            background: "linear-gradient(135deg, #181726 0%, #2e2b4f 100%)",
+            boxShadow: "0 12px 30px rgba(0,0,0,0.35)",
+            border: "1px solid rgba(255, 255, 255, 0.1)",
+          }}
+        >
           {/* Revealed Underlying Reward */}
           <div className="absolute inset-0 flex flex-column items-center justify-center p-md text-center">
-            <span style={{ fontSize: "2.8rem" }}>⭐</span>
-            <span className="text-xs text-muted font-medium uppercase tracking-wide">You Earned</span>
-            <strong className="text-2xl text-primary font-display mt-2xs">
+            <span style={{ fontSize: "3rem" }}>⭐</span>
+            <span className="text-xs text-muted font-bold uppercase tracking-wider mt-2xs">You Earned</span>
+            <strong className="text-3xl text-primary font-display mt-2xs">
               {card.coinsEarned.toLocaleString("en-IN")} CampusCoins
             </strong>
-            <span className="badge badge-success text-xs mt-xs">
+            <span className="badge badge-success text-xs mt-xs font-semibold">
               Worth ₹{card.inrCreditValue.toLocaleString("en-IN")} CampusStay Credit
             </span>
           </div>
 
-          {/* Overlay Foil Canvas */}
+          {/* Overlay Canvas Foil */}
           {!isScratched && (
             <canvas
               ref={canvasRef}
-              style={{ position: "absolute", inset: 0, cursor: "grab", touchAction: "none" }}
-              onMouseDown={(e) => { isDrawingRef.current = true; const pos = getPos(e); scratch(pos.x, pos.y); }}
-              onMouseMove={(e) => { if (isDrawingRef.current) { const pos = getPos(e); scratch(pos.x, pos.y); } }}
-              onMouseUp={() => { isDrawingRef.current = false; }}
-              onTouchStart={(e) => { isDrawingRef.current = true; const pos = getPos(e); scratch(pos.x, pos.y); }}
-              onTouchMove={(e) => { if (isDrawingRef.current) { const pos = getPos(e); scratch(pos.x, pos.y); } }}
-              onTouchEnd={() => { isDrawingRef.current = false; }}
+              style={{
+                position: "absolute",
+                inset: 0,
+                cursor: "grab",
+                touchAction: "none",
+              }}
+              onMouseDown={(e) => {
+                isDrawingRef.current = true;
+                const pos = getPos(e);
+                scratch(pos.x, pos.y);
+              }}
+              onMouseMove={(e) => {
+                if (isDrawingRef.current) {
+                  const pos = getPos(e);
+                  scratch(pos.x, pos.y);
+                }
+              }}
+              onMouseUp={() => {
+                isDrawingRef.current = false;
+              }}
+              onTouchStart={(e) => {
+                isDrawingRef.current = true;
+                const pos = getPos(e);
+                scratch(pos.x, pos.y);
+              }}
+              onTouchMove={(e) => {
+                if (isDrawingRef.current) {
+                  const pos = getPos(e);
+                  scratch(pos.x, pos.y);
+                }
+              }}
+              onTouchEnd={() => {
+                isDrawingRef.current = false;
+              }}
             />
           )}
         </div>
 
         {!isScratched ? (
-          <button type="button" className="btn btn-secondary btn-sm w-full" onClick={handleCompleteScratch}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm w-full"
+            onClick={handleCompleteScratch}
+          >
             ⚡ Instant Scratch & Reveal
           </button>
         ) : (
@@ -157,19 +260,19 @@ export default function ScratchCardModal({
               {claimed ? "✅ Credited directly to your CampusStay Wallet balance!" : "Crediting..."}
             </p>
             <button type="button" className="btn btn-primary btn-md w-full" onClick={onClose}>
-              🎉 Done / Claimed
+              🎉 Claimed / Done
             </button>
           </div>
         )}
 
-        <div className="mt-md pt-sm border-t text-left" style={{ borderColor: "var(--cs-border)", fontSize: "0.75rem" }}>
+        <div className="mt-md pt-sm border-t text-left" style={{ borderColor: "var(--cs-border)", fontSize: "0.78rem" }}>
           <div className="flex-between text-muted">
             <span>Redemption Rate:</span>
-            <strong>100 CampusCoins = ₹1 Credit</strong>
+            <strong className="text-primary">100 CampusCoins = ₹1 Credit</strong>
           </div>
           <div className="flex-between text-muted mt-2xs">
-            <span>Escrow Security:</span>
-            <strong>Non-transferable • Escrow Protected</strong>
+            <span>Escrow Protection:</span>
+            <strong className="text-success">Non-transferable Escrow</strong>
           </div>
         </div>
       </div>
