@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { updateProfile } from "firebase/auth";
-import { auth } from "../config/firebase";
+import { auth, db } from "../config/firebase";
+import { doc, setDoc } from "firebase/firestore";
 import { getAllColleges, type College } from "../services/college";
 import "./WelcomeSetup.css";
 
@@ -71,13 +72,35 @@ export default function WelcomeSetup() {
       localStorage.setItem("user_role", selectedRole);
       localStorage.setItem("student_phone", phone);
 
+      const profilePayload: Record<string, unknown> = {
+        displayName: name,
+        phone,
+        role: selectedRole,
+        updatedAt: new Date(),
+      };
+
       if (selectedRole === "student") {
         localStorage.setItem("student_college", targetCollege);
         localStorage.setItem("student_guardian_name", guardianName);
         localStorage.setItem("student_guardian_phone", guardianPhone);
+        profilePayload.college = targetCollege;
+        profilePayload.city = targetCity;
+        profilePayload.budget = budget;
+        profilePayload.genderPref = genderPref;
+        profilePayload.guardianName = guardianName;
+        profilePayload.guardianPhone = guardianPhone;
       } else {
         localStorage.setItem("owner_business_name", businessName);
         localStorage.setItem("owner_upi", upiId);
+        profilePayload.businessName = businessName;
+        profilePayload.nearbyCollege = nearbyCollege;
+        profilePayload.totalCapacity = totalCapacity;
+        profilePayload.upiId = upiId;
+        profilePayload.city = targetCity;
+      }
+
+      if (user?.uid) {
+        await setDoc(doc(db, "users", user.uid), profilePayload, { merge: true });
       }
 
       localStorage.setItem("onboarding_complete", "true");
