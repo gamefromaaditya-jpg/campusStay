@@ -29,10 +29,7 @@ const MOCK_PROPERTY: Property = {
   rating: 4.8, totalReviews: 42, createdAt: new Date(), updatedAt: new Date()
 };
 
-const MOCK_ROOMS: Room[] = [
-  { id: "r1", propertyId: "p1", type: "double", capacity: 2, occupied: 1, rent: 8500, deposit: 15000, amenities: ["AC", "Attached Bath", "Study Desk"], images: ["https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80"], available: true, createdAt: new Date(), updatedAt: new Date() },
-  { id: "r2", propertyId: "p1", type: "single", capacity: 1, occupied: 0, rent: 12000, deposit: 20000, amenities: ["AC", "Attached Bath", "Balcony", "Study Desk"], images: ["https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"], available: true, createdAt: new Date(), updatedAt: new Date() },
-];
+const MOCK_ROOMS: Room[] = [];
 
 export default function PropertyDetail() {
   const { id } = useParams();
@@ -434,32 +431,42 @@ export default function PropertyDetail() {
           {/* Rooms */}
           <div className="section-block">
             <h2>🛏️ Available Rooms</h2>
-            <div className="rooms-list">
-              {rooms.map((room) => (
-                <div key={room.id} className={`room-card card ${selectedRoom === room.id ? 'selected' : ''}`}>
-                  <div className="room-image-wrapper"><img src={room.images[0]} alt={`${room.type} room`} className="room-image" /></div>
-                  <div className="room-info">
-                    <div className="room-header">
-                      <h3 className="room-type">{room.type.charAt(0).toUpperCase() + room.type.slice(1)} Sharing</h3>
-                      <span className={`badge ${room.available ? 'badge-success' : 'badge-error'}`}>
-                        {room.available ? `${room.capacity - room.occupied} beds left` : 'Full'}
-                      </span>
-                    </div>
-                    <div className="room-amenities">{room.amenities.map((a, i) => <span key={i} className="chip">{a}</span>)}</div>
-                    <div className="room-footer">
-                      <div className="room-price">
-                        <span className="price-amount">₹{room.rent.toLocaleString('en-IN')}</span>
-                        <span className="price-period">/ month</span>
-                        <span className="deposit-tag">+ ₹{room.deposit.toLocaleString('en-IN')} deposit</span>
+            {rooms.length === 0 ? (
+              <div className="card p-lg text-center bg-secondary rounded-lg">
+                <span className="text-2xl block mb-xs">🛏️</span>
+                <p className="text-muted text-sm">No custom room types listed for this property yet.</p>
+                <button className="btn btn-primary btn-sm mt-sm" onClick={() => setShowBookingModal(true)}>
+                  ⚡ Book General Stay (₹{property.rent.toLocaleString("en-IN")}/mo)
+                </button>
+              </div>
+            ) : (
+              <div className="rooms-list">
+                {rooms.map((room) => (
+                  <div key={room.id} className={`room-card card ${selectedRoom === room.id ? 'selected' : ''}`}>
+                    <div className="room-image-wrapper"><img src={room.images[0]} alt={`${room.type} room`} className="room-image" /></div>
+                    <div className="room-info">
+                      <div className="room-header">
+                        <h3 className="room-type">{room.type.charAt(0).toUpperCase() + room.type.slice(1)} Sharing</h3>
+                        <span className={`badge ${room.available ? 'badge-success' : 'badge-error'}`}>
+                          {room.available ? `${room.capacity - room.occupied} beds left` : 'Full'}
+                        </span>
                       </div>
-                      <button className="btn btn-primary btn-sm" onClick={() => handleBookNow(room.id)} disabled={!room.available}>
-                        {room.available ? 'Book Now' : 'Unavailable'}
-                      </button>
+                      <div className="room-amenities">{room.amenities.map((a, i) => <span key={i} className="chip">{a}</span>)}</div>
+                      <div className="room-footer">
+                        <div className="room-price">
+                          <span className="price-amount">₹{room.rent.toLocaleString('en-IN')}</span>
+                          <span className="price-period">/ month</span>
+                          <span className="deposit-tag">+ ₹{room.deposit.toLocaleString('en-IN')} deposit</span>
+                        </div>
+                        <button className="btn btn-primary btn-sm" onClick={() => handleBookNow(room.id)} disabled={!room.available}>
+                          {room.available ? 'Book Now' : 'Unavailable'}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Reviews */}
