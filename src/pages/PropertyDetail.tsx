@@ -33,7 +33,7 @@ const MOCK_ROOMS: Room[] = [
   {
     id: "r1",
     propertyId: "p1",
-    type: "Double Sharing",
+    type: "double",
     capacity: 2,
     occupied: 0,
     rent: 8500,
@@ -47,7 +47,7 @@ const MOCK_ROOMS: Room[] = [
   {
     id: "r2",
     propertyId: "p1",
-    type: "Single Occupancy",
+    type: "single",
     capacity: 1,
     occupied: 0,
     rent: 12000,
