@@ -5,6 +5,7 @@ import { updateProfile } from "firebase/auth";
 import { auth, db } from "../config/firebase";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { getAllColleges, type College } from "../services/college";
+import { applyReferralCode } from "../services/referral";
 import "./WelcomeSetup.css";
 
 export default function WelcomeSetup() {
@@ -16,6 +17,11 @@ export default function WelcomeSetup() {
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0); // 0 = welcome splash
   const [loading, setLoading] = useState(false);
   const [collegesList, setCollegesList] = useState<College[]>([]);
+
+  // Referral State (One-time redeem during setup)
+  const [referralCodeInput, setReferralCodeInput] = useState(localStorage.getItem("pending_referral_code") || "");
+  const [referralApplied, setReferralApplied] = useState(false);
+  const [referralStatusMsg, setReferralStatusMsg] = useState("");
 
   // Common
   const [name, setName] = useState(user?.displayName || "");
@@ -82,6 +88,18 @@ export default function WelcomeSetup() {
     }
   };
 
+  const handleApplyReferralInSetup = async () => {
+    if (!user || !referralCodeInput.trim()) return;
+    try {
+      const res = await applyReferralCode(user.uid, referralCodeInput.trim());
+      setReferralApplied(true);
+      setReferralStatusMsg(res.message);
+      localStorage.removeItem("pending_referral_code");
+    } catch (err) {
+      setReferralStatusMsg(err instanceof Error ? err.message : "Failed to apply referral code.");
+    }
+  };
+
   const handleCompleteSetup = async () => {
     setLoading(true);
     try {
@@ -122,6 +140,11 @@ export default function WelcomeSetup() {
 
       if (user?.uid) {
         await setDoc(doc(db, "users", user.uid), profilePayload, { merge: true });
+        if (referralCodeInput.trim() && !referralApplied) {
+          try {
+            await applyReferralCode(user.uid, referralCodeInput.trim());
+          } catch {}
+        }
       }
 
       localStorage.setItem("onboarding_complete", "true");
@@ -318,6 +341,45 @@ export default function WelcomeSetup() {
                 />
               </div>
             )}
+
+            {/* 🎁 Account Setup Referral Code (One-time redeem per account) */}
+            <div className="form-group mt-lg p-md card border bg-background" style={{ borderRadius: "12px" }}>
+              <div className="flex-between items-center mb-xs">
+                <label className="font-semibold text-primary flex items-center gap-xs" style={{ margin: 0 }}>
+                  <span>🎁 Referral Code (Optional)</span>
+                </label>
+                <span className="badge badge-success text-xs font-semibold">+500 CampusCoins (₹5)</span>
+              </div>
+              <p className="text-muted text-xs mb-sm">
+                Enter your friend's referral code during account setup to claim 500 free CampusCoins!
+              </p>
+              <div className="flex gap-xs">
+                <input
+                  type="text"
+                  className="input text-xs"
+                  placeholder="e.g. CS-7A9B2X"
+                  value={referralCodeInput}
+                  onChange={(e) => setReferralCodeInput(e.target.value.toUpperCase())}
+                  disabled={referralApplied}
+                />
+                {!referralApplied ? (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-xs whitespace-nowrap"
+                    onClick={handleApplyReferralInSetup}
+                  >
+                    Verify & Claim
+                  </button>
+                ) : (
+                  <span className="badge badge-success text-xs flex items-center">✅ Applied</span>
+                )}
+              </div>
+              {referralStatusMsg && (
+                <p className={`text-xs mt-2xs font-semibold ${referralApplied ? "text-success" : "text-error"}`}>
+                  {referralStatusMsg}
+                </p>
+              )}
+            </div>
 
             <div className="step-actions mt-xl">
               <button type="button" className="btn btn-ghost text-muted" onClick={handleSkipSetup}>

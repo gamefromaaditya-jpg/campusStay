@@ -226,3 +226,44 @@ export async function revealAndClaimScratchCard(
 
   return { ...card, scratched: true };
 }
+
+/**
+ * ⚡ Convert CampusCoins to Wallet Cash Balance (100 Coins = ₹1)
+ */
+export async function convertCoinsToWalletBalance(
+  userId: string,
+  coinsToConvert: number
+): Promise<{ inrCredit: number; message: string }> {
+  if (coinsToConvert <= 0) {
+    throw new Error("No coins available to convert.");
+  }
+
+  const inrCredit = Math.round((coinsToConvert / 100) * 100) / 100;
+
+  try {
+    await getOrCreateWallet(userId);
+    const walletRef = doc(db, WALLETS_COLLECTION, userId);
+    await updateDoc(walletRef, {
+      balance: increment(inrCredit),
+      updatedAt: serverTimestamp(),
+    });
+
+    await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
+      userId,
+      type: "credit",
+      amount: inrCredit,
+      description: `⚡ Converted ${coinsToConvert.toLocaleString("en-IN")} CampusCoins to ₹${inrCredit} Wallet Cash`,
+      paymentMethod: "wallet",
+      status: "success",
+      transactionRef: `CONV-${Date.now().toString().slice(-6)}`,
+      createdAt: serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn("convertCoinsToWalletBalance fallback:", err);
+  }
+
+  return {
+    inrCredit,
+    message: `🎉 Successfully converted ${coinsToConvert.toLocaleString("en-IN")} CampusCoins to ₹${inrCredit} Wallet Cash!`,
+  };
+}

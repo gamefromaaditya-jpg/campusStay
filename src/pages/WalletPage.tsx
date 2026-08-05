@@ -12,11 +12,11 @@ import {
 import {
   getUserScratchCards,
   createScratchCard,
+  convertCoinsToWalletBalance,
   type ScratchCard,
 } from "../services/rewards";
 import {
   getReferralStats,
-  applyReferralCode,
   type ReferralData,
 } from "../services/referral";
 import ScratchCardModal from "../components/ScratchCardModal";
@@ -91,21 +91,19 @@ export default function WalletPage() {
     }
   }
 
-  async function handleApplyReferral(e: React.FormEvent) {
-    e.preventDefault();
-    if (!user || !inputRefCode.trim()) return;
-    setApplyingRef(true);
+  async function handleConvertCoins(coinsToConvert: number) {
+    if (!user || coinsToConvert <= 0) return;
+    setLoading(true);
     setErrorMsg("");
     setSuccessMsg("");
     try {
-      const res = await applyReferralCode(user.uid, inputRefCode);
+      const res = await convertCoinsToWalletBalance(user.uid, coinsToConvert);
       setSuccessMsg(res.message);
-      setInputRefCode("");
-      await loadReferralInfo();
+      if (user) onUserWallet(user.uid, setWallet);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to apply referral code.");
+      setErrorMsg(err instanceof Error ? err.message : "Coin conversion failed.");
     } finally {
-      setApplyingRef(false);
+      setLoading(false);
     }
   }
 
@@ -118,7 +116,7 @@ export default function WalletPage() {
 
   function handleShareWhatsApp() {
     if (!referralData?.referralCode) return;
-    const shareText = `Hey! Join CampusStay with my code ${referralData.referralCode} and get 500 CampusCoins (₹5) on your first booking! 🏨 https://campusstay.in`;
+    const shareText = `Hey! Join CampusStay with my code ${referralData.referralCode} and get 500 CampusCoins (₹5) during account setup! 🏨 https://campusstay.in`;
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
   }
 
@@ -275,79 +273,54 @@ export default function WalletPage() {
         </div>
       </div>
 
-      {/* 🤝 Refer a Friend & Earn 500 CampusCoins */}
+      {/* 🤝 Refer a Friend & Share Referral Code */}
       <div className="card p-lg border bg-surface mb-xl" style={{ borderRadius: "16px" }}>
-        <div className="grid grid-2 gap-lg items-center">
-          <div>
+        <div className="flex-between items-center flex-wrap gap-md">
+          <div className="max-w-md">
             <div className="flex items-center gap-xs mb-xs">
               <span style={{ fontSize: "1.8rem" }}>🤝</span>
               <h3 className="font-display text-primary" style={{ margin: 0 }}>
                 Refer a Friend & Earn 500 CampusCoins
               </h3>
             </div>
-            <p className="text-muted text-xs mb-md">
-              Share your referral code. Both you and your friend get <strong>500 CampusCoins (₹5 Credit Value)</strong> as soon as they sign up or apply your code!
+            <p className="text-muted text-xs">
+              Share your referral code. Both you and your friend get <strong>500 CampusCoins (₹5 Credit Value)</strong> when they set up their account!
             </p>
-
-            {/* Referral Code Display & Actions */}
-            <div className="p-sm card border bg-background flex-between items-center flex-wrap gap-xs" style={{ borderRadius: "10px" }}>
-              <div>
-                <span className="text-xs text-muted block">Your Unique Referral Code:</span>
-                <strong className="text-lg text-primary font-display tracking-wider">
-                  {referralData?.referralCode || "CS-LOADING"}
-                </strong>
-              </div>
-              <div className="flex gap-2xs">
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-xs"
-                  onClick={handleCopyReferralCode}
-                >
-                  {copiedRefCode ? "✓ Copied!" : "📋 Copy Code"}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-xs"
-                  onClick={handleShareWhatsApp}
-                >
-                  📲 WhatsApp
-                </button>
-              </div>
-            </div>
           </div>
 
-          {/* Apply Friend's Code Form & Stats */}
-          <div className="p-md card border bg-background" style={{ borderRadius: "12px" }}>
-            <h4 className="font-display text-primary text-sm mb-xs">🎁 Have a Friend's Referral Code?</h4>
-            <p className="text-muted text-xs mb-sm">
-              Enter your friend's code below to claim 500 CampusCoins instantly!
-            </p>
-            <form onSubmit={handleApplyReferral} className="flex gap-xs mb-md">
-              <input
-                type="text"
-                className="input text-xs"
-                placeholder="e.g. CS-7A9B2X"
-                value={inputRefCode}
-                onChange={(e) => setInputRefCode(e.target.value.toUpperCase())}
-                required
-              />
+          {/* Referral Code Display & Actions */}
+          <div className="p-md card border bg-background flex items-center gap-md flex-wrap" style={{ borderRadius: "12px" }}>
+            <div>
+              <span className="text-2xs text-muted block uppercase font-bold">Your Unique Referral Code</span>
+              <strong className="text-xl text-primary font-display tracking-wider">
+                {referralData?.referralCode || "CS-LOADING"}
+              </strong>
+            </div>
+            <div className="flex gap-xs">
               <button
-                type="submit"
-                className="btn btn-primary btn-xs whitespace-nowrap"
-                disabled={applyingRef}
+                type="button"
+                className="btn btn-secondary btn-xs"
+                onClick={handleCopyReferralCode}
               >
-                {applyingRef ? "Applying..." : "Apply Code"}
+                {copiedRefCode ? "✓ Copied!" : "📋 Copy Code"}
               </button>
-            </form>
+              <button
+                type="button"
+                className="btn btn-primary btn-xs"
+                onClick={handleShareWhatsApp}
+              >
+                📲 WhatsApp
+              </button>
+            </div>
 
-            <div className="grid grid-2 gap-xs pt-xs border-t" style={{ borderColor: "var(--cs-border)" }}>
-              <div className="text-center p-2xs">
-                <span className="text-xs text-muted block">Friends Referred</span>
-                <strong className="text-md text-primary font-display">{referralData?.totalReferred || 0}</strong>
+            <div className="flex gap-md border-l pl-md" style={{ borderColor: "var(--cs-border)" }}>
+              <div>
+                <span className="text-2xs text-muted block">Referred</span>
+                <strong className="text-sm text-primary font-display">{referralData?.totalReferred || 0} Friends</strong>
               </div>
-              <div className="text-center p-2xs">
-                <span className="text-xs text-muted block font-medium">Referral Coins Earned</span>
-                <strong className="text-md text-success font-display">+{referralData?.totalCoinsEarned.toLocaleString("en-IN") || 0} Coins</strong>
+              <div>
+                <span className="text-2xs text-muted block">Coins Earned</span>
+                <strong className="text-sm text-success font-display">+{referralData?.totalCoinsEarned.toLocaleString("en-IN") || 0} Coins</strong>
               </div>
             </div>
           </div>
@@ -359,10 +332,10 @@ export default function WalletPage() {
         <div className="flex-between items-center mb-md flex-wrap gap-xs">
           <div>
             <h3 className="font-display text-primary" style={{ margin: 0 }}>
-              🎯 CampusCoins Gamified Scratch Cards
+              🎯 CampusCoins Scratch Cards
             </h3>
             <p className="text-muted text-xs mt-2xs">
-              Guaranteed 0.05× to 0.15× rent reward in CampusCoins on every booking payment! (100 CampusCoins = ₹1 Credit).
+              Guaranteed rent reward in CampusCoins on every booking payment! (100 CampusCoins = ₹1 Credit).
             </p>
           </div>
           <div className="flex gap-xs">
@@ -372,7 +345,25 @@ export default function WalletPage() {
               onClick={() => handleGenerateTestScratchCard(10000)}
               disabled={loading}
             >
-              ✨ Simulate ₹10,000 Rent Scratch Card
+              ✨ Simulate Rent Scratch Card
+            </button>
+          </div>
+        </div>
+
+        {/* ⚡ CampusCoins Instant Converter Widget */}
+        <div className="p-md card border bg-background mb-md flex-between items-center flex-wrap gap-xs" style={{ borderRadius: "12px" }}>
+          <div>
+            <strong className="text-xs text-primary font-display block">⚡ CoinConvert Instant Redeem</strong>
+            <span className="text-xs text-muted">Conversion Rate: 100 CampusCoins = ₹1 Wallet Cash</span>
+          </div>
+          <div className="flex gap-xs items-center">
+            <button
+              type="button"
+              className="btn btn-primary btn-xs"
+              onClick={() => handleConvertCoins(1000)}
+              disabled={loading}
+            >
+              ⚡ Convert 1,000 Coins to ₹10 Cash
             </button>
           </div>
         </div>
@@ -383,7 +374,7 @@ export default function WalletPage() {
             <span style={{ fontSize: "2rem" }} className="block mb-xs">🎁</span>
             <h4 className="font-display text-primary text-sm">No Scratch Cards Earned Yet</h4>
             <p className="text-muted text-xs mb-sm">
-              Pay hostel rent or simulate a ₹10,000 rent payment to generate a guaranteed scratch card!
+              Pay hostel rent or simulate a rent payment to generate a guaranteed scratch card!
             </p>
             <button
               type="button"
@@ -391,41 +382,29 @@ export default function WalletPage() {
               onClick={() => handleGenerateTestScratchCard(10000)}
               disabled={loading}
             >
-              ⚡ Generate ₹10,000 Rent Scratch Card Now
+              ⚡ Generate Rent Scratch Card Now
             </button>
           </div>
         ) : (
-          <div className="grid grid-3 gap-md">
+          <div className="grid grid-4 gap-md">
             {scratchCards.map((c) => (
               <div
                 key={c.id}
-                className={`card p-md border cursor-pointer transition-all ${!c.scratched ? "bg-primary text-white shadow-lg" : "bg-background"}`}
+                className={`card p-md border cursor-pointer transition-all text-center ${!c.scratched ? "bg-primary text-white shadow-lg" : "bg-background"}`}
                 style={{ borderRadius: "12px", border: !c.scratched ? "2px solid var(--cs-primary)" : "1px solid var(--cs-border)" }}
                 onClick={() => setActiveScratchCard(c)}
               >
-                <div className="flex-between items-center mb-xs">
-                  <span className="text-xs font-semibold">
-                    {!c.scratched ? "✨ UNSCRATCHED CARD" : "✅ REVEALED"}
-                  </span>
-                  <span className="badge badge-warning text-xs">
-                    ₹{c.rentAmount.toLocaleString("en-IN")} Rent
-                  </span>
-                </div>
-
                 {!c.scratched ? (
-                  <div className="text-center py-sm">
-                    <span style={{ fontSize: "2.2rem" }} className="block animate-pulse">🎁</span>
-                    <strong className="text-sm block mt-xs">Click to Scratch & Reveal!</strong>
-                    <span className="text-xs opacity-80 block mt-2xs">0.05× to 0.15× Rent Reward</span>
+                  <div className="py-xs">
+                    <span style={{ fontSize: "2rem" }} className="block animate-pulse">🎁</span>
+                    <strong className="text-xs block mt-xs font-semibold">Click to Scratch!</strong>
                   </div>
                 ) : (
-                  <div className="text-center py-xs">
-                    <strong className="text-primary text-md block font-display">
-                      + {c.coinsEarned.toLocaleString("en-IN")} Coins
+                  <div className="py-xs">
+                    <span style={{ fontSize: "1.8rem" }} className="block mb-2xs">⭐</span>
+                    <strong className="text-primary text-sm block font-display">
+                      + {c.coinsEarned.toLocaleString("en-IN")} CampusCoins
                     </strong>
-                    <span className="text-xs text-muted block mt-2xs">
-                      Worth ₹{c.inrCreditValue.toLocaleString("en-IN")} CampusStay Credit
-                    </span>
                   </div>
                 )}
               </div>

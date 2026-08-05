@@ -18,6 +18,8 @@ export interface ReferralData {
   referralCode: string;
   totalReferred: number;
   totalCoinsEarned: number;
+  hasUsedReferralCode: boolean;
+  referredByCode?: string;
 }
 
 // Generate deterministic 6-character uppercase referral code
@@ -43,6 +45,27 @@ export async function getOrCreateReferralCode(userId: string): Promise<string> {
 // Get referral statistics for user
 export async function getReferralStats(userId: string): Promise<ReferralData> {
   const code = await getOrCreateReferralCode(userId);
+  const userRef = doc(db, "users", userId);
+  let hasUsedReferralCode = false;
+  let referredByCode: string | undefined = undefined;
+
+  try {
+    const userSnap = await getDoc(userRef);
+    if (userSnap.exists() && userSnap.data()?.referredBy) {
+      hasUsedReferralCode = true;
+      referredByCode = userSnap.data()?.referredByCode || "CLAIMED";
+    }
+  } catch {}
+
+  // Check local cache
+  try {
+    const localUsed = localStorage.getItem(`referredByCode_${userId}`);
+    if (localUsed) {
+      hasUsedReferralCode = true;
+      referredByCode = localUsed;
+    }
+  } catch {}
+
   try {
     const q = query(collection(db, "users"), where("referredBy", "==", userId));
     const snap = await getDocs(q);
@@ -53,6 +76,8 @@ export async function getReferralStats(userId: string): Promise<ReferralData> {
       referralCode: code,
       totalReferred,
       totalCoinsEarned,
+      hasUsedReferralCode,
+      referredByCode,
     };
   } catch (err) {
     console.warn("getReferralStats fallback:", err);
@@ -60,6 +85,8 @@ export async function getReferralStats(userId: string): Promise<ReferralData> {
       referralCode: code,
       totalReferred: 0,
       totalCoinsEarned: 0,
+      hasUsedReferralCode,
+      referredByCode,
     };
   }
 }
