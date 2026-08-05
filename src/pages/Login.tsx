@@ -36,7 +36,7 @@ export default function Login() {
       setLoading(true);
       setError("");
       await signInWithGoogle();
-      checkOnboardingAndNavigate();
+      navigate("/welcome");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to sign in with Google");
     } finally {
@@ -57,7 +57,7 @@ export default function Login() {
         if (userObj.email?.toLowerCase() === "yuvrajlaptop2008@gmail.com") {
           navigate("/admin");
         } else {
-          checkOnboardingAndNavigate();
+          navigate("/welcome");
         }
       }
     } catch (err: unknown) {
