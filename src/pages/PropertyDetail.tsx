@@ -73,6 +73,7 @@ export default function PropertyDetail() {
   const [ownerPhone, setOwnerPhone] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [ownerId, setOwnerId] = useState("");
+  const [detailRoomModal, setDetailRoomModal] = useState<Room | null>(null);
   const [chatLoading, setChatLoading] = useState(false);
 
   // Reviews State
@@ -518,8 +519,10 @@ export default function PropertyDetail() {
             ) : (
               <div className="rooms-list">
                 {rooms.map((room) => (
-                  <div key={room.id} className={`room-card card ${selectedRoom === room.id ? 'selected' : ''}`}>
-                    <div className="room-image-wrapper"><img src={room.images[0]} alt={`${room.type} room`} className="room-image" /></div>
+                  <div key={room.id} className={`room-card card ${selectedRoom === room.id ? 'selected' : ''}`} style={{ cursor: "pointer" }} onClick={() => setDetailRoomModal(room)}>
+                    <div className="room-image-wrapper">
+                      <img src={room.images[0]} alt={`${room.type} room`} className="room-image" />
+                    </div>
                     <div className="room-info">
                       <div className="room-header">
                         <h3 className="room-type">{room.type ? room.type.charAt(0).toUpperCase() + room.type.slice(1) : "Standard"} Sharing</h3>
@@ -528,15 +531,20 @@ export default function PropertyDetail() {
                         </span>
                       </div>
                       <div className="room-amenities">{(room.amenities || []).map((a, i) => <span key={i} className="chip">{a}</span>)}</div>
-                      <div className="room-footer">
+                      <div className="room-footer" onClick={(e) => e.stopPropagation()}>
                         <div className="room-price">
                           <span className="price-amount">₹{(room.rent || 0).toLocaleString('en-IN')}</span>
                           <span className="price-period">/ month</span>
                           <span className="deposit-tag">+ ₹{(room.deposit || 0).toLocaleString('en-IN')} deposit</span>
                         </div>
-                        <button className="btn btn-primary btn-sm" onClick={() => handleBookNow(room.id)} disabled={!room.available}>
-                          {room.available ? 'Book Now' : 'Unavailable'}
-                        </button>
+                        <div className="flex gap-xs">
+                          <button className="btn btn-secondary btn-sm" type="button" onClick={() => setDetailRoomModal(room)}>
+                            ℹ️ Details
+                          </button>
+                          <button className="btn btn-primary btn-sm" type="button" onClick={() => handleBookNow(room.id)} disabled={!room.available}>
+                            {room.available ? 'Book Now' : 'Unavailable'}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -770,6 +778,71 @@ export default function PropertyDetail() {
       {/* Invoice Receipt Modal */}
       {activeInvoice && (
         <InvoiceModal booking={activeInvoice} onClose={() => setActiveInvoice(null)} />
+      )}
+
+      {/* Room Detailed Specs Modal */}
+      {detailRoomModal && (
+        <div className="modal-overlay" onClick={() => setDetailRoomModal(null)}>
+          <div className="modal-content card" style={{ maxWidth: "600px" }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header flex-between items-center">
+              <div>
+                <h2>🛏️ {detailRoomModal.type ? detailRoomModal.type.charAt(0).toUpperCase() + detailRoomModal.type.slice(1) : "Standard"} Sharing Room Details</h2>
+                <p className="text-xs text-muted">Complete room specifications & included amenities</p>
+              </div>
+              <button className="btn-icon" onClick={() => setDetailRoomModal(null)}>✕</button>
+            </div>
+            <div className="modal-body">
+              {detailRoomModal.images?.[0] && (
+                <div style={{ borderRadius: "12px", overflow: "hidden", marginBottom: "16px" }}>
+                  <img src={detailRoomModal.images[0]} alt={detailRoomModal.type} style={{ width: "100%", height: "240px", objectFit: "cover" }} />
+                </div>
+              )}
+
+              <div className="grid grid-2 gap-sm mb-md">
+                <div className="p-sm card border bg-surface">
+                  <span className="text-xs text-muted block mb-2xs">Bed Availability</span>
+                  <strong className="text-primary text-md">
+                    {detailRoomModal.available ? `🟢 ${(detailRoomModal.capacity || 2) - (detailRoomModal.occupied || 0)} Beds Left` : "🔴 Fully Booked"}
+                  </strong>
+                </div>
+                <div className="p-sm card border bg-surface">
+                  <span className="text-xs text-muted block mb-2xs">Room Sharing Type</span>
+                  <strong className="text-md capitalize">{detailRoomModal.type} Sharing ({detailRoomModal.capacity} Beds Total)</strong>
+                </div>
+              </div>
+
+              <div className="mb-md">
+                <h4 className="font-display mb-xs">🏢 Included Room Amenities</h4>
+                <div className="flex flex-wrap gap-xs">
+                  {(detailRoomModal.amenities?.length ? detailRoomModal.amenities : ["WiFi", "AC", "Study Desk", "3 Meals/Day", "Attached Bath"]).map((a, i) => (
+                    <span key={i} className="chip p-xs" style={{ background: "rgba(108, 92, 231, 0.1)", color: "#6c5ce7", border: "1px solid rgba(108, 92, 231, 0.3)" }}>✓ {a}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="card p-md bg-surface border mb-md">
+                <h4 className="font-display mb-xs">💰 Rent & Deposit Breakdown</h4>
+                <div className="highlight-row"><span>Monthly Rent</span><strong>₹{(detailRoomModal.rent || 0).toLocaleString('en-IN')} / month</strong></div>
+                <div className="highlight-row"><span>Security Deposit (Refundable)</span><strong>₹{(detailRoomModal.deposit || 0).toLocaleString('en-IN')}</strong></div>
+                <div className="highlight-row text-xs text-muted"><span>Platform Booking Service Fee (1%)</span><strong>+ ₹{Math.round((detailRoomModal.rent || 0) * 0.01).toLocaleString('en-IN')}</strong></div>
+              </div>
+            </div>
+            <div className="modal-footer flex-between items-center">
+              <button className="btn btn-ghost" onClick={() => setDetailRoomModal(null)}>Close</button>
+              <button
+                className="btn btn-primary btn-lg"
+                disabled={!detailRoomModal.available}
+                onClick={() => {
+                  const rId = detailRoomModal.id;
+                  setDetailRoomModal(null);
+                  handleBookNow(rId);
+                }}
+              >
+                ⚡ Book This Room Now
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
