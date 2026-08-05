@@ -114,6 +114,7 @@ export default function OwnerHostels() {
   const [managingRoomsHostel, setManagingRoomsHostel] = useState<HostelData | null>(null);
   const [hostelRoomsList, setHostelRoomsList] = useState<RoomData[]>([]);
   const [showAddRoomModal, setShowAddRoomModal] = useState(false);
+  const [editingRoomId, setEditingRoomId] = useState<string | null>(null);
   const [roomType, setRoomType] = useState("double");
   const [roomCapacity, setRoomCapacity] = useState("2");
   const [roomRent, setRoomRent] = useState("");
@@ -123,8 +124,20 @@ export default function OwnerHostels() {
 
   async function openRoomManagement(h: HostelData) {
     setManagingRoomsHostel(h);
+    setEditingRoomId(null);
+    setShowAddRoomModal(false);
     const rooms = await getRoomsByHostel(h.id!);
     setHostelRoomsList(rooms);
+  }
+
+  function handleEditRoomCategory(r: RoomData) {
+    setEditingRoomId(r.id!);
+    setRoomType(r.type);
+    setRoomCapacity(String(r.capacity));
+    setRoomRent(String(r.rent));
+    setRoomDeposit(String(r.deposit));
+    setRoomAmenities(r.amenities || []);
+    setShowAddRoomModal(true);
   }
 
   async function handleAddRoomSubmit(e: React.FormEvent) {
@@ -133,34 +146,50 @@ export default function OwnerHostels() {
     if (!roomRent || !roomDeposit) { alert("Please enter Rent and Deposit."); return; }
     setRoomSubmitting(true);
     try {
-      await addRoom({
-        hostelId: managingRoomsHostel.id,
-        type: roomType as RoomData["type"],
-        capacity: Number(roomCapacity),
-        occupied: 0,
-        rent: Number(roomRent),
-        deposit: Number(roomDeposit),
-        amenities: roomAmenities,
-        images: ["https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80"],
-        available: true,
-      });
+      if (editingRoomId) {
+        await updateRoom(editingRoomId, {
+          type: roomType as RoomData["type"],
+          capacity: Number(roomCapacity),
+          rent: Number(roomRent),
+          deposit: Number(roomDeposit),
+          amenities: roomAmenities,
+        });
+      } else {
+        await addRoom({
+          hostelId: managingRoomsHostel.id,
+          type: roomType as RoomData["type"],
+          capacity: Number(roomCapacity),
+          occupied: 0,
+          rent: Number(roomRent),
+          deposit: Number(roomDeposit),
+          amenities: roomAmenities,
+          images: ["https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80"],
+          available: true,
+        });
+      }
       setShowAddRoomModal(false);
-      setRoomRent(""); setRoomDeposit("");
+      setEditingRoomId(null);
+      setRoomRent(""); setRoomDeposit(""); setRoomAmenities(["AC", "Attached Bath", "Study Desk"]);
       const updatedRooms = await getRoomsByHostel(managingRoomsHostel.id);
       setHostelRoomsList(updatedRooms);
     } catch (err) {
-      alert("Failed to add room type. Please try again.");
+      alert("Failed to save room category. Please try again.");
     } finally {
       setRoomSubmitting(false);
     }
   }
 
   async function handleDeleteRoomItem(roomId: string) {
-    if (!confirm("Are you sure you want to delete this room type?")) return;
+    if (!confirm("Are you sure you want to delete this room category?")) return;
     if (!managingRoomsHostel?.id) return;
-    await deleteRoom(roomId);
-    const updated = await getRoomsByHostel(managingRoomsHostel.id);
-    setHostelRoomsList(updated);
+    try {
+      await deleteRoom(roomId);
+      setHostelRoomsList((prev) => prev.filter((r) => r.id !== roomId));
+      const updated = await getRoomsByHostel(managingRoomsHostel.id);
+      setHostelRoomsList(updated);
+    } catch {
+      alert("Failed to delete room category. Please try again.");
+    }
   }
 
   // Hostel image upload
@@ -971,8 +1000,14 @@ export default function OwnerHostels() {
                               {r.available ? "Mark Full" : "Mark Available"}
                             </button>
 
+                            {/* Edit Button */}
+                            <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleEditRoomCategory(r)} title="Edit Category">
+                              ✏️ Edit
+                            </button>
+
+                            {/* Delete Button */}
                             <button type="button" className="btn btn-ghost text-error btn-xs" onClick={() => handleDeleteRoomItem(r.id!)} title="Delete Category">
-                              🗑️
+                              🗑️ Delete
                             </button>
                           </div>
                         </div>
@@ -982,12 +1017,14 @@ export default function OwnerHostels() {
                 )}
               </div>
 
-              {/* Add Room Modal Sub-form */}
+              {/* Add/Edit Room Modal Sub-form */}
               {showAddRoomModal && (
                 <form onSubmit={handleAddRoomSubmit} className="card p-md border bg-surface mt-md" style={{ borderRadius: "12px" }}>
                   <div className="flex-between items-center mb-md">
-                    <h4 className="font-display text-primary" style={{ margin: 0 }}>✨ Add New Room Category</h4>
-                    <button type="button" className="btn-icon" onClick={() => setShowAddRoomModal(false)}>✕</button>
+                    <h4 className="font-display text-primary" style={{ margin: 0 }}>
+                      {editingRoomId ? "✏️ Edit Room Category" : "✨ Add New Room Category"}
+                    </h4>
+                    <button type="button" className="btn-icon" onClick={() => { setShowAddRoomModal(false); setEditingRoomId(null); }}>✕</button>
                   </div>
 
                   <div className="grid grid-2 gap-md mb-sm">
