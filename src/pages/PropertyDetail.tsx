@@ -459,9 +459,9 @@ export default function PropertyDetail() {
                     </div>
                     <div className="room-footer">
                       <div className="room-price">
-                        <span className="price-amount">₹{property.rent.toLocaleString("en-IN")}</span>
+                        <span className="price-amount">₹{(property.rent || 0).toLocaleString("en-IN")}</span>
                         <span className="price-period">/ month</span>
-                        <span className="deposit-tag">+ ₹{property.deposit.toLocaleString("en-IN")} deposit</span>
+                        <span className="deposit-tag">+ ₹{(property.deposit || 0).toLocaleString("en-IN")} deposit</span>
                       </div>
                       <button className="btn btn-primary btn-sm" onClick={() => setShowBookingModal(true)}>
                         Book Now
@@ -477,17 +477,17 @@ export default function PropertyDetail() {
                     <div className="room-image-wrapper"><img src={room.images[0]} alt={`${room.type} room`} className="room-image" /></div>
                     <div className="room-info">
                       <div className="room-header">
-                        <h3 className="room-type">{room.type.charAt(0).toUpperCase() + room.type.slice(1)} Sharing</h3>
+                        <h3 className="room-type">{room.type ? room.type.charAt(0).toUpperCase() + room.type.slice(1) : "Standard"} Sharing</h3>
                         <span className={`badge ${room.available ? 'badge-success' : 'badge-error'}`}>
-                          {room.available ? `${room.capacity - room.occupied} beds left` : 'Full'}
+                          {room.available ? `${(room.capacity || 2) - (room.occupied || 0)} beds left` : 'Full'}
                         </span>
                       </div>
-                      <div className="room-amenities">{room.amenities.map((a, i) => <span key={i} className="chip">{a}</span>)}</div>
+                      <div className="room-amenities">{(room.amenities || []).map((a, i) => <span key={i} className="chip">{a}</span>)}</div>
                       <div className="room-footer">
                         <div className="room-price">
-                          <span className="price-amount">₹{room.rent.toLocaleString('en-IN')}</span>
+                          <span className="price-amount">₹{(room.rent || 0).toLocaleString('en-IN')}</span>
                           <span className="price-period">/ month</span>
-                          <span className="deposit-tag">+ ₹{room.deposit.toLocaleString('en-IN')} deposit</span>
+                          <span className="deposit-tag">+ ₹{(room.deposit || 0).toLocaleString('en-IN')} deposit</span>
                         </div>
                         <button className="btn btn-primary btn-sm" onClick={() => handleBookNow(room.id)} disabled={!room.available}>
                           {room.available ? 'Book Now' : 'Unavailable'}
@@ -597,7 +597,7 @@ export default function PropertyDetail() {
           <div className="card booking-sidebar-card">
             <div className="sidebar-price">
               <span className="price-from">Starting from</span>
-              <span className="price-amount-lg">₹{property.rent.toLocaleString('en-IN')}</span>
+              <span className="price-amount-lg">₹{(property.rent || 0).toLocaleString('en-IN')}</span>
               <span className="price-period">/ month</span>
             </div>
 
@@ -605,7 +605,7 @@ export default function PropertyDetail() {
               <div className="highlight-row"><span>🏠 Type</span><strong>Student Hostel</strong></div>
               <div className="highlight-row"><span>🛏️ Rooms</span><strong>{rooms.filter(r => r.available).length} of {rooms.length}</strong></div>
               <div className="highlight-row"><span>👤 Gender</span><strong>{property.gender === 'both' ? 'Unisex' : property.gender === 'boys' ? 'Boys Only' : 'Girls Only'}</strong></div>
-              <div className="highlight-row"><span>📋 Deposit</span><strong>₹{property.deposit.toLocaleString('en-IN')}</strong></div>
+              <div className="highlight-row"><span>📋 Deposit</span><strong>₹{(property.deposit || 0).toLocaleString('en-IN')}</strong></div>
               {ownerPhone && <div className="highlight-row"><span>📞 Phone</span><strong>{ownerPhone}</strong></div>}
             </div>
 
@@ -662,13 +662,15 @@ export default function PropertyDetail() {
                   {selectedRoom && (() => {
                     const room = rooms.find(r => r.id === selectedRoom) || rooms[0];
                     if (!room) return null;
-                    const comm = Math.round(room.rent * 0.01);
-                    const totalDue = room.rent + room.deposit + comm;
+                    const rRent = room.rent || 0;
+                    const rDep = room.deposit || 0;
+                    const comm = Math.round(rRent * 0.01);
+                    const totalDue = rRent + rDep + comm;
                     return (
                       <div className="booking-details">
                         <div className="highlight-row"><span>Room Type</span><strong>{room.type} Sharing</strong></div>
-                        <div className="highlight-row"><span>Monthly Rent</span><strong>₹{room.rent.toLocaleString('en-IN')}</strong></div>
-                        <div className="highlight-row"><span>Security Deposit</span><strong>₹{room.deposit.toLocaleString('en-IN')}</strong></div>
+                        <div className="highlight-row"><span>Monthly Rent</span><strong>₹{rRent.toLocaleString('en-IN')}</strong></div>
+                        <div className="highlight-row"><span>Security Deposit</span><strong>₹{rDep.toLocaleString('en-IN')}</strong></div>
                         <div className="highlight-row text-xs text-muted"><span>Platform Service Fee (1% Commission on Rent)</span><strong>+ ₹{comm.toLocaleString('en-IN')}</strong></div>
                         <div className="highlight-row total"><span>Total Due Now</span><strong>₹{totalDue.toLocaleString('en-IN')}</strong></div>
                       </div>
