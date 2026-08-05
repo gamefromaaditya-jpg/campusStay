@@ -73,6 +73,29 @@ export default function Home() {
             Verified student residences opposite top universities in Mumbai, Pune, Delhi, Bangalore & Kota. 
             Zero brokerage, verified owners, biometric security & 3 meals included.
           </p>
+
+          <div className="hero-action-btns flex justify-center gap-md mb-xl flex-wrap">
+            <Link to="/explore" className="btn btn-primary btn-lg glow-btn">
+              🔍 Explore All Hostels & PGs
+            </Link>
+            <Link to="/welcome" className="btn btn-secondary btn-lg">
+              ✨ Complete Student Profile
+            </Link>
+          </div>
+
+          <div className="hero-colleges-row flex items-center justify-center gap-xs flex-wrap max-w-3xl mx-auto">
+            <span className="text-xs text-muted block mb-xs w-full">Quick Filter by Popular Campus:</span>
+            {colleges.slice(0, 6).map((c) => (
+              <button
+                key={c.id || c.name}
+                type="button"
+                className="chip chip-hover text-xs"
+                onClick={() => navigate(`/explore?college=${encodeURIComponent(c.name)}`)}
+              >
+                🎓 {c.name}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
