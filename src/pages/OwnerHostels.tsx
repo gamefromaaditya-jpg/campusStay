@@ -193,12 +193,21 @@ export default function OwnerHostels() {
 
   async function handleDeleteRoomItem(roomId: string) {
     if (!confirm("Are you sure you want to delete this room category?")) return;
-    if (!managingRoomsHostel?.id) return;
+    const targetHostelId = managingRoomsHostel?.id;
     try {
-      await deleteRoom(roomId);
       setHostelRoomsList((prev) => prev.filter((r) => r.id !== roomId));
-      const updated = await getRoomsByHostel(managingRoomsHostel.id);
-      setHostelRoomsList(updated);
+      if (targetHostelId) {
+        setHostelsRoomMap((prev) => ({
+          ...prev,
+          [targetHostelId]: (prev[targetHostelId] || []).filter((r) => r.id !== roomId),
+        }));
+      }
+      await deleteRoom(roomId);
+      if (targetHostelId) {
+        const updated = await getRoomsByHostel(targetHostelId);
+        setHostelRoomsList(updated);
+        setHostelsRoomMap((prev) => ({ ...prev, [targetHostelId]: updated }));
+      }
     } catch {
       alert("Failed to delete room category. Please try again.");
     }
@@ -491,9 +500,15 @@ export default function OwnerHostels() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this hostel?")) return;
-    await deleteHostel(id);
-    await loadData();
+    if (!confirm("Are you sure you want to permanently delete this hostel listing?")) return;
+    try {
+      setHostels((prev) => prev.filter((h) => h.id !== id));
+      await deleteHostel(id);
+      await loadData();
+    } catch {
+      alert("Failed to delete hostel. Please try again.");
+      await loadData();
+    }
   }
 
   function toggleAmenity(a: string) {
@@ -906,6 +921,31 @@ export default function OwnerHostels() {
                               <span className={`badge ${r.available && availBeds > 0 ? "badge-success" : "badge-error"} text-xs p-2xs`}>
                                 {r.available && availBeds > 0 ? `🟢 ${availBeds} beds left` : "🔴 Full"}
                               </span>
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-xs text-error p-none ml-xs"
+                                style={{ minWidth: "auto", lineHeight: 1 }}
+                                onClick={async (e) => {
+                                  e.stopPropagation();
+                                  if (!confirm(`Delete ${roomLabel} Sharing room category?`)) return;
+                                  if (r.id && h.id) {
+                                    try {
+                                      setHostelsRoomMap((prev) => ({
+                                        ...prev,
+                                        [h.id!]: (prev[h.id!] || []).filter((item) => item.id !== r.id),
+                                      }));
+                                      await deleteRoom(r.id);
+                                      const updated = await getRoomsByHostel(h.id);
+                                      setHostelsRoomMap((prev) => ({ ...prev, [h.id!]: updated }));
+                                    } catch {
+                                      alert("Failed to delete room category.");
+                                    }
+                                  }
+                                }}
+                                title="Delete Room Category"
+                              >
+                                🗑️
+                              </button>
                             </div>
                           );
                         })}
