@@ -4,44 +4,58 @@
 
 .hero-section {
   position: relative;
-  padding: 4rem 1rem 3rem;
-  background: radial-gradient(circle at 50% 20%, rgba(108, 92, 231, 0.15), transparent 70%),
-              radial-gradient(circle at 80% 80%, rgba(0, 184, 148, 0.1), transparent 60%);
+  padding: 4.5rem 1.5rem 3.5rem;
+  background: radial-gradient(circle at 50% 15%, rgba(108, 92, 231, 0.22), transparent 65%),
+              radial-gradient(circle at 85% 75%, rgba(0, 184, 148, 0.12), transparent 55%),
+              radial-gradient(circle at 15% 85%, rgba(253, 121, 168, 0.12), transparent 55%);
   overflow: hidden;
 }
 
 .hero-title {
-  line-height: 1.2;
+  line-height: 1.25;
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .hero-highlight {
-  background: linear-gradient(135deg, var(--primary, #6C5CE7), #a29bfe);
+  background: linear-gradient(135deg, var(--primary, #6C5CE7), #a29bfe, #00b894);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .hero-search-container {
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl, 16px);
+}
+
+.stat-box {
+  padding: 1.25rem 0.5rem;
+  transition: transform 0.2s ease;
+}
+
+.stat-box:hover {
+  transform: translateY(-3px);
 }
 
 .stat-number {
-  font-size: 2.2rem;
+  font-size: 2.4rem;
   font-weight: 800;
 }
 
 .feature-card {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .feature-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 16px 32px rgba(108, 92, 231, 0.2);
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(108, 92, 231, 0.25);
+  border-color: rgba(108, 92, 231, 0.3);
 }
 
 .cta-banner {
-  background: radial-gradient(circle at 50% 50%, rgba(108, 92, 231, 0.12), transparent 75%);
+  background: radial-gradient(circle at 50% 50%, rgba(108, 92, 231, 0.15), transparent 75%);
 }
