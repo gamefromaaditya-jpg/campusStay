@@ -816,69 +816,96 @@ export default function PropertyDetail() {
       )}
 
       {/* Room Detailed Specs Modal */}
-      {detailRoomModal && (
-        <div className="modal-overlay" onClick={() => setDetailRoomModal(null)}>
-          <div className="modal-content card" style={{ maxWidth: "600px" }} onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header flex-between items-center">
-              <div>
-                <h2>🛏️ {detailRoomModal.type ? detailRoomModal.type.charAt(0).toUpperCase() + detailRoomModal.type.slice(1) : "Standard"} Sharing Room Details</h2>
-                <p className="text-xs text-muted">Complete room specifications & included amenities</p>
-              </div>
-              <button className="btn-icon" onClick={() => setDetailRoomModal(null)}>✕</button>
-            </div>
-            <div className="modal-body">
-              {detailRoomModal.images?.[0] && (
-                <div style={{ borderRadius: "12px", overflow: "hidden", marginBottom: "16px" }}>
-                  <img src={detailRoomModal.images[0]} alt={detailRoomModal.type} style={{ width: "100%", height: "240px", objectFit: "cover" }} />
-                </div>
-              )}
+      {detailRoomModal && (() => {
+        const roomTypeLabel =
+          detailRoomModal.type === "single"
+            ? "Single Occupancy"
+            : detailRoomModal.type === "double"
+            ? "Double Sharing"
+            : detailRoomModal.type === "triple"
+            ? "Triple Sharing"
+            : detailRoomModal.type === "four"
+            ? "Four Sharing"
+            : `${detailRoomModal.type ? detailRoomModal.type.charAt(0).toUpperCase() + detailRoomModal.type.slice(1) : "Standard"} Sharing`;
 
-              <div className="grid grid-2 gap-sm mb-md">
-                <div className="p-sm card border bg-surface">
-                  <span className="text-xs text-muted block mb-2xs">Bed Availability</span>
-                  <strong className="text-primary text-md">
-                    {detailRoomModal.available ? `🟢 ${(detailRoomModal.capacity || 2) - (detailRoomModal.occupied || 0)} Beds Left` : "🔴 Fully Booked"}
-                  </strong>
+        return (
+          <div className="modal-overlay" onClick={() => setDetailRoomModal(null)} style={{ zIndex: 9999 }}>
+            <div
+              className="modal-content card"
+              style={{
+                maxWidth: "600px",
+                width: "90%",
+                maxHeight: "85vh",
+                display: "flex",
+                flexDirection: "column",
+                overflow: "hidden",
+                padding: 0
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="modal-header flex-between items-center" style={{ padding: "16px 20px", borderBottom: "1px solid var(--cs-border)" }}>
+                <div>
+                  <h2 style={{ fontSize: "1.25rem", margin: 0 }}>🛏️ {roomTypeLabel} Details</h2>
+                  <p className="text-xs text-muted mb-none">Complete room specifications & included amenities</p>
                 </div>
-                <div className="p-sm card border bg-surface">
-                  <span className="text-xs text-muted block mb-2xs">Room Sharing Type</span>
-                  <strong className="text-md capitalize">{detailRoomModal.type} Sharing ({detailRoomModal.capacity} Beds Total)</strong>
-                </div>
-              </div>
-
-              <div className="mb-md">
-                <h4 className="font-display mb-xs">🏢 Included Room Amenities</h4>
-                <div className="flex flex-wrap gap-xs">
-                  {(detailRoomModal.amenities?.length ? detailRoomModal.amenities : ["WiFi", "AC", "Study Desk", "3 Meals/Day", "Attached Bath"]).map((a, i) => (
-                    <span key={i} className="chip p-xs" style={{ background: "rgba(108, 92, 231, 0.1)", color: "#6c5ce7", border: "1px solid rgba(108, 92, 231, 0.3)" }}>✓ {a}</span>
-                  ))}
-                </div>
+                <button className="btn-icon" onClick={() => setDetailRoomModal(null)}>✕</button>
               </div>
 
-              <div className="card p-md bg-surface border mb-md">
-                <h4 className="font-display mb-xs">💰 Rent & Deposit Breakdown</h4>
-                <div className="highlight-row"><span>Monthly Rent</span><strong>₹{(detailRoomModal.rent || 0).toLocaleString('en-IN')} / month</strong></div>
-                <div className="highlight-row"><span>Security Deposit (Refundable)</span><strong>₹{(detailRoomModal.deposit || 0).toLocaleString('en-IN')}</strong></div>
-                <div className="highlight-row text-xs text-muted"><span>Platform Booking Service Fee (1%)</span><strong>+ ₹{Math.round((detailRoomModal.rent || 0) * 0.01).toLocaleString('en-IN')}</strong></div>
+              <div className="modal-body" style={{ overflowY: "auto", padding: "20px", flex: 1 }}>
+                {detailRoomModal.images?.[0] && (
+                  <div style={{ borderRadius: "12px", overflow: "hidden", marginBottom: "16px" }}>
+                    <img src={detailRoomModal.images[0]} alt={roomTypeLabel} style={{ width: "100%", height: "220px", objectFit: "cover" }} />
+                  </div>
+                )}
+
+                <div className="grid grid-2 gap-sm mb-md">
+                  <div className="p-sm card border bg-surface">
+                    <span className="text-xs text-muted block mb-2xs">Bed Availability</span>
+                    <strong className="text-primary text-md">
+                      {detailRoomModal.available ? `🟢 ${(detailRoomModal.capacity || 1) - (detailRoomModal.occupied || 0)} Beds Left` : "🔴 Fully Booked"}
+                    </strong>
+                  </div>
+                  <div className="p-sm card border bg-surface">
+                    <span className="text-xs text-muted block mb-2xs">Room Sharing Category</span>
+                    <strong className="text-md">{roomTypeLabel} ({detailRoomModal.capacity} Beds Total)</strong>
+                  </div>
+                </div>
+
+                <div className="mb-md">
+                  <h4 className="font-display mb-xs" style={{ fontSize: "1rem" }}>🏢 Included Room Amenities</h4>
+                  <div className="flex flex-wrap gap-xs">
+                    {(detailRoomModal.amenities?.length ? detailRoomModal.amenities : ["WiFi", "AC", "Study Desk", "3 Meals/Day", "Attached Bath"]).map((a, i) => (
+                      <span key={i} className="chip p-xs" style={{ background: "rgba(108, 92, 231, 0.1)", color: "#6c5ce7", border: "1px solid rgba(108, 92, 231, 0.3)", borderRadius: "8px" }}>✓ {a}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="card p-md bg-surface border mb-md">
+                  <h4 className="font-display mb-xs" style={{ fontSize: "1rem" }}>💰 Rent & Deposit Breakdown</h4>
+                  <div className="highlight-row"><span>Monthly Rent</span><strong>₹{(detailRoomModal.rent || 0).toLocaleString('en-IN')} / month</strong></div>
+                  <div className="highlight-row"><span>Security Deposit (Refundable)</span><strong>₹{(detailRoomModal.deposit || 0).toLocaleString('en-IN')}</strong></div>
+                  <div className="highlight-row text-xs text-muted"><span>Platform Booking Service Fee (1%)</span><strong>+ ₹{Math.round((detailRoomModal.rent || 0) * 0.01).toLocaleString('en-IN')}</strong></div>
+                </div>
               </div>
-            </div>
-            <div className="modal-footer flex-between items-center">
-              <button className="btn btn-ghost" onClick={() => setDetailRoomModal(null)}>Close</button>
-              <button
-                className="btn btn-primary btn-lg"
-                disabled={!detailRoomModal.available}
-                onClick={() => {
-                  const rId = detailRoomModal.id;
-                  setDetailRoomModal(null);
-                  handleBookNow(rId);
-                }}
-              >
-                ⚡ Book This Room Now
-              </button>
+
+              <div className="modal-footer flex-between items-center" style={{ padding: "16px 20px", borderTop: "1px solid var(--cs-border)" }}>
+                <button className="btn btn-ghost" onClick={() => setDetailRoomModal(null)}>Close</button>
+                <button
+                  className="btn btn-primary btn-lg"
+                  disabled={!detailRoomModal.available}
+                  onClick={() => {
+                    const rId = detailRoomModal.id;
+                    setDetailRoomModal(null);
+                    handleBookNow(rId);
+                  }}
+                >
+                  ⚡ Book This Room Now
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
