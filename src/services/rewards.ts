@@ -46,44 +46,34 @@ export function calculateReward(rentAmount: number): {
   let ratioMin = 0.05;
   let ratioMax = 0.07;
   let tier: ScratchCard["tier"] = "small";
-  let tierTitle = "🎉 Congratulations!";
 
   if (rand <= 60) {
-    // Small Reward (60%)
     ratioMin = 0.05;
     ratioMax = 0.07;
     tier = "small";
-    tierTitle = "🎉 Congratulations!";
   } else if (rand <= 85) {
-    // Standard Reward (25%)
     ratioMin = 0.07;
     ratioMax = 0.10;
     tier = "standard";
-    tierTitle = "✨ Standard Reward!";
   } else if (rand <= 95) {
-    // Lucky Reward (10%)
     ratioMin = 0.10;
     ratioMax = 0.12;
     tier = "lucky";
-    tierTitle = "🌟 Lucky Reward!";
   } else if (rand <= 99) {
-    // Mega Reward (4%)
     ratioMin = 0.12;
     ratioMax = 0.14;
     tier = "mega";
-    tierTitle = "💎 Mega Reward!";
   } else {
-    // Legendary Reward (1%)
     ratioMin = 0.14;
     ratioMax = 0.15;
     tier = "legendary";
-    tierTitle = "🏆 Legendary Reward!";
   }
 
   const ratio = ratioMin + Math.random() * (ratioMax - ratioMin);
   const coinsEarned = Math.round(rentAmount * ratio);
   // 100 CampusCoins = ₹1 Credit
   const inrCreditValue = Math.round((coinsEarned / 100) * 100) / 100;
+  const tierTitle = `🎉 You won ${coinsEarned.toLocaleString("en-IN")} CampusCoins!`;
 
   return { tier, tierTitle, coinsEarned, inrCreditValue };
 }

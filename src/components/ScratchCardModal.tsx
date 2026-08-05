@@ -113,18 +113,19 @@ export default function ScratchCardModal({
           <button type="button" className="btn-icon" onClick={onClose}>✕</button>
         </div>
 
-        <h3 className="font-display text-primary mb-2xs">{card.tierTitle}</h3>
+        <h3 className="font-display text-primary mb-2xs">
+          🎉 You won {card.coinsEarned.toLocaleString("en-IN")} CampusCoins!
+        </h3>
         <p className="text-muted text-xs mb-md">Earned on Rent Payment of ₹{card.rentAmount.toLocaleString("en-IN")}</p>
 
         {/* Scratch Area */}
         <div className="relative mx-auto mb-md flex justify-center items-center" style={{ width: "300px", height: "180px", borderRadius: "14px", overflow: "hidden", background: "linear-gradient(135deg, #1e1e2f 0%, #2d2b55 100%)", boxShadow: "0 10px 25px rgba(0,0,0,0.3)" }}>
           {/* Revealed Underlying Reward */}
-          <div className="absolute inset-0 flex flex-column items-center justify-center p-md">
-            <span style={{ fontSize: "2.8rem" }}>
-              {card.tier === "legendary" ? "🏆" : card.tier === "mega" ? "💎" : card.tier === "lucky" ? "🌟" : "⭐"}
-            </span>
+          <div className="absolute inset-0 flex flex-column items-center justify-center p-md text-center">
+            <span style={{ fontSize: "2.8rem" }}>⭐</span>
+            <span className="text-xs text-muted font-medium uppercase tracking-wide">You Earned</span>
             <strong className="text-2xl text-primary font-display mt-2xs">
-              + {card.coinsEarned.toLocaleString("en-IN")} Coins
+              {card.coinsEarned.toLocaleString("en-IN")} CampusCoins
             </strong>
             <span className="badge badge-success text-xs mt-xs">
               Worth ₹{card.inrCreditValue.toLocaleString("en-IN")} CampusStay Credit
