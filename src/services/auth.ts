@@ -315,7 +315,7 @@ export async function getAllUsers(): Promise<OwnerRecord[]> {
     const firestoreList = snap.docs.map(
       (d) => ({ uid: d.id, ...d.data() }) as OwnerRecord
     );
-    const combined = [...firestoreList, ...DEFAULT_OWNERS];
+    const combined = [...DEFAULT_OWNERS, ...firestoreList];
     const uniqueMap = new Map<string, OwnerRecord>();
     combined.forEach((u) => {
       if (u.uid) uniqueMap.set(u.uid, u);
