@@ -6,13 +6,14 @@ import {
   onUserTransactions,
   addFundsToWallet,
   requestWithdrawal,
+  claimWelcomeBonus,
   type UserWallet,
   type WalletTransaction,
 } from "../services/wallet";
 import "./WalletPage.css";
 
 export default function WalletPage() {
-  const { user, role, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const [wallet, setWallet] = useState<UserWallet | null>(null);
@@ -27,6 +28,7 @@ export default function WalletPage() {
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [copiedTxnId, setCopiedTxnId] = useState<string | null>(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -44,6 +46,21 @@ export default function WalletPage() {
     };
   }, [user, authLoading]);
 
+  async function handleClaimBonus() {
+    if (!user) return;
+    setLoading(true);
+    setErrorMsg("");
+    setSuccessMsg("");
+    try {
+      await claimWelcomeBonus(user.uid);
+      setSuccessMsg("🎉 Claimed ₹500 First-Time Student Welcome Credit!");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Bonus claim failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleAddMoney(e: React.FormEvent) {
     e.preventDefault();
     if (!user || topupAmount <= 0) return;
@@ -51,12 +68,28 @@ export default function WalletPage() {
     setErrorMsg("");
     setSuccessMsg("");
     try {
-      const txnRef = `PAY-${Date.now()}`;
+      const txnRef = `PAY-${Date.now().toString().slice(-6)}`;
       await addFundsToWallet(user.uid, topupAmount, paymentMethod, txnRef);
       setSuccessMsg(`🎉 Successfully added ₹${topupAmount.toLocaleString("en-IN")} to your CampusStay Wallet!`);
       setShowAddMoneyModal(false);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Payment processing failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleQuickTopup(amount: number) {
+    if (!user) return;
+    setLoading(true);
+    setErrorMsg("");
+    setSuccessMsg("");
+    try {
+      const txnRef = `PAY-${Date.now().toString().slice(-6)}`;
+      await addFundsToWallet(user.uid, amount, "upi", txnRef);
+      setSuccessMsg(`🎉 Added ₹${amount.toLocaleString("en-IN")} instantly to your wallet!`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Quick top-up failed");
     } finally {
       setLoading(false);
     }
@@ -79,51 +112,141 @@ export default function WalletPage() {
     }
   }
 
+  function handleCopyRef(refId: string) {
+    navigator.clipboard.writeText(refId);
+    setCopiedTxnId(refId);
+    setTimeout(() => setCopiedTxnId(null), 2000);
+  }
+
   return (
     <div className="wallet-page container">
       {/* Header */}
-      <div className="wallet-header mb-lg">
+      <div className="wallet-header mb-lg flex-between items-center">
         <div>
-          <h1>💳 CampusStay Secure Wallet & Payments</h1>
-          <p className="text-muted">Fast, secure 1-click payments, instant booking refunds, and automated earnings payouts.</p>
+          <h1 className="font-display text-primary" style={{ margin: 0 }}>
+            💳 CampusStay Secure Wallet & Payments
+          </h1>
+          <p className="text-muted text-sm mt-2xs">
+            Fast, secure 1-click payments, instant booking refunds, and automated earnings payouts.
+          </p>
         </div>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={handleClaimBonus}
+          disabled={loading}
+        >
+          🎁 Claim ₹500 Bonus
+        </button>
       </div>
 
-      {successMsg && <div className="alert alert-success mb-md">{successMsg}</div>}
-      {errorMsg && <div className="alert alert-error mb-md">{errorMsg}</div>}
+      {successMsg && <div className="alert alert-success mb-md animate-fade-in">{successMsg}</div>}
+      {errorMsg && <div className="alert alert-error mb-md animate-fade-in">{errorMsg}</div>}
 
-      {/* Main Wallet Card */}
-      <div className="wallet-grid-single max-w-lg mx-auto">
-        <div className="card wallet-balance-card card-glass p-xl">
-          <span className="balance-label">Available Balance</span>
-          <div className="balance-amount">
-            ₹{wallet ? wallet.balance.toLocaleString("en-IN") : "0"}
+      {/* Main Wallet Grid */}
+      <div className="grid grid-2 gap-lg max-w-xl mx-auto items-stretch mb-xl">
+        {/* Main Balance Card */}
+        <div className="card wallet-balance-card card-glass p-xl flex flex-column justify-between">
+          <div>
+            <div className="flex-between items-center">
+              <span className="balance-label">Available Balance</span>
+              <span className="badge badge-success text-xs font-semibold">🟢 Active</span>
+            </div>
+            <div className="balance-amount">
+              ₹{wallet ? wallet.balance.toLocaleString("en-IN") : "0"}
+            </div>
+            <span className="balance-currency">INR • Instant Booking Ready</span>
           </div>
-          <span className="balance-currency">INR • Instant Booking Ready</span>
 
           <div className="balance-actions mt-lg">
-            <button className="btn btn-primary btn-lg w-full" onClick={() => setShowAddMoneyModal(true)}>
-              ➕ Top-up Wallet
+            <div className="grid grid-2 gap-sm mb-xs">
+              <button className="btn btn-primary btn-lg" onClick={() => setShowAddMoneyModal(true)}>
+                ➕ Top-up Wallet
+              </button>
+              <button className="btn btn-secondary btn-lg" onClick={() => setShowWithdrawModal(true)}>
+                🏦 Request Withdrawal
+              </button>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm text-primary w-full text-center mt-2xs"
+              onClick={handleClaimBonus}
+              disabled={loading}
+            >
+              🎁 First Time Here? Claim ₹500 Free Credit
             </button>
-            <button className="btn btn-secondary btn-lg w-full mt-sm" onClick={() => setShowWithdrawModal(true)}>
-              🏦 Request Withdrawal
-            </button>
+          </div>
+        </div>
+
+        {/* Security & Features Banner */}
+        <div className="card p-xl bg-surface border flex flex-column justify-between" style={{ borderRadius: "16px" }}>
+          <div>
+            <h3 className="font-display text-primary mb-xs">🔒 100% Escrow & Protection</h3>
+            <p className="text-muted text-xs mb-md">
+              Your money is protected by CampusStay Escrow. Hostel booking deposits are released to owners only after student check-in.
+            </p>
+            <div className="security-badges-grid">
+              <div className="security-item">
+                <span className="security-icon">⚡</span>
+                <div>
+                  <strong className="text-xs block">1-Click Booking</strong>
+                  <span className="text-muted text-xs">No OTP wait time</span>
+                </div>
+              </div>
+              <div className="security-item">
+                <span className="security-icon">🛡️</span>
+                <div>
+                  <strong className="text-xs block">Instant Refunds</strong>
+                  <span className="text-muted text-xs">Zero cancellation fees</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-md mt-md border-t flex-between items-center" style={{ borderColor: "var(--cs-border)" }}>
+            <span className="text-xs text-muted">Quick Deposit Test:</span>
+            <div className="flex gap-2xs">
+              <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleQuickTopup(500)}>
+                + ₹500
+              </button>
+              <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleQuickTopup(1000)}>
+                + ₹1,000
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       {/* 📜 Firestore Permanent Transaction Storage Ledger */}
-      <div className="card mt-xl p-lg">
-        <div className="flex-between">
+      <div className="card p-lg border bg-surface" style={{ borderRadius: "16px" }}>
+        <div className="flex-between items-center mb-md flex-wrap gap-xs">
           <div>
-            <h3>📜 Permanent Payment & Transaction Storage</h3>
-            <p className="text-muted text-xs">All deposits, room booking payments, and withdrawals are stored permanently in Firestore for 24/7 student access.</p>
+            <h3 className="font-display text-primary" style={{ margin: 0 }}>
+              📜 Permanent Payment & Transaction Storage
+            </h3>
+            <p className="text-muted text-xs mt-2xs">
+              All deposits, room booking payments, and withdrawals are stored permanently in Firestore for 24/7 student access.
+            </p>
           </div>
-          <span className="badge badge-primary">{transactions.length} Records Stored</span>
+          <span className="badge badge-primary font-semibold">{transactions.length} Records Stored</span>
         </div>
 
         {transactions.length === 0 ? (
-          <p className="text-muted text-sm mt-md">No transaction history stored yet.</p>
+          <div className="p-xl text-center border card bg-background" style={{ borderRadius: "12px" }}>
+            <span style={{ fontSize: "2.5rem" }} className="block mb-xs">💳</span>
+            <h4 className="font-display text-primary">No Transactions Stored Yet</h4>
+            <p className="text-muted text-xs max-w-sm mx-auto mb-md">
+              Top-up your wallet or claim your student welcome bonus to see your permanent transaction record here.
+            </p>
+            <div className="flex gap-sm justify-center flex-wrap">
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleClaimBonus} disabled={loading}>
+                🎁 Claim ₹500 Welcome Bonus
+              </button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAddMoneyModal(true)}>
+                ➕ Top-up Wallet Now
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="table-responsive mt-md">
             <table className="data-table">
@@ -145,15 +268,35 @@ export default function WalletPage() {
                         {t.type === "credit" ? "⬇️ Credit" : t.type === "debit" ? "⬆️ Debit" : "🔄 Withdrawal"}
                       </span>
                     </td>
-                    <td><strong>{t.description}</strong></td>
+                    <td>
+                      <strong>{t.description}</strong>
+                    </td>
                     <td><span className="chip chip-sm">{t.paymentMethod.toUpperCase()}</span></td>
-                    <td><code className="text-xs">{t.transactionRef}</code></td>
+                    <td>
+                      <div className="flex items-center gap-xs">
+                        <code className="text-xs p-2xs border bg-background" style={{ borderRadius: "4px" }}>
+                          {t.transactionRef || t.id}
+                        </code>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-xs text-muted p-none"
+                          onClick={() => handleCopyRef(t.transactionRef || t.id || "")}
+                          title="Copy Transaction Reference ID"
+                        >
+                          {copiedTxnId === (t.transactionRef || t.id) ? "✓ Copied" : "📋"}
+                        </button>
+                      </div>
+                    </td>
                     <td>
                       <strong className={t.type === "credit" ? "text-success" : "text-error"}>
                         {t.type === "credit" ? "+" : "-"} ₹{t.amount.toLocaleString("en-IN")}
                       </strong>
                     </td>
-                    <td><span className="badge badge-success">✓ {t.status}</span></td>
+                    <td>
+                      <span className={`badge ${t.status === "success" ? "badge-success" : "badge-warning"}`}>
+                        {t.status === "success" ? "✓ Success" : "⏳ Pending"}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -79,14 +79,48 @@ export function onUserTransactions(
     collection(db, TRANSACTIONS_COLLECTION),
     where("userId", "==", userId)
   );
-  return onSnapshot(q, (snap) => {
-    const txns = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as WalletTransaction);
-    txns.sort((a, b) => {
-      const tA = (a.createdAt as { seconds?: number })?.seconds || 0;
-      const tB = (b.createdAt as { seconds?: number })?.seconds || 0;
-      return tB - tA;
-    });
-    callback(txns);
+  return onSnapshot(
+    q,
+    (snap) => {
+      const txns = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as WalletTransaction);
+      txns.sort((a, b) => {
+        const tA = (a.createdAt as { seconds?: number })?.seconds || 0;
+        const tB = (b.createdAt as { seconds?: number })?.seconds || 0;
+        return tB - tA;
+      });
+      callback(txns);
+    },
+    (err) => {
+      console.warn("onUserTransactions error:", err);
+      callback([]);
+    }
+  );
+}
+
+// Claim one-time ₹500 welcome bonus for new accounts
+export async function claimWelcomeBonus(userId: string): Promise<void> {
+  const walletRef = doc(db, WALLETS_COLLECTION, userId);
+  const snap = await getDoc(walletRef);
+  if (snap.exists() && snap.data()?.claimedBonus) {
+    throw new Error("Welcome bonus has already been claimed for this account.");
+  }
+
+  await getOrCreateWallet(userId);
+  await updateDoc(walletRef, {
+    balance: increment(500),
+    claimedBonus: true,
+    updatedAt: serverTimestamp(),
+  });
+
+  await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
+    userId,
+    type: "credit",
+    amount: 500,
+    description: "🎁 CampusStay First-Time Student Welcome Credit",
+    paymentMethod: "wallet",
+    status: "success",
+    transactionRef: `BONUS-${Date.now()}`,
+    createdAt: serverTimestamp(),
   });
 }
 
