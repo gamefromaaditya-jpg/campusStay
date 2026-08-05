@@ -238,6 +238,16 @@ export default function PropertyDetail() {
     }
   }
 
+  async function handleDeleteReview(reviewId: string) {
+    if (!id || !reviewId) return;
+    if (!confirm("Are you sure you want to delete this review?")) return;
+    try {
+      await deleteReview(reviewId, id);
+    } catch (err) {
+      console.warn("Failed to delete review:", err);
+    }
+  }
+
   async function handleChatWithOwner() {
     if (!user) { navigate("/login"); return; }
     setChatLoading(true);
@@ -560,7 +570,19 @@ export default function PropertyDetail() {
                           <span className="text-tertiary text-xs block">Verified Student</span>
                         </div>
                       </div>
-                      <div className="review-stars">{"⭐".repeat(r.rating)}</div>
+                      <div className="flex items-center gap-sm">
+                        <div className="review-stars">{"⭐".repeat(r.rating)}</div>
+                        {user && (r.studentId === user.uid || role === "admin" || user.email === "yuvrajlaptop2008@gmail.com") && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-xs text-error ml-xs"
+                            onClick={() => r.id && handleDeleteReview(r.id)}
+                            title="Delete review"
+                          >
+                            🗑️ Delete
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <p className="review-comment mt-xs">{r.comment}</p>
                   </div>
