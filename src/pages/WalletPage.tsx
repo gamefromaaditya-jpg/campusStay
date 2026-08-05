@@ -246,78 +246,34 @@ export default function WalletPage() {
 
       {/* ═══ SUB-PAGE VIEW 1: WALLET & BALANCE ═══ */}
       {activeTab === "wallet" && (
-        <div className="animate-fade-in">
-          <div id="wallet-section" className="grid grid-2 gap-lg max-w-xl mx-auto items-stretch mb-xl">
-            {/* Main Balance Hero Card */}
-            <div className="wallet-balance-hero flex flex-column justify-between">
-              <div>
-                <div className="flex-between items-center mb-xs">
-                  <span className="balance-label">Available Campus Points</span>
-                  <span className="badge badge-success text-xs font-semibold">🟢 100 Pts = ₹1 INR</span>
-                </div>
-                <div className="balance-amount-display flex items-baseline gap-xs">
-                  <span>🪙 {((wallet?.balance || 0) * 100).toLocaleString("en-IN")}</span>
-                  <span className="text-lg font-normal text-muted">Pts</span>
-                </div>
-                <div className="flex items-center gap-xs mt-xs">
-                  <span className="text-md font-bold text-success">
-                    ≈ ₹{(wallet?.balance || 0).toLocaleString("en-IN")} INR
-                  </span>
-                  <span className="text-xs text-muted">• Instant Escrow Ready</span>
-                </div>
+        <div className="animate-fade-in max-w-xl mx-auto mb-xl">
+          {/* Main Balance Hero Card */}
+          <div className="wallet-balance-hero flex flex-column justify-between p-xl" style={{ borderRadius: "24px" }}>
+            <div>
+              <div className="flex-between items-center mb-xs">
+                <span className="balance-label">Available Campus Points</span>
+                <span className="badge badge-success text-xs font-semibold">🟢 100 Pts = ₹1 INR</span>
               </div>
-
-              <div className="balance-actions mt-lg">
-                <div className="grid grid-2 gap-sm">
-                  <button className="btn btn-primary btn-lg" onClick={() => setShowAddMoneyModal(true)}>
-                    ➕ Top-up Points
-                  </button>
-                  <button className="btn btn-secondary btn-lg" onClick={() => setShowWithdrawModal(true)}>
-                    🏦 Withdraw Funds
-                  </button>
-                </div>
+              <div className="balance-amount-display flex items-baseline gap-xs my-sm">
+                <span>🪙 {((wallet?.balance || 0) * 100).toLocaleString("en-IN")}</span>
+                <span className="text-xl font-normal text-muted">Pts</span>
+              </div>
+              <div className="flex items-center gap-xs mt-xs">
+                <span className="text-lg font-bold text-success">
+                  ≈ ₹{(wallet?.balance || 0).toLocaleString("en-IN")} INR
+                </span>
+                <span className="text-xs text-muted">• Ready for Instant Room Booking</span>
               </div>
             </div>
 
-            {/* Google Security & Perks */}
-            <div className="card p-xl wallet-material-card flex flex-column justify-between">
-              <div>
-                <h3 className="font-display text-primary mb-xs flex items-center gap-xs">
-                  <span>🔒 100% Google Escrow Protection</span>
-                </h3>
-                <p className="text-muted text-xs mb-md">
-                  Your Campus Points and money are protected by Escrow. Booking deposits are released to hostel owners only after student check-in.
-                </p>
-                <div className="security-badges-grid">
-                  <div className="security-item-card">
-                    <div className="security-icon-wrap">⚡</div>
-                    <div>
-                      <strong className="text-xs block">1-Click Booking</strong>
-                      <span className="text-muted text-2xs">Use Points with zero OTP wait</span>
-                    </div>
-                  </div>
-                  <div className="security-item-card">
-                    <div className="security-icon-wrap">🛡️</div>
-                    <div>
-                      <strong className="text-xs block">Instant Refunds</strong>
-                      <span className="text-muted text-2xs">100% Points returned on cancel</span>
-                    </div>
-                  </div>
-                  <div className="security-item-card">
-                    <div className="security-icon-wrap">🏦</div>
-                    <div>
-                      <strong className="text-xs block">Escrow Lock</strong>
-                      <span className="text-muted text-2xs">Funds safe till check-in</span>
-                    </div>
-                  </div>
-                  <div className="security-item-card">
-                    <div className="security-icon-wrap">🔒</div>
-                    <div>
-                      <strong className="text-xs block">24/7 Ledger</strong>
-                      <span className="text-muted text-2xs">Immutable Firestore audit</span>
-                    </div>
-                  </div>
-                </div>
+            <div className="balance-actions mt-xl">
+              <div className="grid grid-2 gap-md">
+                <button className="btn btn-primary btn-lg" onClick={() => setShowAddMoneyModal(true)}>
+                  ➕ Top-up Points
+                </button>
+                <button className="btn btn-secondary btn-lg" onClick={() => setShowWithdrawModal(true)}>
+                  🏦 Withdraw Funds
+                </button>
               </div>
             </div>
           </div>
