@@ -6,7 +6,6 @@ import {
   onUserTransactions,
   addFundsToWallet,
   requestWithdrawal,
-  claimWelcomeBonus,
   type UserWallet,
   type WalletTransaction,
 } from "../services/wallet";
@@ -15,6 +14,11 @@ import {
   createScratchCard,
   type ScratchCard,
 } from "../services/rewards";
+import {
+  getReferralStats,
+  applyReferralCode,
+  type ReferralData,
+} from "../services/referral";
 import ScratchCardModal from "../components/ScratchCardModal";
 import "./WalletPage.css";
 
@@ -26,6 +30,11 @@ export default function WalletPage() {
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [scratchCards, setScratchCards] = useState<ScratchCard[]>([]);
   const [activeScratchCard, setActiveScratchCard] = useState<ScratchCard | null>(null);
+  const [referralData, setReferralData] = useState<ReferralData | null>(null);
+  const [inputRefCode, setInputRefCode] = useState("");
+  const [applyingRef, setApplyingRef] = useState(false);
+  const [copiedRefCode, setCopiedRefCode] = useState(false);
+
   const [topupAmount, setTopupAmount] = useState<number>(1000);
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "card" | "netbanking">("upi");
   const [upiId, setUpiId] = useState("student@upi");
@@ -48,12 +57,19 @@ export default function WalletPage() {
     const unsubW = onUserWallet(user.uid, setWallet);
     const unsubT = onUserTransactions(user.uid, setTransactions);
     loadScratchCards();
+    loadReferralInfo();
 
     return () => {
       unsubW();
       unsubT();
     };
   }, [user, authLoading]);
+
+  async function loadReferralInfo() {
+    if (!user) return;
+    const stats = await getReferralStats(user.uid);
+    setReferralData(stats);
+  }
 
   async function loadScratchCards() {
     if (!user) return;
@@ -75,19 +91,35 @@ export default function WalletPage() {
     }
   }
 
-  async function handleClaimBonus() {
-    if (!user) return;
-    setLoading(true);
+  async function handleApplyReferral(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user || !inputRefCode.trim()) return;
+    setApplyingRef(true);
     setErrorMsg("");
     setSuccessMsg("");
     try {
-      await claimWelcomeBonus(user.uid);
-      setSuccessMsg("🎉 Claimed ₹500 First-Time Student Welcome Credit!");
+      const res = await applyReferralCode(user.uid, inputRefCode);
+      setSuccessMsg(res.message);
+      setInputRefCode("");
+      await loadReferralInfo();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Bonus claim failed");
+      setErrorMsg(err instanceof Error ? err.message : "Failed to apply referral code.");
     } finally {
-      setLoading(false);
+      setApplyingRef(false);
     }
+  }
+
+  function handleCopyReferralCode() {
+    if (!referralData?.referralCode) return;
+    navigator.clipboard.writeText(referralData.referralCode);
+    setCopiedRefCode(true);
+    setTimeout(() => setCopiedRefCode(false), 2000);
+  }
+
+  function handleShareWhatsApp() {
+    if (!referralData?.referralCode) return;
+    const shareText = `Hey! Join CampusStay with my code ${referralData.referralCode} and get 500 CampusCoins (₹5) on your first booking! 🏨 https://campusstay.in`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
   }
 
   async function handleAddMoney(e: React.FormEvent) {
@@ -162,10 +194,9 @@ export default function WalletPage() {
         <button
           type="button"
           className="btn btn-secondary btn-sm"
-          onClick={handleClaimBonus}
-          disabled={loading}
+          onClick={handleShareWhatsApp}
         >
-          🎁 Claim 50,000 Free Pts (₹500 Value)
+          🤝 Share & Earn 500 Coins
         </button>
       </div>
 
@@ -202,14 +233,6 @@ export default function WalletPage() {
                 🏦 Withdraw Funds
               </button>
             </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm text-primary w-full text-center mt-2xs"
-              onClick={handleClaimBonus}
-              disabled={loading}
-            >
-              🎁 New Student? Claim 50,000 Bonus Pts (₹500 Free)
-            </button>
           </div>
         </div>
 
@@ -247,6 +270,85 @@ export default function WalletPage() {
               <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleQuickTopup(1000)}>
                 + 100,000 Pts (₹1k)
               </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 🤝 Refer a Friend & Earn 500 CampusCoins */}
+      <div className="card p-lg border bg-surface mb-xl" style={{ borderRadius: "16px" }}>
+        <div className="grid grid-2 gap-lg items-center">
+          <div>
+            <div className="flex items-center gap-xs mb-xs">
+              <span style={{ fontSize: "1.8rem" }}>🤝</span>
+              <h3 className="font-display text-primary" style={{ margin: 0 }}>
+                Refer a Friend & Earn 500 CampusCoins
+              </h3>
+            </div>
+            <p className="text-muted text-xs mb-md">
+              Share your referral code. Both you and your friend get <strong>500 CampusCoins (₹5 Credit Value)</strong> as soon as they sign up or apply your code!
+            </p>
+
+            {/* Referral Code Display & Actions */}
+            <div className="p-sm card border bg-background flex-between items-center flex-wrap gap-xs" style={{ borderRadius: "10px" }}>
+              <div>
+                <span className="text-xs text-muted block">Your Unique Referral Code:</span>
+                <strong className="text-lg text-primary font-display tracking-wider">
+                  {referralData?.referralCode || "CS-LOADING"}
+                </strong>
+              </div>
+              <div className="flex gap-2xs">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-xs"
+                  onClick={handleCopyReferralCode}
+                >
+                  {copiedRefCode ? "✓ Copied!" : "📋 Copy Code"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-xs"
+                  onClick={handleShareWhatsApp}
+                >
+                  📲 WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Apply Friend's Code Form & Stats */}
+          <div className="p-md card border bg-background" style={{ borderRadius: "12px" }}>
+            <h4 className="font-display text-primary text-sm mb-xs">🎁 Have a Friend's Referral Code?</h4>
+            <p className="text-muted text-xs mb-sm">
+              Enter your friend's code below to claim 500 CampusCoins instantly!
+            </p>
+            <form onSubmit={handleApplyReferral} className="flex gap-xs mb-md">
+              <input
+                type="text"
+                className="input text-xs"
+                placeholder="e.g. CS-7A9B2X"
+                value={inputRefCode}
+                onChange={(e) => setInputRefCode(e.target.value.toUpperCase())}
+                required
+              />
+              <button
+                type="submit"
+                className="btn btn-primary btn-xs whitespace-nowrap"
+                disabled={applyingRef}
+              >
+                {applyingRef ? "Applying..." : "Apply Code"}
+              </button>
+            </form>
+
+            <div className="grid grid-2 gap-xs pt-xs border-t" style={{ borderColor: "var(--cs-border)" }}>
+              <div className="text-center p-2xs">
+                <span className="text-xs text-muted block">Friends Referred</span>
+                <strong className="text-md text-primary font-display">{referralData?.totalReferred || 0}</strong>
+              </div>
+              <div className="text-center p-2xs">
+                <span className="text-xs text-muted block font-medium">Referral Coins Earned</span>
+                <strong className="text-md text-success font-display">+{referralData?.totalCoinsEarned.toLocaleString("en-IN") || 0} Coins</strong>
+              </div>
             </div>
           </div>
         </div>
