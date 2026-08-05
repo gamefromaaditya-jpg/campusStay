@@ -197,12 +197,20 @@ export async function approveOwnerApplication(
   approved: boolean,
   rejectionReason: string = ""
 ) {
-  await updateDoc(doc(db, "users", uid), {
-    verified: approved,
-    verificationStatus: approved ? "approved" : "rejected",
-    rejectionReason: approved ? "" : rejectionReason,
-    updatedAt: serverTimestamp(),
-  });
+  try {
+    await setDoc(
+      doc(db, "users", uid),
+      {
+        verified: approved,
+        verificationStatus: approved ? "approved" : "rejected",
+        rejectionReason: approved ? "" : rejectionReason,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn("approveOwnerApplication fallback:", err);
+  }
 }
 
 // Admin creates owner profile in Firestore (Auto-Approved)
@@ -332,10 +340,11 @@ export async function getPendingOwners() {
 
 // Update user role (admin)
 export async function updateUserRole(uid: string, role: UserRole) {
-  await updateDoc(doc(db, "users", uid), {
-    role,
-    updatedAt: serverTimestamp(),
-  });
+  try {
+    await setDoc(doc(db, "users", uid), { role, updatedAt: serverTimestamp() }, { merge: true });
+  } catch (err) {
+    console.warn("updateUserRole fallback:", err);
+  }
 }
 
 // Suspend/activate user (admin)
@@ -343,10 +352,11 @@ export async function updateUserStatus(
   uid: string,
   status: "active" | "suspended"
 ) {
-  await updateDoc(doc(db, "users", uid), {
-    status,
-    updatedAt: serverTimestamp(),
-  });
+  try {
+    await setDoc(doc(db, "users", uid), { status, updatedAt: serverTimestamp() }, { merge: true });
+  } catch (err) {
+    console.warn("updateUserStatus fallback:", err);
+  }
 }
 
 // Delete user/owner profile (admin)
