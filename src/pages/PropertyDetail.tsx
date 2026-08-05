@@ -101,6 +101,16 @@ export default function PropertyDetail() {
         images: data.images?.length ? data.images : [
           "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1200&q=80",
         ],
+        collegeNearby: data.collegeNearby,
+        distanceToCollege: data.distanceToCollege,
+        inTime: data.inTime,
+        rules: data.rules,
+        googleMapsUrl: data.googleMapsUrl,
+        foodIncluded: data.foodIncluded,
+        electricityIncluded: data.electricityIncluded,
+        minStay: data.minStay,
+        noticePeriod: data.noticePeriod,
+        ownerWhatsApp: data.ownerWhatsApp,
         rating: data.rating || 4.5,
         totalReviews: data.totalReviews || 0,
         createdAt: new Date(),
@@ -316,6 +326,12 @@ export default function PropertyDetail() {
                   {property.totalReviews > 0 && <span className="text-tertiary">({property.totalReviews})</span>}
                 </div>
               </div>
+              {property.collegeNearby && (
+                <div className="mt-xs text-sm text-primary font-medium flex items-center gap-xs">
+                  🎓 Near: <strong>{property.collegeNearby}</strong>
+                  {property.distanceToCollege && <span className="badge badge-outline ml-xs">🚶 {property.distanceToCollege}</span>}
+                </div>
+              )}
             </div>
             <div className="flex items-center gap-xs">
               <button
@@ -606,6 +622,10 @@ export default function PropertyDetail() {
               <div className="highlight-row"><span>🛏️ Rooms</span><strong>{rooms.filter(r => r.available).length} of {rooms.length}</strong></div>
               <div className="highlight-row"><span>👤 Gender</span><strong>{property.gender === 'both' ? 'Unisex' : property.gender === 'boys' ? 'Boys Only' : 'Girls Only'}</strong></div>
               <div className="highlight-row"><span>📋 Deposit</span><strong>₹{(property.deposit || 0).toLocaleString('en-IN')}</strong></div>
+              <div className="highlight-row"><span>🍱 Food / Mess</span><strong className={property.foodIncluded ? "text-success" : "text-tertiary"}>{property.foodIncluded ? "✅ Included" : "❌ Extra / Not Included"}</strong></div>
+              <div className="highlight-row"><span>⚡ Electricity</span><strong className={property.electricityIncluded ? "text-success" : "text-tertiary"}>{property.electricityIncluded ? "✅ Included" : "❌ As Per Meter"}</strong></div>
+              {property.minStay && <div className="highlight-row"><span>📅 Min Stay</span><strong>{property.minStay}</strong></div>}
+              {property.noticePeriod && <div className="highlight-row"><span>📢 Notice Period</span><strong>{property.noticePeriod}</strong></div>}
               {ownerPhone && <div className="highlight-row"><span>📞 Phone</span><strong>{ownerPhone}</strong></div>}
             </div>
 

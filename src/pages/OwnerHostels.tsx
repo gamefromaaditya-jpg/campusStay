@@ -246,10 +246,10 @@ export default function OwnerHostels() {
     setGoogleMapsUrl(h.googleMapsUrl || "");
     setLatitude(h.latitude ? String(h.latitude) : "");
     setLongitude(h.longitude ? String(h.longitude) : "");
-    setFoodIncluded((h as Record<string,unknown>).foodIncluded === true);
-    setElectricityIncluded((h as Record<string,unknown>).electricityIncluded === true);
-    setMinStay(((h as Record<string,unknown>).minStay as string) || "1 month");
-    setNoticePeriod(((h as Record<string,unknown>).noticePeriod as string) || "1 month");
+    setFoodIncluded(h.foodIncluded === true);
+    setElectricityIncluded(h.electricityIncluded === true);
+    setMinStay(h.minStay || "1 month");
+    setNoticePeriod(h.noticePeriod || "1 month");
     setHostelImages(h.images || []);
     setImageFiles([]);
     setShowForm(true);

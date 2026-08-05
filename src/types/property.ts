@@ -22,6 +22,13 @@ export interface Property {
   gender: "boys" | "girls" | "both";
   amenities: string[];
   images: string[];
+  googleMapsUrl?: string;
+  foodIncluded?: boolean;
+  electricityIncluded?: boolean;
+  minStay?: string;
+  noticePeriod?: string;
+  totalRooms?: number;
+  occupiedRooms?: number;
   rating: number;
   totalReviews: number;
   createdAt: Date;

@@ -44,6 +44,10 @@ export interface HostelData {
   available: boolean;
   rating: number;
   totalReviews: number;
+  foodIncluded?: boolean;
+  electricityIncluded?: boolean;
+  minStay?: string;
+  noticePeriod?: string;
   totalRooms: number;
   occupiedRooms: number;
   createdAt?: unknown;
