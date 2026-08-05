@@ -213,22 +213,36 @@ export default function AdminPanel() {
   }
 
   async function handleApproveOwner(uid: string, approve: boolean) {
-    const reason = rejectionReason[uid] || "";
-    await approveOwnerApplication(uid, approve, reason);
-    setSuccess(approve ? "Owner KYC APPROVED! The owner can now add & publish hostels." : "Owner KYC REJECTED.");
-    if (inspectOwner?.uid === uid) {
-      setInspectOwner(prev => prev ? { ...prev, verified: approve, verificationStatus: approve ? "approved" : "rejected" } : null);
+    try {
+      const reason = rejectionReason[uid] || "";
+      setUsers(prev => prev.map(u => u.uid === uid ? { ...u, verified: approve, verificationStatus: approve ? "approved" : "rejected" } : u));
+      setOwnerApps(prev => prev.map(u => u.uid === uid ? { ...u, verified: approve, verificationStatus: approve ? "approved" : "rejected" } : u));
+      await approveOwnerApplication(uid, approve, reason);
+      setSuccess(approve ? "Owner KYC APPROVED! The owner can now add & publish hostels." : "Owner KYC REJECTED.");
+      if (inspectOwner?.uid === uid) {
+        setInspectOwner(prev => prev ? { ...prev, verified: approve, verificationStatus: approve ? "approved" : "rejected" } : null);
+      }
+      await loadData();
+    } catch (err) {
+      setError("Failed to update owner approval status.");
+      await loadData();
     }
-    await loadData();
   }
 
   async function handleStatusToggle(uid: string, current: string) {
-    const next = current === "active" ? "suspended" : "active";
-    await updateUserStatus(uid, next);
-    if (inspectOwner?.uid === uid) {
-      setInspectOwner(prev => prev ? { ...prev, status: next } : null);
+    try {
+      const next = current === "active" ? "suspended" : "active";
+      setUsers(prev => prev.map(u => u.uid === uid ? { ...u, status: next } : u));
+      await updateUserStatus(uid, next);
+      setSuccess(`Owner status updated to ${next.toUpperCase()}`);
+      if (inspectOwner?.uid === uid) {
+        setInspectOwner(prev => prev ? { ...prev, status: next } : null);
+      }
+      await loadData();
+    } catch (err) {
+      setError("Failed to update owner status.");
+      await loadData();
     }
-    await loadData();
   }
 
   async function handleDeleteHostel(id: string) {
