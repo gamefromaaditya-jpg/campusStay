@@ -136,7 +136,7 @@ export default function WalletPage() {
           onClick={handleClaimBonus}
           disabled={loading}
         >
-          🎁 Claim 5,000 Free Pts (₹500 Value)
+          🎁 Claim 50,000 Free Pts (₹500 Value)
         </button>
       </div>
 
@@ -149,11 +149,11 @@ export default function WalletPage() {
         <div className="card wallet-balance-card card-glass p-xl flex flex-column justify-between">
           <div>
             <div className="flex-between items-center mb-xs">
-              <span className="balance-label">Available Reward Balance</span>
-              <span className="badge badge-success text-xs font-semibold">🟢 10 Pts = ₹1 INR</span>
+              <span className="balance-label">Available Campus Points</span>
+              <span className="badge badge-success text-xs font-semibold">🟢 100 Pts = ₹1 INR</span>
             </div>
             <div className="balance-amount flex items-baseline gap-xs">
-              <span>🪙 {((wallet?.balance || 0) * 10).toLocaleString("en-IN")}</span>
+              <span>🪙 {((wallet?.balance || 0) * 100).toLocaleString("en-IN")}</span>
               <span className="text-lg font-normal text-muted">Pts</span>
             </div>
             <div className="flex items-center gap-xs mt-2xs">
@@ -179,7 +179,7 @@ export default function WalletPage() {
               onClick={handleClaimBonus}
               disabled={loading}
             >
-              🎁 New Student? Claim 5,000 Bonus Pts (₹500 Free)
+              🎁 New Student? Claim 50,000 Bonus Pts (₹500 Free)
             </button>
           </div>
         </div>
@@ -213,10 +213,10 @@ export default function WalletPage() {
             <span className="text-xs text-muted font-medium">Quick Deposit Test:</span>
             <div className="flex gap-2xs">
               <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleQuickTopup(500)}>
-                + 5,000 Pts (₹500)
+                + 50,000 Pts (₹500)
               </button>
               <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleQuickTopup(1000)}>
-                + 10,000 Pts (₹1k)
+                + 100,000 Pts (₹1k)
               </button>
             </div>
           </div>
@@ -242,11 +242,11 @@ export default function WalletPage() {
             <span style={{ fontSize: "2.5rem" }} className="block mb-xs">🪙</span>
             <h4 className="font-display text-primary">No Transactions Stored Yet</h4>
             <p className="text-muted text-xs max-w-sm mx-auto mb-md">
-              Top-up your wallet or claim your 5,000 free student points to see your permanent transaction record here.
+              Top-up your wallet or claim your 50,000 free student points to see your permanent transaction record here.
             </p>
             <div className="flex gap-sm justify-center flex-wrap">
               <button type="button" className="btn btn-primary btn-sm" onClick={handleClaimBonus} disabled={loading}>
-                🎁 Claim 5,000 Free Pts (₹500)
+                🎁 Claim 50,000 Free Pts (₹500)
               </button>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAddMoneyModal(true)}>
                 ➕ Top-up Points Now
@@ -295,7 +295,7 @@ export default function WalletPage() {
                     </td>
                     <td>
                       <strong className={t.type === "credit" ? "text-success" : "text-error"}>
-                        {t.type === "credit" ? "+" : "-"} {(t.amount * 10).toLocaleString("en-IN")} Pts
+                        {t.type === "credit" ? "+" : "-"} {(t.amount * 100).toLocaleString("en-IN")} Pts
                       </strong>
                       <span className="text-xs text-muted block">
                         (₹{t.amount.toLocaleString("en-IN")} INR)
@@ -334,7 +334,7 @@ export default function WalletPage() {
                       className={`btn btn-sm ${topupAmount === amt ? "btn-primary" : "btn-secondary"}`}
                       onClick={() => setTopupAmount(amt)}
                     >
-                      + ₹{amt}
+                      + {(amt * 100).toLocaleString("en-IN")} Pts (₹{amt})
                     </button>
                   ))}
                 </div>
