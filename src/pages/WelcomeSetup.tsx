@@ -32,7 +32,7 @@ export default function WelcomeSetup() {
   // Owner
   const [businessName, setBusinessName] = useState("");
   const [nearbyCollege, setNearbyCollege] = useState("");
-  const [totalCapacity, setTotalCapacity] = useState(25);
+  const [ownerAddress, setOwnerAddress] = useState("");
   const [upiId, setUpiId] = useState("");
 
   // Check if user already completed onboarding — if yes, redirect immediately
@@ -115,7 +115,7 @@ export default function WelcomeSetup() {
         localStorage.setItem("owner_upi", upiId);
         profilePayload.businessName = businessName;
         profilePayload.nearbyCollege = nearbyCollege;
-        profilePayload.totalCapacity = totalCapacity;
+        profilePayload.address = ownerAddress;
         profilePayload.upiId = upiId;
         profilePayload.city = targetCity;
       }
@@ -443,14 +443,13 @@ export default function WelcomeSetup() {
 
                 <div className="form-row mt-md">
                   <div className="form-group">
-                    <label>Total Room Capacity *</label>
+                    <label>Property Full Address *</label>
                     <input
-                      type="number"
+                      type="text"
                       className="input"
-                      value={totalCapacity}
-                      onChange={(e) => setTotalCapacity(Number(e.target.value))}
-                      min={1}
-                      max={500}
+                      value={ownerAddress}
+                      onChange={(e) => setOwnerAddress(e.target.value)}
+                      placeholder="e.g. 12, MG Road, Near Station, Mumbai"
                     />
                   </div>
 

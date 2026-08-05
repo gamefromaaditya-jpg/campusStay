@@ -93,7 +93,6 @@ export default function OwnerHostels() {
   const [rent, setRent] = useState("");
   const [deposit, setDeposit] = useState("");
   const [gender, setGender] = useState<"boys" | "girls" | "both">("both");
-  const [totalRooms, setTotalRooms] = useState("");
   const [amenities, setAmenities] = useState<string[]>([]);
   const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -104,6 +103,10 @@ export default function OwnerHostels() {
   const [googleMapsUrl, setGoogleMapsUrl] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
+  const [foodIncluded, setFoodIncluded] = useState(false);
+  const [electricityIncluded, setElectricityIncluded] = useState(false);
+  const [minStay, setMinStay] = useState("1 month");
+  const [noticePeriod, setNoticePeriod] = useState("1 month");
 
   // Hostel image upload
   // Room Management State
@@ -214,9 +217,11 @@ export default function OwnerHostels() {
   function resetForm() {
     setPropertyType("hostel"); setTitle(""); setDescription(""); setCity(""); setAddress("");
     setRent(""); setDeposit(""); setGender("both");
-    setTotalRooms(""); setAmenities([]); setPhone(""); setWhatsapp("");
+    setAmenities([]); setWhatsapp("");
     setInTime("10:00 PM"); setRules(""); setCollegeNearby(""); setDistanceToCollege("");
     setGoogleMapsUrl(""); setLatitude(""); setLongitude("");
+    setFoodIncluded(false); setElectricityIncluded(false);
+    setMinStay("1 month"); setNoticePeriod("1 month");
     setHostelImages([]); setImageFiles([]);
     setEditId(null); setShowForm(false);
   }
@@ -231,7 +236,6 @@ export default function OwnerHostels() {
     setRent(String(h.rent));
     setDeposit(String(h.deposit));
     setGender(h.gender);
-    setTotalRooms(String(h.totalRooms));
     setAmenities(h.amenities);
     setPhone(h.ownerPhone || "");
     setWhatsapp(h.ownerWhatsApp || h.ownerPhone || "");
@@ -242,6 +246,10 @@ export default function OwnerHostels() {
     setGoogleMapsUrl(h.googleMapsUrl || "");
     setLatitude(h.latitude ? String(h.latitude) : "");
     setLongitude(h.longitude ? String(h.longitude) : "");
+    setFoodIncluded((h as Record<string,unknown>).foodIncluded === true);
+    setElectricityIncluded((h as Record<string,unknown>).electricityIncluded === true);
+    setMinStay(((h as Record<string,unknown>).minStay as string) || "1 month");
+    setNoticePeriod(((h as Record<string,unknown>).noticePeriod as string) || "1 month");
     setHostelImages(h.images || []);
     setImageFiles([]);
     setShowForm(true);
@@ -369,8 +377,12 @@ export default function OwnerHostels() {
       amenities,
       images: allImages,
       available: true,
-      totalRooms: Number(totalRooms),
+      totalRooms: 0,
       occupiedRooms: 0,
+      foodIncluded,
+      electricityIncluded,
+      minStay,
+      noticePeriod,
     };
 
     if (editId) {
@@ -582,7 +594,33 @@ export default function OwnerHostels() {
             <div className="form-row">
               <div className="form-group"><label>Monthly Rent (₹) *</label><input type="number" className="input" value={rent} onChange={(e) => setRent(e.target.value)} placeholder="5000" required /></div>
               <div className="form-group"><label>Security Deposit (₹) *</label><input type="number" className="input" value={deposit} onChange={(e) => setDeposit(e.target.value)} placeholder="10000" required /></div>
-              <div className="form-group"><label>Total Rooms *</label><input type="number" className="input" value={totalRooms} onChange={(e) => setTotalRooms(e.target.value)} placeholder="20" required /></div>
+            </div>
+
+            <div className="form-row mt-sm">
+              <div className="form-group"><label>Minimum Stay Period</label>
+                <select className="input" value={minStay} onChange={(e) => setMinStay(e.target.value)}>
+                  <option value="1 month">1 Month</option>
+                  <option value="3 months">3 Months</option>
+                  <option value="6 months">6 Months</option>
+                  <option value="11 months">11 Months (Full Year)</option>
+                </select>
+              </div>
+              <div className="form-group"><label>Notice Period for Checkout</label>
+                <select className="input" value={noticePeriod} onChange={(e) => setNoticePeriod(e.target.value)}>
+                  <option value="15 days">15 Days</option>
+                  <option value="1 month">1 Month</option>
+                  <option value="2 months">2 Months</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="form-row mt-sm">
+              <label className={`amenity-chip ${foodIncluded ? 'selected' : ''}`} style={{ padding: '10px 16px', cursor: 'pointer' }}>
+                <input type="checkbox" checked={foodIncluded} onChange={() => setFoodIncluded(!foodIncluded)} /> 🍽️ Food / Meals Included in Rent
+              </label>
+              <label className={`amenity-chip ${electricityIncluded ? 'selected' : ''}`} style={{ padding: '10px 16px', cursor: 'pointer' }}>
+                <input type="checkbox" checked={electricityIncluded} onChange={() => setElectricityIncluded(!electricityIncluded)} /> ⚡ Electricity Included in Rent
+              </label>
             </div>
 
             <div className="form-row">
