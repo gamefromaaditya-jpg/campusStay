@@ -121,13 +121,13 @@ export default function WalletPage() {
   return (
     <div className="wallet-page container">
       {/* Header */}
-      <div className="wallet-header mb-lg flex-between items-center">
+      <div className="wallet-header mb-lg flex-between items-center flex-wrap gap-sm">
         <div>
           <h1 className="font-display text-primary" style={{ margin: 0 }}>
-            💳 CampusStay Secure Wallet & Payments
+            💳 CampusStay Secure Points & Wallet
           </h1>
           <p className="text-muted text-sm mt-2xs">
-            Fast, secure 1-click payments, instant booking refunds, and automated earnings payouts.
+            Fast 1-click payments, instant booking refunds, and automated rewards using Campus Coins & Points.
           </p>
         </div>
         <button
@@ -136,7 +136,7 @@ export default function WalletPage() {
           onClick={handleClaimBonus}
           disabled={loading}
         >
-          🎁 Claim ₹500 Bonus
+          🎁 Claim 5,000 Free Pts (₹500 Value)
         </button>
       </div>
 
@@ -148,23 +148,29 @@ export default function WalletPage() {
         {/* Main Balance Card */}
         <div className="card wallet-balance-card card-glass p-xl flex flex-column justify-between">
           <div>
-            <div className="flex-between items-center">
-              <span className="balance-label">Available Balance</span>
-              <span className="badge badge-success text-xs font-semibold">🟢 Active</span>
+            <div className="flex-between items-center mb-xs">
+              <span className="balance-label">Available Reward Balance</span>
+              <span className="badge badge-success text-xs font-semibold">🟢 10 Pts = ₹1 INR</span>
             </div>
-            <div className="balance-amount">
-              ₹{wallet ? wallet.balance.toLocaleString("en-IN") : "0"}
+            <div className="balance-amount flex items-baseline gap-xs">
+              <span>🪙 {((wallet?.balance || 0) * 10).toLocaleString("en-IN")}</span>
+              <span className="text-lg font-normal text-muted">Pts</span>
             </div>
-            <span className="balance-currency">INR • Instant Booking Ready</span>
+            <div className="flex items-center gap-xs mt-2xs">
+              <span className="balance-currency text-sm font-semibold">
+                ≈ ₹{(wallet?.balance || 0).toLocaleString("en-IN")} INR
+              </span>
+              <span className="text-xs text-muted">• Instant Booking Ready</span>
+            </div>
           </div>
 
           <div className="balance-actions mt-lg">
             <div className="grid grid-2 gap-sm mb-xs">
               <button className="btn btn-primary btn-lg" onClick={() => setShowAddMoneyModal(true)}>
-                ➕ Top-up Wallet
+                ➕ Top-up Points
               </button>
               <button className="btn btn-secondary btn-lg" onClick={() => setShowWithdrawModal(true)}>
-                🏦 Request Withdrawal
+                🏦 Withdraw Funds
               </button>
             </div>
             <button
@@ -173,7 +179,7 @@ export default function WalletPage() {
               onClick={handleClaimBonus}
               disabled={loading}
             >
-              🎁 First Time Here? Claim ₹500 Free Credit
+              🎁 New Student? Claim 5,000 Bonus Pts (₹500 Free)
             </button>
           </div>
         </div>
@@ -183,34 +189,34 @@ export default function WalletPage() {
           <div>
             <h3 className="font-display text-primary mb-xs">🔒 100% Escrow & Protection</h3>
             <p className="text-muted text-xs mb-md">
-              Your money is protected by CampusStay Escrow. Hostel booking deposits are released to owners only after student check-in.
+              Your Campus Points and money are protected by Escrow. Booking deposits are released to hostel owners only after student check-in.
             </p>
             <div className="security-badges-grid">
               <div className="security-item">
                 <span className="security-icon">⚡</span>
                 <div>
                   <strong className="text-xs block">1-Click Booking</strong>
-                  <span className="text-muted text-xs">No OTP wait time</span>
+                  <span className="text-muted text-xs">Use Points with zero OTP wait</span>
                 </div>
               </div>
               <div className="security-item">
                 <span className="security-icon">🛡️</span>
                 <div>
                   <strong className="text-xs block">Instant Refunds</strong>
-                  <span className="text-muted text-xs">Zero cancellation fees</span>
+                  <span className="text-muted text-xs">100% Points returned on cancel</span>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="pt-md mt-md border-t flex-between items-center" style={{ borderColor: "var(--cs-border)" }}>
-            <span className="text-xs text-muted">Quick Deposit Test:</span>
+            <span className="text-xs text-muted font-medium">Quick Deposit Test:</span>
             <div className="flex gap-2xs">
               <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleQuickTopup(500)}>
-                + ₹500
+                + 5,000 Pts (₹500)
               </button>
               <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleQuickTopup(1000)}>
-                + ₹1,000
+                + 10,000 Pts (₹1k)
               </button>
             </div>
           </div>
@@ -233,17 +239,17 @@ export default function WalletPage() {
 
         {transactions.length === 0 ? (
           <div className="p-xl text-center border card bg-background" style={{ borderRadius: "12px" }}>
-            <span style={{ fontSize: "2.5rem" }} className="block mb-xs">💳</span>
+            <span style={{ fontSize: "2.5rem" }} className="block mb-xs">🪙</span>
             <h4 className="font-display text-primary">No Transactions Stored Yet</h4>
             <p className="text-muted text-xs max-w-sm mx-auto mb-md">
-              Top-up your wallet or claim your student welcome bonus to see your permanent transaction record here.
+              Top-up your wallet or claim your 5,000 free student points to see your permanent transaction record here.
             </p>
             <div className="flex gap-sm justify-center flex-wrap">
               <button type="button" className="btn btn-primary btn-sm" onClick={handleClaimBonus} disabled={loading}>
-                🎁 Claim ₹500 Welcome Bonus
+                🎁 Claim 5,000 Free Pts (₹500)
               </button>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAddMoneyModal(true)}>
-                ➕ Top-up Wallet Now
+                ➕ Top-up Points Now
               </button>
             </div>
           </div>
@@ -255,8 +261,8 @@ export default function WalletPage() {
                   <th>Type</th>
                   <th>Description</th>
                   <th>Method</th>
-                  <th>Transaction Reference ID</th>
-                  <th>Amount</th>
+                  <th>Transaction Ref ID</th>
+                  <th>Points & Amount</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -289,8 +295,11 @@ export default function WalletPage() {
                     </td>
                     <td>
                       <strong className={t.type === "credit" ? "text-success" : "text-error"}>
-                        {t.type === "credit" ? "+" : "-"} ₹{t.amount.toLocaleString("en-IN")}
+                        {t.type === "credit" ? "+" : "-"} {(t.amount * 10).toLocaleString("en-IN")} Pts
                       </strong>
+                      <span className="text-xs text-muted block">
+                        (₹{t.amount.toLocaleString("en-IN")} INR)
+                      </span>
                     </td>
                     <td>
                       <span className={`badge ${t.status === "success" ? "badge-success" : "badge-warning"}`}>

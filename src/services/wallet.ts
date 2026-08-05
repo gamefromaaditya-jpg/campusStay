@@ -61,13 +61,20 @@ export async function getOrCreateWallet(userId: string): Promise<UserWallet> {
 // Real-time wallet listener
 export function onUserWallet(userId: string, callback: (wallet: UserWallet) => void): Unsubscribe {
   const ref = doc(db, WALLETS_COLLECTION, userId);
-  return onSnapshot(ref, (snap) => {
-    if (snap.exists()) {
-      callback(snap.data() as UserWallet);
-    } else {
-      getOrCreateWallet(userId).then(callback);
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (snap.exists()) {
+        callback(snap.data() as UserWallet);
+      } else {
+        getOrCreateWallet(userId).then(callback).catch(() => callback({ userId, balance: 0, currency: "INR" }));
+      }
+    },
+    (err) => {
+      console.warn("onUserWallet error:", err);
+      callback({ userId, balance: 0, currency: "INR" });
     }
-  });
+  );
 }
 
 // Real-time transactions listener
