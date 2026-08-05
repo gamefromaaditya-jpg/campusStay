@@ -235,6 +235,7 @@ export default function AdminPanel() {
     if (!confirm("Are you sure you want to permanently delete this hostel listing?")) return;
     try {
       setLoading(true);
+      setHostels(prev => prev.filter(h => h.id !== id));
       await deleteHostelByAdmin(id);
       invalidateHostelCache();
       setSuccess("Hostel listing permanently deleted.");
@@ -251,6 +252,7 @@ export default function AdminPanel() {
     if (!confirm(`Are you sure you want to permanently delete owner account "${name}"?`)) return;
     try {
       setLoading(true);
+      setUsers(prev => prev.filter(u => u.uid !== uid));
       await deleteUserByAdmin(uid);
       setSuccess(`Owner account "${name}" deleted.`);
       if (inspectOwner?.uid === uid) setInspectOwner(null);
@@ -263,22 +265,35 @@ export default function AdminPanel() {
   }
 
   async function handleVerifyHostel(id: string, current: boolean) {
-    await verifyHostel(id, !current);
-    invalidateHostelCache();
-    setSuccess(!current ? "Hostel approved and published live!" : "Hostel unpublished.");
-    if (inspectHostel?.id === id) {
-      setInspectHostel(prev => prev ? { ...prev, verified: !current, available: !current } : null);
+    try {
+      setHostels(prev => prev.map(h => h.id === id ? { ...h, verified: !current, available: !current } : h));
+      await verifyHostel(id, !current);
+      invalidateHostelCache();
+      setSuccess(!current ? "Hostel approved and published live!" : "Hostel unpublished.");
+      if (inspectHostel?.id === id) {
+        setInspectHostel(prev => prev ? { ...prev, verified: !current, available: !current } : null);
+      }
+      await loadData();
+    } catch (err) {
+      setError("Failed to change hostel verification status.");
+      await loadData();
     }
-    await loadData();
   }
 
   async function handleToggleHostelAvailability(id: string, current: boolean) {
-    await updateHostel(id, { available: !current });
-    invalidateHostelCache();
-    if (inspectHostel?.id === id) {
-      setInspectHostel(prev => prev ? { ...prev, available: !current } : null);
+    try {
+      setHostels(prev => prev.map(h => h.id === id ? { ...h, available: !current } : h));
+      await updateHostel(id, { available: !current });
+      invalidateHostelCache();
+      setSuccess(!current ? "Hostel bookings opened live!" : "Hostel bookings closed.");
+      if (inspectHostel?.id === id) {
+        setInspectHostel(prev => prev ? { ...prev, available: !current } : null);
+      }
+      await loadData();
+    } catch (err) {
+      setError("Failed to update availability status.");
+      await loadData();
     }
-    await loadData();
   }
 
   async function handleDeletePending(id: string) {
