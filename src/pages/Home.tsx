@@ -61,40 +61,50 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      {/* HERO SECTION */}
-      <section className="hero-section">
-        <div className="hero-backdrop" />
-        <div className="container hero-content text-center py-2xl">
-          <h1 className="hero-title font-display text-4xl mb-md">
-            Find & Book Your Ideal Student <br />
-            <span className="hero-highlight text-primary">Hostel & PG Near Campus</span>
+      {/* 🚀 PREMIUM HERO SECTION */}
+      <section className="hero-section text-center">
+        <div className="hero-glow-orb hero-glow-1" />
+        <div className="hero-glow-orb hero-glow-2" />
+        
+        <div className="container hero-content py-3xl relative z-10">
+          <div className="hero-top-tag animate-fade-in-down mb-md inline-flex items-center gap-xs px-md py-xs rounded-full border border-primary-alpha bg-primary-alpha text-primary text-xs font-semibold">
+            <span className="sparkle-icon">✨</span> Zero Brokerage Student Stay Marketplace
+          </div>
+
+          <h1 className="hero-title font-display text-5xl mb-lg leading-tight">
+            Find Your Campus Residence <br />
+            <span className="hero-highlight">Safe, Verified & Broker Free</span>
           </h1>
-          <p className="hero-subtitle text-muted max-w-2xl mx-auto mb-xl">
-            Verified student residences opposite top universities in Mumbai, Pune, Delhi, Bangalore & Kota. 
-            Zero brokerage, verified owners, biometric security & 3 meals included.
+
+          <p className="hero-subtitle text-muted max-w-2xl mx-auto mb-2xl text-lg">
+            Discover student hostels & PGs within walking distance of top universities. 
+            Verified owners, biometric security clearance, 3 meals daily & digital resident pass.
           </p>
 
-          <div className="hero-action-btns flex justify-center gap-md mb-xl flex-wrap">
-            <Link to="/explore" className="btn btn-primary btn-lg glow-btn">
-              🔍 Explore All Hostels & PGs
+          <div className="hero-cta-wrapper flex items-center justify-center gap-md mb-2xl flex-wrap">
+            <Link to="/login" className="btn btn-primary btn-lg glow-btn shadow-lg px-xl py-md text-md">
+              🚀 Sign In to Explore Hostels
             </Link>
-            <Link to="/welcome" className="btn btn-secondary btn-lg">
-              ✨ Complete Student Profile
+            <Link to="/login" className="btn btn-secondary btn-lg px-xl py-md text-md">
+              🔑 Create Student Account
             </Link>
           </div>
 
-          <div className="hero-colleges-row flex items-center justify-center gap-xs flex-wrap max-w-3xl mx-auto">
-            <span className="text-xs text-muted block mb-xs w-full">Quick Filter by Popular Campus:</span>
-            {colleges.slice(0, 6).map((c) => (
-              <button
-                key={c.id || c.name}
-                type="button"
-                className="chip chip-hover text-xs"
-                onClick={() => navigate(`/explore?college=${encodeURIComponent(c.name)}`)}
-              >
-                🎓 {c.name}
-              </button>
-            ))}
+          {/* DYNAMIC CAMPUS EXPLORER PILLS */}
+          <div className="hero-colleges-row flex flex-col items-center justify-center gap-sm max-w-4xl mx-auto p-lg card card-glass rounded-xl border border-border">
+            <span className="text-xs font-bold text-muted uppercase tracking-wider">🎓 Explore Hostels by Popular University:</span>
+            <div className="flex items-center justify-center gap-xs flex-wrap">
+              {colleges.slice(0, 8).map((c) => (
+                <button
+                  key={c.id || c.name}
+                  type="button"
+                  className="chip chip-hover text-xs py-xs px-md"
+                  onClick={() => navigate(`/login`)}
+                >
+                  📍 {c.name} {c.city ? `(${c.city})` : ''}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
