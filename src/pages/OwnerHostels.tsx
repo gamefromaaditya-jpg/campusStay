@@ -457,8 +457,8 @@ export default function OwnerHostels() {
         </div>
       )}
 
-      {/* KYC Banner — Only show if not verified yet */}
-      {kycStatus !== "approved" && (
+      {/* KYC Banner — Only show for non-admin owners if not verified yet */}
+      {role !== "admin" && kycStatus !== "approved" && (
         <div className="card kyc-banner-card mb-xl">
           <div className="kyc-banner-header">
             <div>

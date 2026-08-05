@@ -33,8 +33,12 @@ export default function OwnerVerificationPage() {
       navigate("/login");
       return;
     }
+    if (role === "admin" || (user.email && user.email.toLowerCase() === "yuvrajlaptop2008@gmail.com")) {
+      navigate("/admin");
+      return;
+    }
     loadKYC();
-  }, [user, authLoading]);
+  }, [user, role, authLoading, navigate]);
 
   async function loadKYC() {
     if (!user) return;
