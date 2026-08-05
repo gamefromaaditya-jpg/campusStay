@@ -441,12 +441,6 @@ export default function OwnerHostels() {
     await loadData();
   }
 
-  async function handleToggleAvailable(h: HostelData) {
-    if (!h.id) return;
-    await updateHostel(h.id, { available: !h.available });
-    await loadData();
-  }
-
   function toggleAmenity(a: string) {
     setAmenities(prev => prev.includes(a) ? prev.filter(x => x !== a) : [...prev, a]);
   }
@@ -916,7 +910,7 @@ export default function OwnerHostels() {
                           ? "Double Sharing Room"
                           : r.type === "triple"
                           ? "Triple Sharing Room"
-                          : r.type === "four"
+                          : r.type === "quad"
                           ? "Four Sharing Room"
                           : `${r.type} Sharing Room`;
 
@@ -1003,7 +997,7 @@ export default function OwnerHostels() {
                         <option value="single">Single Occupancy</option>
                         <option value="double">Double Sharing</option>
                         <option value="triple">Triple Sharing</option>
-                        <option value="four">Four Sharing</option>
+                        <option value="quad">Four Sharing</option>
                       </select>
                     </div>
                     <div className="form-group">
