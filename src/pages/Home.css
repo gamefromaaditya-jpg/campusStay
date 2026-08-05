@@ -1,0 +1,46 @@
+.home-page {
+  width: 100%;
+}
+
+.hero-section {
+  position: relative;
+  padding: 4rem 1rem 3rem;
+  background: radial-gradient(circle at 50% 20%, rgba(108, 92, 231, 0.15), transparent 70%),
+              radial-gradient(circle at 80% 80%, rgba(0, 184, 148, 0.1), transparent 60%);
+  overflow: hidden;
+}
+
+.hero-title {
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.hero-highlight {
+  background: linear-gradient(135deg, var(--primary, #6C5CE7), #a29bfe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-search-container {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(12px);
+}
+
+.stat-number {
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+.feature-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 32px rgba(108, 92, 231, 0.2);
+}
+
+.cta-banner {
+  background: radial-gradient(circle at 50% 50%, rgba(108, 92, 231, 0.12), transparent 75%);
+}
