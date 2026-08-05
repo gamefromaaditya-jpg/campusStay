@@ -96,7 +96,7 @@ export default function PropertyCard({ property, onFavoriteToggle, isFavorite, o
 
         <div className="card-footer">
           <div className="price-tag">
-            <span className="price-amount">₹{property.rent.toLocaleString('en-IN')}</span>
+            <span className="price-amount">₹{(property.rent || 0).toLocaleString('en-IN')}</span>
             <span className="price-period">/ month</span>
           </div>
           {!hideViewRoomsButton && (

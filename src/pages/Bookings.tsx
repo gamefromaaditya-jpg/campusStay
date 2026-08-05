@@ -143,8 +143,8 @@ export default function Bookings() {
 
                 <div className="booking-bottom flex-between mt-md pt-sm border-t">
                   <div className="booking-pricing">
-                    <strong className="text-lg">₹{b.rent.toLocaleString("en-IN")}/month</strong>
-                    <span className="text-tertiary text-xs block">+ ₹{b.deposit.toLocaleString("en-IN")} deposit (Total Paid: ₹{(b.totalPaid || b.rent + b.deposit).toLocaleString("en-IN")})</span>
+                    <strong className="text-lg">₹{(b.rent || 0).toLocaleString("en-IN")}/month</strong>
+                    <span className="text-tertiary text-xs block">+ ₹{(b.deposit || 0).toLocaleString("en-IN")} deposit (Total Paid: ₹{(b.totalPaid || (b.rent || 0) + (b.deposit || 0)).toLocaleString("en-IN")})</span>
                   </div>
                   <div className="booking-actions flex gap-sm">
                     <button className="btn btn-secondary btn-sm" onClick={() => setActiveInvoice(b)}>

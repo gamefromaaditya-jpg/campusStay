@@ -63,25 +63,25 @@ export default function InvoiceModal({ booking, onClose }: InvoiceModalProps) {
           </thead>
           <tbody>
             <tr>
-              <td>First Month Room Rent ({booking.roomType} Sharing)</td>
+              <td>First Month Room Rent ({booking.roomType || "Standard"} Sharing)</td>
               <td>1 Month</td>
-              <td className="text-right">₹{booking.rent.toLocaleString("en-IN")}</td>
+              <td className="text-right">₹{(booking.rent || 0).toLocaleString("en-IN")}</td>
             </tr>
             <tr>
               <td>Security Deposit (Refundable)</td>
               <td>One-time Deposit</td>
-              <td className="text-right">₹{booking.deposit.toLocaleString("en-IN")}</td>
+              <td className="text-right">₹{(booking.deposit || 0).toLocaleString("en-IN")}</td>
             </tr>
             <tr>
               <td>Platform Service Fee (1% Commission on Rent)</td>
               <td>Platform Fee</td>
-              <td className="text-right">₹{(booking.platformCommission || Math.round(booking.rent * 0.01)).toLocaleString("en-IN")}</td>
+              <td className="text-right">₹{(booking.platformCommission || Math.round((booking.rent || 0) * 0.01)).toLocaleString("en-IN")}</td>
             </tr>
           </tbody>
           <tfoot>
             <tr>
               <td colSpan={2} className="text-right"><strong>Total Amount Paid:</strong></td>
-              <td className="text-right total-amount"><strong>₹{totalPaid.toLocaleString("en-IN")}</strong></td>
+              <td className="text-right total-amount"><strong>₹{(totalPaid || 0).toLocaleString("en-IN")}</strong></td>
             </tr>
           </tfoot>
         </table>
