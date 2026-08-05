@@ -8,6 +8,7 @@ import { onUserWallet, type UserWallet } from "../services/wallet";
 import { onUserFavorites, type FavoriteItem } from "../services/favorites";
 import { uploadProfileImage } from "../services/storage";
 import { onStudentEnquiries, type EnquiryData } from "../services/enquiry";
+import { deleteOwnAccount } from "../services/auth";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./Profile.css";
 
@@ -39,6 +40,11 @@ export default function Profile() {
   const [pwdResetSuccess, setPwdResetSuccess] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Delete Account state
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -392,6 +398,69 @@ export default function Profile() {
                   </button>
                   <span className="text-xs text-muted">Sent to: {user?.email}</span>
                 </div>
+              </div>
+
+              {/* ═══ DANGER ZONE: DELETE ACCOUNT ═══ */}
+              <div className="delete-account-zone p-lg card mb-lg" style={{ border: '2px solid #e74c3c', borderRadius: 'var(--cs-radius-lg)', background: 'rgba(231, 76, 60, 0.04)' }}>
+                <h4 style={{ color: '#e74c3c' }}>⚠️ Delete Account & All Data</h4>
+                <p className="text-xs text-muted mt-xs mb-md">
+                  This will permanently delete your CampusStay account, profile, bookings, wallet balance, saved hostels, and all associated data. <strong>This action cannot be undone.</strong>
+                </p>
+
+                {!showDeleteConfirm ? (
+                  <button
+                    className="btn btn-sm"
+                    style={{ background: '#e74c3c', color: '#fff', border: 'none' }}
+                    onClick={() => setShowDeleteConfirm(true)}
+                  >
+                    🗑️ Delete My Account
+                  </button>
+                ) : (
+                  <div className="delete-confirm-box p-md card" style={{ background: 'rgba(231, 76, 60, 0.08)', border: '1px solid rgba(231, 76, 60, 0.3)', borderRadius: 'var(--cs-radius-md)' }}>
+                    <p className="text-sm font-bold mb-sm" style={{ color: '#e74c3c' }}>
+                      Are you absolutely sure? Type <strong>DELETE</strong> to confirm.
+                    </p>
+                    <input
+                      type="text"
+                      className="input mb-sm"
+                      placeholder='Type "DELETE" to confirm'
+                      value={deleteConfirmText}
+                      onChange={(e) => setDeleteConfirmText(e.target.value)}
+                      style={{ maxWidth: 300 }}
+                    />
+                    <div className="flex gap-sm mt-sm">
+                      <button
+                        className="btn btn-sm"
+                        style={{ background: '#e74c3c', color: '#fff', border: 'none', opacity: deleteConfirmText !== 'DELETE' ? 0.5 : 1 }}
+                        disabled={deleteConfirmText !== 'DELETE' || deletingAccount}
+                        onClick={async () => {
+                          if (!user || deleteConfirmText !== 'DELETE') return;
+                          setDeletingAccount(true);
+                          try {
+                            await deleteOwnAccount(user);
+                            navigate('/login');
+                          } catch (err: unknown) {
+                            const msg = err instanceof Error ? err.message : '';
+                            if (msg.includes('requires-recent-login')) {
+                              alert('For security, please log out and log back in, then try deleting again.');
+                            } else {
+                              alert('Failed to delete account. Please try again.');
+                            }
+                            setDeletingAccount(false);
+                          }
+                        }}
+                      >
+                        {deletingAccount ? 'Deleting...' : '🗑️ Permanently Delete Everything'}
+                      </button>
+                      <button
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmText(''); }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

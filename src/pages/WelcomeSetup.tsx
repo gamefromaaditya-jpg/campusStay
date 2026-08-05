@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { updateProfile } from "firebase/auth";
 import { auth, db } from "../config/firebase";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc } from "firebase/firestore";
 import { getAllColleges, type College } from "../services/college";
 import "./WelcomeSetup.css";
 
@@ -11,40 +11,71 @@ export default function WelcomeSetup() {
   const { user, role: currentRole } = useAuth();
   const navigate = useNavigate();
 
-  // Role Selection
+  const [checkingOnboarding, setCheckingOnboarding] = useState(true);
   const [selectedRole, setSelectedRole] = useState<"student" | "owner">(currentRole === "owner" ? "owner" : "student");
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0); // 0 = welcome splash
   const [loading, setLoading] = useState(false);
   const [collegesList, setCollegesList] = useState<College[]>([]);
 
-  // Common Profile Fields
+  // Common
   const [name, setName] = useState(user?.displayName || "");
   const [phone, setPhone] = useState(localStorage.getItem("student_phone") || user?.phoneNumber || "");
 
-  // 🎓 Student-Specific Fields
+  // Student
   const [targetCity, setTargetCity] = useState("Mumbai");
-  const [targetCollege, setTargetCollege] = useState(localStorage.getItem("student_college") || "St. Xavier's College, Mumbai");
+  const [targetCollege, setTargetCollege] = useState(localStorage.getItem("student_college") || "");
   const [budget, setBudget] = useState(10000);
   const [genderPref, setGenderPref] = useState<"boys" | "girls" | "both">("boys");
   const [guardianName, setGuardianName] = useState(localStorage.getItem("student_guardian_name") || "");
   const [guardianPhone, setGuardianPhone] = useState(localStorage.getItem("student_guardian_phone") || "");
 
-  // 🏢 Owner-Specific Fields
-  const [businessName, setBusinessName] = useState("Deshmukh Student Living");
-  const [nearbyCollege, setNearbyCollege] = useState("St. Xavier's College, Mumbai");
+  // Owner
+  const [businessName, setBusinessName] = useState("");
+  const [nearbyCollege, setNearbyCollege] = useState("");
   const [totalCapacity, setTotalCapacity] = useState(25);
-  const [upiId, setUpiId] = useState("owner@upi");
+  const [upiId, setUpiId] = useState("");
+
+  // Check if user already completed onboarding — if yes, redirect immediately
+  useEffect(() => {
+    if (!user) return;
+
+    const checkOnboarding = async () => {
+      try {
+        // Check Firestore first (persistent across devices)
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists() && snap.data().onboardingComplete === true) {
+          const role = snap.data().role || "student";
+          navigate(role === "owner" ? "/dashboard" : "/explore", { replace: true });
+          return;
+        }
+
+        // Fallback: check localStorage
+        if (localStorage.getItem("onboarding_complete") === "true") {
+          navigate(currentRole === "owner" ? "/dashboard" : "/explore", { replace: true });
+          return;
+        }
+      } catch {
+        // If Firestore fails, check localStorage
+        if (localStorage.getItem("onboarding_complete") === "true") {
+          navigate(currentRole === "owner" ? "/dashboard" : "/explore", { replace: true });
+          return;
+        }
+      }
+      setCheckingOnboarding(false);
+    };
+
+    checkOnboarding();
+  }, [user, navigate, currentRole]);
 
   useEffect(() => {
     getAllColleges().then((cols) => setCollegesList(cols || []));
   }, []);
 
   const handleNextStep = () => {
-    if (step === 1) {
-      if (!name.trim()) {
-        alert("Please enter your full name to proceed.");
-        return;
-      }
+    if (step === 0) {
+      setStep(1);
+    } else if (step === 1) {
+      if (!name.trim()) return;
       setStep(2);
     } else if (step === 2) {
       handleCompleteSetup();
@@ -55,12 +86,9 @@ export default function WelcomeSetup() {
     setLoading(true);
     try {
       if (auth.currentUser && name.trim()) {
-        await updateProfile(auth.currentUser, {
-          displayName: name,
-        });
+        await updateProfile(auth.currentUser, { displayName: name });
       }
 
-      // Save complete details locally
       localStorage.setItem("user_role", selectedRole);
       localStorage.setItem("student_phone", phone);
 
@@ -68,6 +96,7 @@ export default function WelcomeSetup() {
         displayName: name,
         phone,
         role: selectedRole,
+        onboardingComplete: true,
         updatedAt: new Date(),
       };
 
@@ -98,89 +127,135 @@ export default function WelcomeSetup() {
       localStorage.setItem("onboarding_complete", "true");
       setStep(3);
     } catch {
-      alert("Failed to save profile settings.");
+      // Silent fail — still mark complete
+      localStorage.setItem("onboarding_complete", "true");
+      setStep(3);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSkipSetup = () => {
+  const handleSkipSetup = async () => {
     localStorage.setItem("onboarding_complete", "true");
+    if (user?.uid) {
+      try {
+        await setDoc(doc(db, "users", user.uid), { onboardingComplete: true }, { merge: true });
+      } catch {}
+    }
     handleFinish();
   };
 
   const handleFinish = () => {
-    if (selectedRole === "owner") {
-      navigate("/dashboard");
-    } else {
-      navigate("/explore");
-    }
+    navigate(selectedRole === "owner" ? "/dashboard" : "/explore", { replace: true });
   };
+
+  if (checkingOnboarding) {
+    return (
+      <div className="welcome-setup-page container flex items-center justify-center" style={{ minHeight: "60vh" }}>
+        <div className="text-center">
+          <div className="welcome-loader" />
+          <p className="text-muted mt-md">Checking your profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const firstName = name.split(" ")[0] || "there";
 
   return (
     <div className="welcome-setup-page container page-enter">
+      {/* Ambient glow orbs */}
+      <div className="welcome-glow welcome-glow-1" />
+      <div className="welcome-glow welcome-glow-2" />
+      <div className="welcome-glow welcome-glow-3" />
+
       <div className="welcome-card card card-glass">
-        {/* Header Badge & Title */}
-        <div className="welcome-header text-center">
-          <span className="welcome-badge">
-            {selectedRole === "owner" ? "🏢 OWNER ACCOUNT SETUP" : "🎓 STUDENT ACCOUNT SETUP"}
-          </span>
-          <h1 className="font-display mt-xs">
-            {selectedRole === "owner" ? "Configure Your Hostel Management Profile" : "Personalize Your Student Home Experience"}
-          </h1>
-          <p className="text-muted text-sm max-w-md mx-auto">
-            {selectedRole === "owner"
-              ? "Set up your verified business profile & property management details."
-              : "Set up your verified profile and campus preferences for smooth room bookings."}
-          </p>
+        {/* ═══ STEP 0: WELCOME SPLASH (like ChatGPT/Claude) ═══ */}
+        {step === 0 && (
+          <div className="welcome-splash animate-fade-in-up text-center">
+            <div className="welcome-splash-icon">🏡</div>
+            <h1 className="welcome-splash-title font-display">
+              Welcome to CampusStay
+            </h1>
+            <p className="welcome-splash-subtitle text-muted">
+              Let's set up your profile in under 60 seconds so you can start exploring verified hostels & PGs near your campus.
+            </p>
 
-          {/* Role Switch Toggle */}
-          {step === 1 && (
-            <div className="role-switch-container flex justify-center gap-xs mt-md">
-              <button
-                type="button"
-                className={`btn btn-sm ${selectedRole === "student" ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setSelectedRole("student")}
-              >
-                🎓 Student Account
-              </button>
-              <button
-                type="button"
-                className={`btn btn-sm ${selectedRole === "owner" ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setSelectedRole("owner")}
-              >
-                🏢 Hostel Owner / Manager
-              </button>
+            <div className="welcome-features-grid">
+              <div className="welcome-feature-chip">
+                <span className="wf-icon">🔍</span>
+                <span>Find verified hostels</span>
+              </div>
+              <div className="welcome-feature-chip">
+                <span className="wf-icon">💳</span>
+                <span>Secure payments</span>
+              </div>
+              <div className="welcome-feature-chip">
+                <span className="wf-icon">📞</span>
+                <span>Direct owner contact</span>
+              </div>
+              <div className="welcome-feature-chip">
+                <span className="wf-icon">⭐</span>
+                <span>Verified reviews</span>
+              </div>
             </div>
-          )}
 
-          {/* 3-Step Streamlined Progress Indicator Bar */}
-          <div className="step-bar mt-lg">
-            <div className={`step-item ${step >= 1 ? "active" : ""}`}>
-              <div className="step-circle">1</div>
-              <span>Identity</span>
-            </div>
-            <div className="step-line" />
-            <div className={`step-item ${step >= 2 ? "active" : ""}`}>
-              <div className="step-circle">2</div>
-              <span>{selectedRole === "owner" ? "Property" : "Campus"}</span>
-            </div>
-            <div className="step-line" />
-            <div className={`step-item ${step >= 3 ? "active" : ""}`}>
-              <div className="step-circle">3</div>
-              <span>Ready!</span>
+            <button className="btn btn-primary btn-xl welcome-cta-btn" onClick={handleNextStep}>
+              Get Started →
+            </button>
+            <button className="btn btn-ghost text-muted text-xs mt-sm" onClick={handleSkipSetup}>
+              Skip setup for now
+            </button>
+          </div>
+        )}
+
+        {/* ═══ STEP 1-2-3 HEADER & PROGRESS ═══ */}
+        {step >= 1 && step <= 2 && (
+          <div className="welcome-header text-center">
+            <span className="welcome-badge">
+              {selectedRole === "owner" ? "🏢 OWNER ACCOUNT SETUP" : "🎓 STUDENT ACCOUNT SETUP"}
+            </span>
+
+            {step === 1 && (
+              <div className="role-switch-container flex justify-center gap-xs mt-md">
+                <button
+                  type="button"
+                  className={`btn btn-sm ${selectedRole === "student" ? "btn-primary" : "btn-secondary"}`}
+                  onClick={() => setSelectedRole("student")}
+                >
+                  🎓 Student
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${selectedRole === "owner" ? "btn-primary" : "btn-secondary"}`}
+                  onClick={() => setSelectedRole("owner")}
+                >
+                  🏢 Owner
+                </button>
+              </div>
+            )}
+
+            {/* Progress Bar */}
+            <div className="step-progress-wrap mt-lg">
+              <div className="step-progress-bar">
+                <div className="step-progress-fill" style={{ width: step === 1 ? "50%" : "100%" }} />
+              </div>
+              <span className="text-xs text-muted mt-xs block">Step {step} of 2</span>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* STEP 1: IDENTITY & CONTACT DETAILS */}
+        {/* ═══ STEP 1: IDENTITY ═══ */}
         {step === 1 && (
           <div className="setup-step-body mt-xl animate-fade-in-up">
-            <h3 className="mb-md">1️⃣ {selectedRole === "owner" ? "Owner Identity & Phone" : "Student Contact & Emergency Contact"}</h3>
-            
+            <h3 className="step-title">
+              <span className="step-title-icon">👤</span>
+              {selectedRole === "owner" ? "Owner Identity & Contact" : "Your Identity & Emergency Contact"}
+            </h3>
+
             <div className="form-row">
               <div className="form-group">
-                <label>{selectedRole === "owner" ? "Owner Full Name *" : "Student Full Name *"}</label>
+                <label>Full Name *</label>
                 <input
                   type="text"
                   className="input"
@@ -188,11 +263,12 @@ export default function WelcomeSetup() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder={selectedRole === "owner" ? "e.g. Rajesh Kumar" : "e.g. Rahul Sharma"}
                   required
+                  autoFocus
                 />
               </div>
 
               <div className="form-group">
-                <label>{selectedRole === "owner" ? "Official Phone Number *" : "WhatsApp Mobile Number *"}</label>
+                <label>{selectedRole === "owner" ? "Official Phone *" : "WhatsApp Number *"}</label>
                 <input
                   type="tel"
                   className="input"
@@ -207,19 +283,18 @@ export default function WelcomeSetup() {
             {selectedRole === "student" ? (
               <div className="form-row mt-md">
                 <div className="form-group">
-                  <label>Parent / Guardian Full Name *</label>
+                  <label>Parent / Guardian Name *</label>
                   <input
                     type="text"
                     className="input"
                     value={guardianName}
                     onChange={(e) => setGuardianName(e.target.value)}
-                    placeholder="e.g. Rajesh Guardian"
+                    placeholder="e.g. Rajesh Sharma"
                     required
                   />
                 </div>
-
                 <div className="form-group">
-                  <label>Guardian Emergency Mobile *</label>
+                  <label>Guardian Emergency Phone *</label>
                   <input
                     type="tel"
                     className="input"
@@ -232,39 +307,42 @@ export default function WelcomeSetup() {
               </div>
             ) : (
               <div className="form-group mt-md">
-                <label>Property / Business Brand Name *</label>
+                <label>Business / Hostel Brand Name *</label>
                 <input
                   type="text"
                   className="input"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="e.g. Royal Student Housing & Hostels"
+                  placeholder="e.g. Royal Student Housing"
                   required
                 />
               </div>
             )}
 
-            <div className="flex-between mt-xl">
+            <div className="step-actions mt-xl">
               <button type="button" className="btn btn-ghost text-muted" onClick={handleSkipSetup}>
-                ⏩ Skip for Now
+                Skip for now
               </button>
-              <button className="btn btn-primary btn-lg" onClick={handleNextStep}>
-                Next: {selectedRole === "owner" ? "Property Details" : "Campus Preferences"} →
+              <button className="btn btn-primary btn-lg" onClick={handleNextStep} disabled={!name.trim()}>
+                Continue →
               </button>
             </div>
           </div>
         )}
 
-        {/* STEP 2: CAMPUS OR PROPERTY PREFERENCES */}
+        {/* ═══ STEP 2: PREFERENCES ═══ */}
         {step === 2 && (
           <div className="setup-step-body mt-xl animate-fade-in-up">
             {selectedRole === "student" ? (
               <>
-                <h3 className="mb-md">2️⃣ Student Campus & Location Setup</h3>
-                
+                <h3 className="step-title">
+                  <span className="step-title-icon">🎓</span>
+                  Campus & Location Preferences
+                </h3>
+
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Target City for Accommodation *</label>
+                    <label>Target City *</label>
                     <select className="input" value={targetCity} onChange={(e) => setTargetCity(e.target.value)}>
                       <option value="Mumbai">Mumbai</option>
                       <option value="Pune">Pune</option>
@@ -275,13 +353,13 @@ export default function WelcomeSetup() {
                   </div>
 
                   <div className="form-group">
-                    <label>Target College / Institute *</label>
+                    <label>College / Institute *</label>
                     <input
                       type="text"
                       className="input"
                       value={targetCollege}
                       onChange={(e) => setTargetCollege(e.target.value)}
-                      placeholder="e.g. St. Xavier's / Symbiosis / SPIT"
+                      placeholder="e.g. St. Xavier's / IIT Bombay"
                       list="college-options"
                     />
                     <datalist id="college-options">
@@ -294,34 +372,27 @@ export default function WelcomeSetup() {
 
                 <div className="form-row mt-md">
                   <div className="form-group">
-                    <label>Gender Occupancy Preference</label>
-                    <div className="flex gap-xs mt-xs">
-                      <button
-                        type="button"
-                        className={`btn ${genderPref === "boys" ? "btn-primary" : "btn-secondary"}`}
-                        onClick={() => setGenderPref("boys")}
-                      >
-                        🧑 Boys Only
-                      </button>
-                      <button
-                        type="button"
-                        className={`btn ${genderPref === "girls" ? "btn-primary" : "btn-secondary"}`}
-                        onClick={() => setGenderPref("girls")}
-                      >
-                        👩 Girls Only
-                      </button>
-                      <button
-                        type="button"
-                        className={`btn ${genderPref === "both" ? "btn-primary" : "btn-secondary"}`}
-                        onClick={() => setGenderPref("both")}
-                      >
-                        👫 Co-ed / Any
-                      </button>
+                    <label>Gender Preference</label>
+                    <div className="gender-pills flex gap-xs mt-xs">
+                      {([
+                        { id: "boys" as const, label: "🧑 Boys", },
+                        { id: "girls" as const, label: "👩 Girls", },
+                        { id: "both" as const, label: "👫 Co-ed", },
+                      ]).map(g => (
+                        <button
+                          key={g.id}
+                          type="button"
+                          className={`btn btn-sm ${genderPref === g.id ? "btn-primary" : "btn-secondary"}`}
+                          onClick={() => setGenderPref(g.id)}
+                        >
+                          {g.label}
+                        </button>
+                      ))}
                     </div>
                   </div>
 
                   <div className="form-group">
-                    <label>Max Monthly Budget: <strong>₹{budget.toLocaleString()}/mo</strong></label>
+                    <label>Monthly Budget: <strong className="text-primary">₹{budget.toLocaleString()}/mo</strong></label>
                     <input
                       type="range"
                       min="3000"
@@ -331,16 +402,23 @@ export default function WelcomeSetup() {
                       onChange={(e) => setBudget(Number(e.target.value))}
                       className="range-input mt-xs"
                     />
+                    <div className="flex-between text-xs text-muted mt-2xs">
+                      <span>₹3,000</span>
+                      <span>₹30,000</span>
+                    </div>
                   </div>
                 </div>
               </>
             ) : (
               <>
-                <h3 className="mb-md">2️⃣ Property Location & Campus Proximity</h3>
-                
+                <h3 className="step-title">
+                  <span className="step-title-icon">🏢</span>
+                  Property Location & Details
+                </h3>
+
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Property Location City *</label>
+                    <label>Property City *</label>
                     <select className="input" value={targetCity} onChange={(e) => setTargetCity(e.target.value)}>
                       <option value="Mumbai">Mumbai</option>
                       <option value="Pune">Pune</option>
@@ -351,13 +429,13 @@ export default function WelcomeSetup() {
                   </div>
 
                   <div className="form-group">
-                    <label>Nearest Student College Campus *</label>
+                    <label>Nearest College Campus *</label>
                     <input
                       type="text"
                       className="input"
                       value={nearbyCollege}
                       onChange={(e) => setNearbyCollege(e.target.value)}
-                      placeholder="e.g. Symbiosis / St. Xavier's Campus"
+                      placeholder="e.g. Symbiosis / SPIT"
                       list="college-options"
                     />
                   </div>
@@ -365,7 +443,7 @@ export default function WelcomeSetup() {
 
                 <div className="form-row mt-md">
                   <div className="form-group">
-                    <label>Total Rooms Capacity in Hostel / PG *</label>
+                    <label>Total Room Capacity *</label>
                     <input
                       type="number"
                       className="input"
@@ -377,7 +455,7 @@ export default function WelcomeSetup() {
                   </div>
 
                   <div className="form-group">
-                    <label>UPI ID for Student Rent Payouts *</label>
+                    <label>UPI ID for Rent Payouts *</label>
                     <input
                       type="text"
                       className="input"
@@ -391,47 +469,50 @@ export default function WelcomeSetup() {
               </>
             )}
 
-            <div className="flex-between mt-xl">
+            <div className="step-actions mt-xl">
               <button className="btn btn-secondary" onClick={() => setStep(1)}>
                 ← Back
               </button>
               <div className="flex gap-xs">
                 <button type="button" className="btn btn-ghost text-muted" onClick={handleSkipSetup}>
-                  ⏩ Skip for Now
+                  Skip
                 </button>
                 <button className="btn btn-primary btn-lg" onClick={handleCompleteSetup} disabled={loading}>
-                  {loading ? "Saving Setup..." : "Complete & Finish ✨"}
+                  {loading ? "Saving..." : "Complete Setup ✨"}
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* STEP 3: SUCCESS LAUNCH SCREEN */}
+        {/* ═══ STEP 3: SUCCESS ═══ */}
         {step === 3 && (
-          <div className="setup-step-body text-center py-xl mt-md animate-fade-in-up">
-            <div className="celebration-badge">🎉 SETUP COMPLETE!</div>
-            <h2 className="font-display mt-md">Welcome Aboard, {name}!</h2>
+          <div className="welcome-success text-center py-xl animate-fade-in-up">
+            <div className="success-confetti">🎉</div>
+            <div className="success-check-ring">
+              <span className="success-check">✓</span>
+            </div>
+            <h2 className="font-display mt-lg">You're all set, {firstName}!</h2>
             <p className="text-muted max-w-md mx-auto mt-xs">
-              Your CampusStay profile is configured and ready. You are logged in as a{" "}
-              <strong>{selectedRole === "owner" ? "Hostel Owner / Manager" : "Student Resident"}</strong>.
+              Your CampusStay profile is ready. You're signed in as{" "}
+              <strong>{selectedRole === "owner" ? "Hostel Owner" : "Student"}</strong>.
             </p>
 
-            <div className="setup-summary-card card p-lg my-xl max-w-lg mx-auto">
+            <div className="success-summary card card-glass p-lg my-lg max-w-md mx-auto">
               <div className="flex items-center gap-md">
-                <span className="avatar-placeholder text-2xl font-bold">{name[0] || "👤"}</span>
+                <div className="success-avatar">{name[0]?.toUpperCase() || "👤"}</div>
                 <div className="text-left">
                   <h4 className="m-0">{name}</h4>
-                  <span className="badge badge-primary text-xs mt-xs">
-                    {selectedRole === "owner" ? `🏢 Owner • ${businessName}` : `🎓 Student • ${targetCollege}`}
+                  <span className="badge badge-primary text-xs mt-2xs">
+                    {selectedRole === "owner" ? `🏢 ${businessName || "Owner"}` : `🎓 ${targetCollege || "Student"}`}
                   </span>
-                  <p className="text-xs text-muted mt-xs">📞 {phone}</p>
+                  {phone && <p className="text-xs text-muted mt-2xs">📞 {phone}</p>}
                 </div>
               </div>
             </div>
 
-            <button className="btn btn-primary btn-lg px-xl" onClick={handleFinish}>
-              {selectedRole === "owner" ? "🏢 Open Owner Dashboard →" : "🔍 Explore Hostels Now →"}
+            <button className="btn btn-primary btn-xl welcome-cta-btn" onClick={handleFinish}>
+              {selectedRole === "owner" ? "🏢 Open Dashboard →" : "🔍 Explore Hostels →"}
             </button>
           </div>
         )}

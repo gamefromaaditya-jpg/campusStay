@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { signInWithGoogle, signInWithEmail, signUpWithEmail } from "../services/auth";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../config/firebase";
 import type { UserRole } from "../types";
 import "./Login.css";
 
@@ -17,26 +19,48 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
-  const checkOnboardingAndNavigate = (targetRole?: string) => {
-    const isComplete = localStorage.getItem("onboarding_complete") === "true";
-    const userRole = targetRole || localStorage.getItem("user_role") || role;
-    if (isComplete) {
-      if (userRole === "owner") {
-        navigate("/dashboard");
-      } else {
-        navigate("/explore");
-      }
-    } else {
-      navigate("/welcome");
+  // Check Firestore for onboarding status and navigate accordingly
+  const navigateAfterAuth = async (uid: string, isNewUser: boolean = false, userEmail?: string) => {
+    // Admin override
+    if (userEmail?.toLowerCase() === "yuvrajlaptop2008@gmail.com") {
+      navigate("/admin");
+      return;
     }
+
+    // New signup → always go to welcome
+    if (isNewUser) {
+      navigate("/welcome");
+      return;
+    }
+
+    // Returning user → check Firestore onboardingComplete
+    try {
+      const snap = await getDoc(doc(db, "users", uid));
+      if (snap.exists() && snap.data().onboardingComplete === true) {
+        const userRole = snap.data().role || "student";
+        localStorage.setItem("onboarding_complete", "true");
+        navigate(userRole === "owner" ? "/dashboard" : "/explore");
+        return;
+      }
+    } catch {}
+
+    // Fallback: check localStorage
+    if (localStorage.getItem("onboarding_complete") === "true") {
+      const storedRole = localStorage.getItem("user_role") || role;
+      navigate(storedRole === "owner" ? "/dashboard" : "/explore");
+      return;
+    }
+
+    // No onboarding record → show welcome
+    navigate("/welcome");
   };
 
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
       setError("");
-      await signInWithGoogle();
-      navigate("/welcome");
+      const userObj = await signInWithGoogle();
+      await navigateAfterAuth(userObj.uid, false, userObj.email || undefined);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to sign in with Google");
     } finally {
@@ -50,15 +74,11 @@ export default function Login() {
       setLoading(true);
       setError("");
       if (isSignUp) {
-        await signUpWithEmail(email, password, name, role, phone, businessName);
-        navigate("/welcome");
+        const userObj = await signUpWithEmail(email, password, name, role, phone, businessName);
+        await navigateAfterAuth(userObj.uid, true, userObj.email || undefined);
       } else {
         const userObj = await signInWithEmail(email, password);
-        if (userObj.email?.toLowerCase() === "yuvrajlaptop2008@gmail.com") {
-          navigate("/admin");
-        } else {
-          navigate("/welcome");
-        }
+        await navigateAfterAuth(userObj.uid, false, userObj.email || undefined);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Authentication failed");

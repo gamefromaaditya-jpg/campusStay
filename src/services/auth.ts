@@ -392,3 +392,50 @@ export async function deleteUserByAdmin(uid: string) {
 export async function deletePendingOwner(id: string) {
   await deleteDoc(doc(db, "pendingOwners", id));
 }
+
+// ── Self-Delete: User deletes their own account & all data ──
+export async function deleteOwnAccount(user: User) {
+  const uid = user.uid;
+
+  try {
+    // 1. Delete Firestore user profile
+    await deleteDoc(doc(db, "users", uid));
+  } catch (err) {
+    console.warn("Firestore profile delete:", err);
+  }
+
+  try {
+    // 2. Delete user bookings
+    const bookSnap = await getDocs(
+      query(collection(db, "bookings"), where("userId", "==", uid))
+    );
+    for (const d of bookSnap.docs) {
+      await deleteDoc(doc(db, "bookings", d.id));
+    }
+  } catch (err) {
+    console.warn("Bookings cleanup:", err);
+  }
+
+  try {
+    // 3. Delete user wallet
+    await deleteDoc(doc(db, "wallets", uid));
+  } catch (err) {
+    console.warn("Wallet cleanup:", err);
+  }
+
+  try {
+    // 4. Delete user favorites
+    const favSnap = await getDocs(collection(db, "users", uid, "favorites"));
+    for (const d of favSnap.docs) {
+      await deleteDoc(doc(db, "users", uid, "favorites", d.id));
+    }
+  } catch (err) {
+    console.warn("Favorites cleanup:", err);
+  }
+
+  // 5. Clear all localStorage
+  localStorage.clear();
+
+  // 6. Delete Firebase Auth account
+  await user.delete();
+}
