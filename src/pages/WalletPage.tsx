@@ -303,18 +303,20 @@ export default function WalletPage() {
                       <span className="text-muted text-2xs">100% Points returned on cancel</span>
                     </div>
                   </div>
-                </div>
-              </div>
-
-              <div className="pt-md mt-md border-t flex-between items-center" style={{ borderColor: "var(--cs-border)" }}>
-                <span className="text-xs text-muted font-medium">Quick Deposit Test:</span>
-                <div className="flex gap-2xs">
-                  <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleQuickTopup(500)}>
-                    + 50,000 Pts (₹500)
-                  </button>
-                  <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleQuickTopup(1000)}>
-                    + 100,000 Pts (₹1k)
-                  </button>
+                  <div className="security-item-card">
+                    <div className="security-icon-wrap">🏦</div>
+                    <div>
+                      <strong className="text-xs block">Escrow Lock</strong>
+                      <span className="text-muted text-2xs">Funds safe till check-in</span>
+                    </div>
+                  </div>
+                  <div className="security-item-card">
+                    <div className="security-icon-wrap">🔒</div>
+                    <div>
+                      <strong className="text-xs block">24/7 Ledger</strong>
+                      <span className="text-muted text-2xs">Immutable Firestore audit</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
