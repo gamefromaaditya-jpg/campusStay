@@ -12,7 +12,7 @@ import {
   approveOwnerApplication,
   type OwnerRecord,
 } from "../services/auth";
-import { getAllHostelsAdmin, verifyHostel, updateHostel, deleteHostelByAdmin, invalidateHostelCache, type HostelData } from "../services/hostel";
+import { getAllHostelsAdmin, addHostel, verifyHostel, updateHostel, deleteHostelByAdmin, invalidateHostelCache, type HostelData } from "../services/hostel";
 import { getOrCreateChat } from "../services/chat";
 import { addCollegeByAdmin, getAllColleges, onCollegesList, deleteCollegeByAdmin, type College } from "../services/college";
 import "./AdminPanel.css";
@@ -149,11 +149,10 @@ export default function AdminPanel() {
     if (!hTitle || !hAddress) return;
     setLoading(true);
     try {
-      const newHostel: HostelData = {
-        id: "p_" + Date.now(),
+      const hostelId = await addHostel({
         ownerId: user?.uid || "admin",
         ownerName: "Admin Verified Property",
-        ownerPhone: "+91 8999582126",
+        ownerPhone: user?.phoneNumber || "+91 8999582126",
         title: hTitle,
         description: `Property verified & published live by Admin on CampusStay.`,
         city: hCity,
@@ -166,18 +165,20 @@ export default function AdminPanel() {
         gender: hGender,
         amenities: ["WiFi", "AC", "CCTV", "Food Included", "Security Guard"],
         images: ["https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"],
-        verified: true,
         available: true,
-        rating: 5.0,
-        totalReviews: 1,
         totalRooms: Number(hTotalRooms),
         occupiedRooms: 0,
-      };
-      setHostels((prev) => [newHostel, ...prev]);
+      });
+
+      await verifyHostel(hostelId, true);
+      invalidateHostelCache();
+
       setSuccess(`Hostel "${hTitle}" created and published live on CampusStay!`);
       setShowAddHostelModal(false);
       setHTitle(""); setHAddress(""); setHMapsUrl("");
-    } catch {
+      await loadData();
+    } catch (err) {
+      console.error(err);
       setError("Failed to add hostel.");
     } finally {
       setLoading(false);
@@ -235,6 +236,7 @@ export default function AdminPanel() {
     try {
       setLoading(true);
       await deleteHostelByAdmin(id);
+      invalidateHostelCache();
       setSuccess("Hostel listing permanently deleted.");
       if (inspectHostel?.id === id) setInspectHostel(null);
       await loadData();
@@ -272,6 +274,7 @@ export default function AdminPanel() {
 
   async function handleToggleHostelAvailability(id: string, current: boolean) {
     await updateHostel(id, { available: !current });
+    invalidateHostelCache();
     if (inspectHostel?.id === id) {
       setInspectHostel(prev => prev ? { ...prev, available: !current } : null);
     }
@@ -283,14 +286,15 @@ export default function AdminPanel() {
     await loadData();
   }
 
-  async function handleAdminChat(targetUid: string, targetName: string) {
-    if (!user) return;
-    try {
-      const chatId = await getOrCreateChat(user.uid, targetUid, "Admin Center", targetName);
-      navigate(`/chat?room=${chatId}`);
-    } catch (err) {
-      console.warn("Admin chat error:", err);
+  async function handleAdminChat(targetPhone: string, targetName: string) {
+    const phoneClean = (targetPhone || "").replace(/\D/g, "");
+    if (!phoneClean) {
+      alert(`No phone number available for ${targetName}.`);
+      return;
     }
+    const fullPhone = phoneClean.length === 10 ? `91${phoneClean}` : phoneClean;
+    const msg = encodeURIComponent(`Hello ${targetName}, reaching out from CampusStay Admin Team regarding your hostel platform account.`);
+    window.open(`https://wa.me/${fullPhone}?text=${msg}`, "_blank");
   }
 
   const registeredOwners = users.filter((u) => u.role === "owner");
@@ -573,7 +577,7 @@ export default function AdminPanel() {
                       <button className="btn btn-secondary" onClick={() => setInspectOwner(o)}>
                         🔍 View Owner Profile & Hostels
                       </button>
-                      <button className="btn btn-ghost" onClick={() => handleAdminChat(o.uid, o.displayName || o.businessName || "Owner")}>
+                      <button className="btn btn-ghost" onClick={() => handleAdminChat(o.phone || "", o.displayName || o.businessName || "Owner")}>
                         💬 Chat Direct
                       </button>
                       <div className="reject-inline">
@@ -673,7 +677,7 @@ export default function AdminPanel() {
                             <button className="btn btn-secondary btn-sm" onClick={() => setInspectOwner(o)}>
                               🔍 Inspect
                             </button>
-                            <button className="btn btn-ghost btn-sm" onClick={() => handleAdminChat(o.uid, o.displayName || o.businessName || "Owner")}>
+                            <button className="btn btn-ghost btn-sm" onClick={() => handleAdminChat(o.phone || "", o.displayName || o.businessName || "Owner")}>
                               💬 Chat
                             </button>
                             {!o.verified ? (
@@ -1047,7 +1051,7 @@ export default function AdminPanel() {
             </div>
 
             <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => handleAdminChat(inspectOwner.uid, inspectOwner.displayName || "Owner")}>
+              <button className="btn btn-secondary" onClick={() => handleAdminChat(inspectOwner.phone || "", inspectOwner.displayName || inspectOwner.businessName || "Owner")}>
                 💬 Chat with Owner
               </button>
               <button className="btn btn-ghost" onClick={() => handleStatusToggle(inspectOwner.uid, inspectOwner.status)}>
@@ -1155,7 +1159,7 @@ export default function AdminPanel() {
             </div>
 
             <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => handleAdminChat(inspectHostel.ownerId, inspectHostel.ownerName || "Owner")}>
+              <button className="btn btn-secondary" onClick={() => handleAdminChat(inspectHostel.ownerPhone || "", inspectHostel.ownerName || "Owner")}>
                 💬 Chat with Owner
               </button>
               <button className={`btn ${inspectHostel.available ? "btn-ghost" : "btn-primary"}`} onClick={() => handleToggleHostelAvailability(inspectHostel.id!, inspectHostel.available)}>
