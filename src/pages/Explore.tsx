@@ -51,6 +51,7 @@ export default function Explore() {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [search, setSearch] = useState(initialSearch);
   const [city, setCity] = useState(initialCity);
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [collegeFilter, setCollegeFilter] = useState("all");
   const [genderFilter, setGenderFilter] = useState("all");
   const [maxPrice, setMaxPrice] = useState(25000);
@@ -155,6 +156,7 @@ export default function Explore() {
   const filtered = properties.filter(p => {
     if (city !== "All" && p.city.toLowerCase() !== city.toLowerCase()) return false;
     if (genderFilter !== "all" && p.gender !== genderFilter && p.gender !== "both") return false;
+    if (categoryFilter !== "all" && (p as any).type !== categoryFilter) return false;
     if (p.rent > maxPrice) return false;
     
     // College Filter
@@ -188,6 +190,7 @@ export default function Explore() {
   const resetFilters = () => {
     setSearch("");
     setCity("All");
+    setCategoryFilter("all");
     setCollegeFilter("all");
     setGenderFilter("all");
     setMaxPrice(25000);
@@ -250,7 +253,7 @@ export default function Explore() {
           </div>
 
           {/* Clear Reset Option */}
-          {(search || city !== "All" || collegeFilter !== "all") && (
+          {(search || city !== "All" || collegeFilter !== "all" || categoryFilter !== "all" || genderFilter !== "all") && (
             <button
               type="button"
               className="btn btn-ghost text-error px-md"
@@ -260,6 +263,59 @@ export default function Explore() {
               🧹 Clear
             </button>
           )}
+        </div>
+
+        {/* 🏷️ Quick Category & Gender Filter Chips */}
+        <div className="flex-between items-center mt-md pt-sm border-t flex-wrap gap-sm">
+          <div className="flex items-center gap-xs flex-wrap">
+            <span className="text-xs text-muted font-semibold mr-2xs">Type:</span>
+            <button
+              className={`chip ${categoryFilter === "all" ? "active" : ""}`}
+              onClick={() => setCategoryFilter("all")}
+            >
+              All Types
+            </button>
+            <button
+              className={`chip ${categoryFilter === "hostel" ? "active" : ""}`}
+              onClick={() => setCategoryFilter("hostel")}
+            >
+              🏨 Hostels
+            </button>
+            <button
+              className={`chip ${categoryFilter === "pg" ? "active" : ""}`}
+              onClick={() => setCategoryFilter("pg")}
+            >
+              🏡 PGs
+            </button>
+            <button
+              className={`chip ${categoryFilter === "apartment" ? "active" : ""}`}
+              onClick={() => setCategoryFilter("apartment")}
+            >
+              🏢 Apartments
+            </button>
+          </div>
+
+          <div className="flex items-center gap-xs flex-wrap">
+            <span className="text-xs text-muted font-semibold mr-2xs">Gender:</span>
+            <button
+              className={`chip ${genderFilter === "all" ? "active" : ""}`}
+              onClick={() => setGenderFilter("all")}
+            >
+              All
+            </button>
+            <button
+              className={`chip ${genderFilter === "boys" ? "active" : ""}`}
+              onClick={() => setGenderFilter("boys")}
+            >
+              👦 Boys
+            </button>
+            <button
+              className={`chip ${genderFilter === "girls" ? "active" : ""}`}
+              onClick={() => setGenderFilter("girls")}
+            >
+              👧 Girls
+            </button>
+          </div>
         </div>
       </div>
       <main className="explore-main-full">
