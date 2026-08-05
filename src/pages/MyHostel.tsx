@@ -87,21 +87,21 @@ export default function MyHostel() {
             <div className="grid grid-3 gap-md my-md text-sm">
               <div>
                 <span className="text-xs text-muted block">RESIDENT NAME</span>
-                <strong>{user?.displayName || activeBooking.studentName}</strong>
+                <strong>{user?.displayName || activeBooking.studentName || "Resident Student"}</strong>
               </div>
               <div>
                 <span className="text-xs text-muted block">HOSTEL / PG PROPERTY</span>
-                <strong>{activeBooking.hostelTitle}</strong>
+                <strong>{activeBooking.hostelTitle || "Hostel Residence"}</strong>
               </div>
               <div>
                 <span className="text-xs text-muted block">ROOM NO. & SHARING</span>
-                <strong className="text-primary">#{activeBooking.roomId || "R102"} ({activeBooking.roomType.toUpperCase()})</strong>
+                <strong className="text-primary">#{activeBooking.roomId || "R102"} ({(activeBooking.roomType || "Standard").toUpperCase()})</strong>
               </div>
             </div>
 
             <div className="flex-between border-t pt-sm text-xs text-muted">
-              <span>📍 Address: {activeBooking.hostelAddress}, {activeBooking.hostelCity}</span>
-              <span>Ref: <code>{activeBooking.paymentRef}</code></span>
+              <span>📍 Address: {activeBooking.hostelAddress || "Campus Location"}, {activeBooking.hostelCity || "City"}</span>
+              <span>Ref: <code>{activeBooking.paymentRef || activeBooking.id || "REF-COMPLETED"}</code></span>
             </div>
           </div>
 
@@ -117,15 +117,15 @@ export default function MyHostel() {
                 </div>
                 <div className="info-item flex-between mb-xs">
                   <span className="text-muted">Monthly Rent:</span>
-                  <strong>₹{activeBooking.rent.toLocaleString("en-IN")}/mo</strong>
+                  <strong>₹{(activeBooking.rent || 0).toLocaleString("en-IN")}/mo</strong>
                 </div>
                 <div className="info-item flex-between mb-xs">
                   <span className="text-muted">Security Deposit Paid:</span>
-                  <strong>₹{activeBooking.deposit.toLocaleString("en-IN")}</strong>
+                  <strong>₹{(activeBooking.deposit || 0).toLocaleString("en-IN")}</strong>
                 </div>
                 <div className="info-item flex-between mb-xs">
                   <span className="text-muted">Payment Gateway Method:</span>
-                  <strong className="text-uppercase">{activeBooking.paymentMethod}</strong>
+                  <strong className="text-uppercase">{activeBooking.paymentMethod || "Online Checkout"}</strong>
                 </div>
               </div>
 
