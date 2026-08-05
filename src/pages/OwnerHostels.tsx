@@ -16,7 +16,7 @@ import { submitOwnerKYC } from "../services/auth";
 import { uploadKYCDocument, uploadHostelImage } from "../services/storage";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
-import { onOwnerEnquiries, updateEnquiryStatus, type EnquiryData } from "../services/enquiry";
+import { onCollegesList, type College } from "../services/college";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./OwnerHostels.css";
 
@@ -52,6 +52,15 @@ export default function OwnerHostels() {
     });
     return () => unsub();
   }, [user]);
+
+  const [collegesList, setCollegesList] = useState<College[]>([]);
+
+  useEffect(() => {
+    const unsubCol = onCollegesList((list) => {
+      setCollegesList(list || []);
+    });
+    return () => unsubCol();
+  }, []);
 
   // Compulsory Owner KYC state
   const [kycStatus, setKycStatus] = useState<string>("unverified");
@@ -531,7 +540,21 @@ export default function OwnerHostels() {
             <div className="form-row">
               <div className="form-group">
                 <label>🎓 Nearby College / University Campus</label>
-                <input type="text" className="input" value={collegeNearby} onChange={(e) => setCollegeNearby(e.target.value)} placeholder="e.g. St. Xavier's College / Symbiosis / IIT Bombay" />
+                <input
+                  type="text"
+                  className="input"
+                  list="colleges-datalist"
+                  value={collegeNearby}
+                  onChange={(e) => setCollegeNearby(e.target.value)}
+                  placeholder="Select or type college name (e.g. SPIT / Symbiosis / IIT Bombay)"
+                />
+                <datalist id="colleges-datalist">
+                  {collegesList.map((c) => (
+                    <option key={c.id || c.name} value={c.name}>
+                      {c.city ? `${c.name} (${c.city})` : c.name}
+                    </option>
+                  ))}
+                </datalist>
               </div>
               <div className="form-group">
                 <label>🚶 Walking Distance / Time to College</label>

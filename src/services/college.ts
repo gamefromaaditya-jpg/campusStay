@@ -48,6 +48,17 @@ function saveLocalColleges(list: College[]) {
   } catch {}
 }
 
+const DELETED_COLLEGES_KEY = "campusstay_deleted_colleges";
+
+function getDeletedCollegeIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DELETED_COLLEGES_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
 export async function addCollegeByAdmin(data: Omit<College, "id" | "createdAt">): Promise<string> {
   const newCol: College = {
     id: "col_" + Date.now(),
@@ -69,15 +80,22 @@ export async function addCollegeByAdmin(data: Omit<College, "id" | "createdAt">)
 }
 
 export async function getAllColleges(): Promise<College[]> {
+  const deletedIds = getDeletedCollegeIds();
   try {
     const snap = await getDocs(collection(db, COLLEGES_COLLECTION));
     const customColleges = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as College);
     const combined = [...customColleges, ...getLocalColleges()];
     const uniqueMap = new Map<string, College>();
-    combined.forEach((c) => uniqueMap.set(c.name.toLowerCase(), c));
+    combined.forEach((c) => {
+      const colId = c.id || c.name.toLowerCase();
+      if (!deletedIds.has(c.id || "") && !deletedIds.has(c.name.toLowerCase())) {
+        uniqueMap.set(c.name.toLowerCase(), c);
+      }
+    });
     return Array.from(uniqueMap.values());
   } catch {
-    return getLocalColleges();
+    const local = getLocalColleges().filter(c => !deletedIds.has(c.id || "") && !deletedIds.has(c.name.toLowerCase()));
+    return local;
   }
 }
 
@@ -86,8 +104,11 @@ export function onCollegesList(callback: (colleges: College[]) => void): Unsubsc
     const local = getLocalColleges();
     const combined = [...firestoreList, ...local];
     const map = new Map<string, College>();
+    const deletedIds = getDeletedCollegeIds();
     combined.forEach((c) => {
-      if (c.name) map.set(c.name.toLowerCase(), c);
+      if (c.name && !deletedIds.has(c.id || "") && !deletedIds.has(c.name.toLowerCase())) {
+        map.set(c.name.toLowerCase(), c);
+      }
     });
     callback(Array.from(map.values()));
   };
@@ -109,7 +130,11 @@ export function onCollegesList(callback: (colleges: College[]) => void): Unsubsc
 }
 
 export async function deleteCollegeByAdmin(id: string): Promise<void> {
-  const list = getLocalColleges().filter((c) => c.id !== id);
+  const deletedIds = getDeletedCollegeIds();
+  deletedIds.add(id);
+  localStorage.setItem(DELETED_COLLEGES_KEY, JSON.stringify(Array.from(deletedIds)));
+
+  const list = getLocalColleges().filter((c) => c.id !== id && c.name.toLowerCase() !== id.toLowerCase());
   saveLocalColleges(list);
 
   try {

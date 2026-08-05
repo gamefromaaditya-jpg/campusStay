@@ -4,7 +4,7 @@ import PropertyCard from "../components/PropertyCard/PropertyCard";
 import CompareModal from "../components/CompareModal/CompareModal";
 import type { Property } from "../types";
 import { getVerifiedHostelsForStudents, type HostelData } from "../services/hostel";
-import { getAllColleges, type College } from "../services/college";
+import { getAllColleges, onCollegesList, type College } from "../services/college";
 import { useAuth } from "../context/AuthContext";
 import { onUserFavorites, toggleFavorite } from "../services/favorites";
 import "./Explore.css";
@@ -64,6 +64,10 @@ export default function Explore() {
 
   useEffect(() => {
     loadLiveHostels();
+    const unsubCol = onCollegesList((list) => {
+      setCollegesList(list || []);
+    });
+    return () => unsubCol();
   }, []);
 
   useEffect(() => {
