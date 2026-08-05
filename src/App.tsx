@@ -33,6 +33,13 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (user) return <Navigate to="/explore" replace />;
+  return <>{children}</>;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -43,7 +50,7 @@ export default function App() {
             <Navbar />
             <main style={{ flex: 1 }}>
               <Routes>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<PublicOnlyRoute><Home /></PublicOnlyRoute>} />
                 <Route path="/explore" element={<Explore />} />
                 <Route path="/support" element={<SupportPage />} />
                 <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
@@ -51,7 +58,7 @@ export default function App() {
                 <Route path="/my-hostel" element={<ProtectedRoute><MyHostel /></ProtectedRoute>} />
                 <Route path="/payment" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
                 <Route path="/invoice/:id" element={<ProtectedRoute><InvoicePage /></ProtectedRoute>} />
-                <Route path="/login" element={<Login />} />
+                <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
                 <Route path="/welcome" element={<ProtectedRoute><WelcomeSetup /></ProtectedRoute>} />
                 <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                 <Route path="/property/:id" element={<PropertyDetail />} />
@@ -60,7 +67,7 @@ export default function App() {
                 <Route path="/admin" element={<ProtectedRoute><AdminPanel /></ProtectedRoute>} />
                 <Route path="/my-hostels" element={<ProtectedRoute><OwnerHostels /></ProtectedRoute>} />
                 <Route path="/owner-verification" element={<ProtectedRoute><OwnerVerificationPage /></ProtectedRoute>} />
-                <Route path="*" element={<Home />} />
+                <Route path="*" element={<Explore />} />
               </Routes>
             </main>
             <Footer />

@@ -52,7 +52,7 @@ export default function Navbar() {
   return (
     <nav className="navbar">
       <div className="navbar-inner container">
-        <Link to="/" className="navbar-brand">
+        <Link to={user ? "/explore" : "/"} className="navbar-brand">
           <span className="brand-icon">🏡</span>
           <span className="brand-text">Campus<span className="brand-accent">Stay</span></span>
         </Link>
