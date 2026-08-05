@@ -294,25 +294,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* CALL TO ACTION STRIP */}
-      <section className="cta-banner py-2xl text-center">
-        <div className="container max-w-2xl card card-glass p-2xl mx-auto">
-          <span className="icon-large mb-md block">🏢</span>
-          <h2>Are You a Hostel / PG Owner?</h2>
-          <p className="text-muted text-sm mb-lg">
-            List your hostel on CampusStay and connect directly with thousands of verified college students without paying brokerage commissions.
-          </p>
-          <div className="flex justify-center gap-md flex-wrap">
-            <Link to="/login" className="btn btn-primary btn-lg">
-              ➕ List Your Hostel Now
-            </Link>
-            <Link to="/explore" className="btn btn-secondary btn-lg">
-              🔍 Explore All Hostels
-            </Link>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
