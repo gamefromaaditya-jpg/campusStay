@@ -308,6 +308,17 @@ export const DEFAULT_OWNERS: OwnerRecord[] = [
   },
 ];
 
+const DELETED_USERS_KEY = "cs_deleted_uids";
+
+function getDeletedUIDs(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DELETED_USERS_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
 // Get all users (admin)
 export async function getAllUsers(): Promise<OwnerRecord[]> {
   try {
@@ -317,8 +328,12 @@ export async function getAllUsers(): Promise<OwnerRecord[]> {
     );
     const combined = [...DEFAULT_OWNERS, ...firestoreList];
     const uniqueMap = new Map<string, OwnerRecord>();
+    const deletedUIDs = getDeletedUIDs();
+
     combined.forEach((u) => {
-      if (u.uid) uniqueMap.set(u.uid, u);
+      if (u.uid && !deletedUIDs.has(u.uid) && u.status !== "deleted") {
+        uniqueMap.set(u.uid, u);
+      }
     });
     return Array.from(uniqueMap.values());
   } catch (err) {
@@ -362,6 +377,11 @@ export async function updateUserStatus(
 // Delete user/owner profile (admin)
 export async function deleteUserByAdmin(uid: string) {
   try {
+    const deletedSet = getDeletedUIDs();
+    deletedSet.add(uid);
+    localStorage.setItem(DELETED_USERS_KEY, JSON.stringify(Array.from(deletedSet)));
+
+    await setDoc(doc(db, "users", uid), { status: "deleted", updatedAt: serverTimestamp() }, { merge: true });
     await deleteDoc(doc(db, "users", uid));
   } catch (err) {
     console.warn("deleteUserByAdmin fallback:", err);
