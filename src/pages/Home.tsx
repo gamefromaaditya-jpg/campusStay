@@ -68,12 +68,12 @@ export default function Home() {
         
         <div className="container hero-content py-3xl relative z-10">
           <div className="hero-top-tag animate-fade-in-down mb-md inline-flex items-center gap-xs px-md py-xs rounded-full border border-primary-alpha bg-primary-alpha text-primary text-xs font-semibold">
-            <span className="sparkle-icon">✨</span> Zero Brokerage Student Stay Marketplace
+            <span className="sparkle-icon">✨</span> Verified Student Stay Marketplace
           </div>
 
           <h1 className="hero-title font-display text-5xl mb-lg leading-tight">
             Find Your Campus Residence <br />
-            <span className="hero-highlight">Safe, Verified & Broker Free</span>
+            <span className="hero-highlight">Safe, Verified & Instant Booking</span>
           </h1>
 
           <p className="hero-subtitle text-muted max-w-2xl mx-auto mb-2xl text-lg">
@@ -109,7 +109,7 @@ export default function Home() {
           </div>
           <div className="stat-box">
             <h2 className="stat-number text-primary">100%</h2>
-            <p className="text-xs text-muted">Zero Brokerage Guarantee</p>
+            <p className="text-xs text-muted">Verified Student Properties</p>
           </div>
           <div className="stat-box">
             <h2 className="stat-number text-primary">25,000+</h2>
@@ -134,9 +134,9 @@ export default function Home() {
           <div className="grid grid-3 gap-xl">
             <div className="card p-xl feature-card card-glass text-center">
               <span className="feature-icon text-3xl mb-md block">⚡</span>
-              <h3>Zero Brokerage Always</h3>
+              <h3>Direct Owner Booking</h3>
               <p className="text-muted text-sm mt-xs">
-                No middleman brokers or hidden fees. Connect directly with verified hostel owners and pay official room rent.
+                Connect directly with verified hostel owners with transparent pricing, official receipts, and instant booking confirmation.
               </p>
             </div>
 
