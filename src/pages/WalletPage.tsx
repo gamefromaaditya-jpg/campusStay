@@ -177,53 +177,98 @@ export default function WalletPage() {
     setTimeout(() => setCopiedTxnId(null), 2000);
   }
 
+  const [activeTab, setActiveTab] = useState<"wallet" | "referral" | "rewards" | "ledger">("wallet");
+  const [convertCoinsInput, setConvertCoinsInput] = useState<number>(1000);
+
+  function scrollToSection(sectionId: "wallet-section" | "referral-section" | "rewards-section" | "ledger-section", tab: "wallet" | "referral" | "rewards" | "ledger") {
+    setActiveTab(tab);
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   return (
     <div className="wallet-page container">
       {/* Header */}
-      <div className="wallet-header mb-lg flex-between items-center flex-wrap gap-sm">
+      <div className="wallet-header mb-md flex-between items-center flex-wrap gap-sm">
         <div>
           <h1 className="font-display text-primary" style={{ margin: 0 }}>
-            💳 CampusStay Secure Points & Wallet
+            💳 CampusStay Wallet & Rewards
           </h1>
-          <p className="text-muted text-sm mt-2xs">
-            Fast 1-click payments, instant booking refunds, and automated rewards using Campus Coins & Points.
+          <p className="text-muted text-xs mt-2xs">
+            Google Escrow Protected Wallet • 1-Click Payments • CampusCoins Loyalty Engine
           </p>
         </div>
+        <div className="flex gap-xs">
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={handleShareWhatsApp}
+          >
+            🤝 Share Referral Code
+          </button>
+        </div>
+      </div>
+
+      {/* 🌟 Google-Style Sticky Navigation Tabs Bar */}
+      <div className="wallet-nav-tabs">
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={handleShareWhatsApp}
+          className={`wallet-tab-pill ${activeTab === "wallet" ? "active" : ""}`}
+          onClick={() => scrollToSection("wallet-section", "wallet")}
         >
-          🤝 Share & Earn 500 Coins
+          💳 Wallet & Balance
+        </button>
+        <button
+          type="button"
+          className={`wallet-tab-pill ${activeTab === "referral" ? "active" : ""}`}
+          onClick={() => scrollToSection("referral-section", "referral")}
+        >
+          🤝 Referral Rewards
+        </button>
+        <button
+          type="button"
+          className={`wallet-tab-pill ${activeTab === "rewards" ? "active" : ""}`}
+          onClick={() => scrollToSection("rewards-section", "rewards")}
+        >
+          🎯 Scratch Cards & Coins
+        </button>
+        <button
+          type="button"
+          className={`wallet-tab-pill ${activeTab === "ledger" ? "active" : ""}`}
+          onClick={() => scrollToSection("ledger-section", "ledger")}
+        >
+          📜 Transaction History
         </button>
       </div>
 
       {successMsg && <div className="alert alert-success mb-md animate-fade-in">{successMsg}</div>}
       {errorMsg && <div className="alert alert-error mb-md animate-fade-in">{errorMsg}</div>}
 
-      {/* Main Wallet Grid */}
-      <div className="grid grid-2 gap-lg max-w-xl mx-auto items-stretch mb-xl">
-        {/* Main Balance Card */}
-        <div className="card wallet-balance-card card-glass p-xl flex flex-column justify-between">
+      {/* ═══ SECTION 1: WALLET & BALANCE ═══ */}
+      <div id="wallet-section" className="grid grid-2 gap-lg max-w-xl mx-auto items-stretch mb-xl">
+        {/* Main Balance Hero Card */}
+        <div className="wallet-balance-hero flex flex-column justify-between">
           <div>
             <div className="flex-between items-center mb-xs">
               <span className="balance-label">Available Campus Points</span>
               <span className="badge badge-success text-xs font-semibold">🟢 100 Pts = ₹1 INR</span>
             </div>
-            <div className="balance-amount flex items-baseline gap-xs">
+            <div className="balance-amount-display flex items-baseline gap-xs">
               <span>🪙 {((wallet?.balance || 0) * 100).toLocaleString("en-IN")}</span>
               <span className="text-lg font-normal text-muted">Pts</span>
             </div>
-            <div className="flex items-center gap-xs mt-2xs">
-              <span className="balance-currency text-sm font-semibold">
+            <div className="flex items-center gap-xs mt-xs">
+              <span className="text-md font-bold text-success">
                 ≈ ₹{(wallet?.balance || 0).toLocaleString("en-IN")} INR
               </span>
-              <span className="text-xs text-muted">• Instant Booking Ready</span>
+              <span className="text-xs text-muted">• Instant Escrow Ready</span>
             </div>
           </div>
 
           <div className="balance-actions mt-lg">
-            <div className="grid grid-2 gap-sm mb-xs">
+            <div className="grid grid-2 gap-sm">
               <button className="btn btn-primary btn-lg" onClick={() => setShowAddMoneyModal(true)}>
                 ➕ Top-up Points
               </button>
@@ -234,26 +279,28 @@ export default function WalletPage() {
           </div>
         </div>
 
-        {/* Security & Features Banner */}
-        <div className="card p-xl bg-surface border flex flex-column justify-between" style={{ borderRadius: "16px" }}>
+        {/* Google Security & Perks */}
+        <div className="card p-xl wallet-material-card flex flex-column justify-between">
           <div>
-            <h3 className="font-display text-primary mb-xs">🔒 100% Escrow & Protection</h3>
+            <h3 className="font-display text-primary mb-xs flex items-center gap-xs">
+              <span>🔒 100% Google Escrow Protection</span>
+            </h3>
             <p className="text-muted text-xs mb-md">
               Your Campus Points and money are protected by Escrow. Booking deposits are released to hostel owners only after student check-in.
             </p>
             <div className="security-badges-grid">
-              <div className="security-item">
-                <span className="security-icon">⚡</span>
+              <div className="security-item-card">
+                <div className="security-icon-wrap">⚡</div>
                 <div>
                   <strong className="text-xs block">1-Click Booking</strong>
-                  <span className="text-muted text-xs">Use Points with zero OTP wait</span>
+                  <span className="text-muted text-2xs">Use Points with zero OTP wait</span>
                 </div>
               </div>
-              <div className="security-item">
-                <span className="security-icon">🛡️</span>
+              <div className="security-item-card">
+                <div className="security-icon-wrap">🛡️</div>
                 <div>
                   <strong className="text-xs block">Instant Refunds</strong>
-                  <span className="text-muted text-xs">100% Points returned on cancel</span>
+                  <span className="text-muted text-2xs">100% Points returned on cancel</span>
                 </div>
               </div>
             </div>
@@ -273,8 +320,8 @@ export default function WalletPage() {
         </div>
       </div>
 
-      {/* 🤝 Refer a Friend & Share Referral Code */}
-      <div className="card p-lg border bg-surface mb-xl" style={{ borderRadius: "16px" }}>
+      {/* ═══ SECTION 2: REFERRAL REWARDS ═══ */}
+      <div id="referral-section" className="card p-lg wallet-material-card mb-xl">
         <div className="flex-between items-center flex-wrap gap-md">
           <div className="max-w-md">
             <div className="flex items-center gap-xs mb-xs">
@@ -289,10 +336,10 @@ export default function WalletPage() {
           </div>
 
           {/* Referral Code Display & Actions */}
-          <div className="p-md card border bg-background flex items-center gap-md flex-wrap" style={{ borderRadius: "12px" }}>
+          <div className="p-md card border bg-background flex items-center gap-md flex-wrap" style={{ borderRadius: "14px" }}>
             <div>
-              <span className="text-2xs text-muted block uppercase font-bold">Your Unique Referral Code</span>
-              <strong className="text-xl text-primary font-display tracking-wider">
+              <span className="text-2xs text-muted block uppercase font-bold tracking-wider">Your Unique Referral Code</span>
+              <strong className="text-2xl text-primary font-display tracking-widest">
                 {referralData?.referralCode || "CS-LOADING"}
               </strong>
             </div>
@@ -327,51 +374,86 @@ export default function WalletPage() {
         </div>
       </div>
 
-      {/* 🎯 CampusCoins Gamified Scratch Cards Hub */}
-      <div className="card p-lg border bg-surface mb-xl" style={{ borderRadius: "16px" }}>
+      {/* ═══ SECTION 3: CAMPUSCOINS & SCRATCH CARDS ═══ */}
+      <div id="rewards-section" className="card p-lg wallet-material-card mb-xl">
         <div className="flex-between items-center mb-md flex-wrap gap-xs">
           <div>
-            <h3 className="font-display text-primary" style={{ margin: 0 }}>
-              🎯 CampusCoins Scratch Cards
+            <h3 className="font-display text-primary mb-2xs">
+              🎯 CampusCoins Loyalty & Scratch Cards
             </h3>
-            <p className="text-muted text-xs mt-2xs">
+            <p className="text-muted text-xs">
               Guaranteed rent reward in CampusCoins on every booking payment! (100 CampusCoins = ₹1 Credit).
             </p>
           </div>
-          <div className="flex gap-xs">
+          <button
+            type="button"
+            className="btn btn-secondary btn-xs"
+            onClick={() => handleGenerateTestScratchCard(10000)}
+            disabled={loading}
+          >
+            ✨ Simulate Rent Scratch Card
+          </button>
+        </div>
+
+        {/* ⚡ CampusCoins Dynamic Converter Widget */}
+        <div className="coin-converter-card mb-lg">
+          <div className="flex-between items-center flex-wrap gap-sm mb-xs">
+            <div>
+              <strong className="text-sm text-primary font-display block">⚡ CoinConvert Instant Cash Redeemer</strong>
+              <span className="text-xs text-muted">Directly credit wallet cash (100 CampusCoins = ₹1 INR)</span>
+            </div>
+            <div className="flex items-center gap-xs">
+              <span className="badge badge-warning text-xs font-bold">
+                ≈ ₹{(convertCoinsInput / 100).toFixed(2)} INR
+              </span>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => handleConvertCoins(convertCoinsInput)}
+                disabled={loading || convertCoinsInput <= 0}
+              >
+                ⚡ Convert {convertCoinsInput.toLocaleString("en-IN")} Coins
+              </button>
+            </div>
+          </div>
+
+          <div className="flex gap-xs flex-wrap items-center mt-xs">
+            <span className="text-2xs text-muted font-semibold">Quick Presets:</span>
             <button
               type="button"
-              className="btn btn-secondary btn-xs"
-              onClick={() => handleGenerateTestScratchCard(10000)}
-              disabled={loading}
+              className="btn btn-ghost btn-xs text-primary"
+              onClick={() => setConvertCoinsInput(500)}
             >
-              ✨ Simulate Rent Scratch Card
+              500 Coins (₹5)
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs text-primary"
+              onClick={() => setConvertCoinsInput(1000)}
+            >
+              1,000 Coins (₹10)
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs text-primary"
+              onClick={() => setConvertCoinsInput(2500)}
+            >
+              2,500 Coins (₹25)
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs text-primary"
+              onClick={() => setConvertCoinsInput(5000)}
+            >
+              5,000 Coins (₹50)
             </button>
           </div>
         </div>
 
-        {/* ⚡ CampusCoins Instant Converter Widget */}
-        <div className="p-md card border bg-background mb-md flex-between items-center flex-wrap gap-xs" style={{ borderRadius: "12px" }}>
-          <div>
-            <strong className="text-xs text-primary font-display block">⚡ CoinConvert Instant Redeem</strong>
-            <span className="text-xs text-muted">Conversion Rate: 100 CampusCoins = ₹1 Wallet Cash</span>
-          </div>
-          <div className="flex gap-xs items-center">
-            <button
-              type="button"
-              className="btn btn-primary btn-xs"
-              onClick={() => handleConvertCoins(1000)}
-              disabled={loading}
-            >
-              ⚡ Convert 1,000 Coins to ₹10 Cash
-            </button>
-          </div>
-        </div>
-
-        {/* Scratch Cards Deck */}
+        {/* Scratch Cards Deck Grid */}
         {scratchCards.length === 0 ? (
-          <div className="p-lg text-center border card bg-background" style={{ borderRadius: "12px" }}>
-            <span style={{ fontSize: "2rem" }} className="block mb-xs">🎁</span>
+          <div className="p-lg text-center border card bg-background" style={{ borderRadius: "14px" }}>
+            <span style={{ fontSize: "2.2rem" }} className="block mb-xs">🎁</span>
             <h4 className="font-display text-primary text-sm">No Scratch Cards Earned Yet</h4>
             <p className="text-muted text-xs mb-sm">
               Pay hostel rent or simulate a rent payment to generate a guaranteed scratch card!
@@ -390,14 +472,14 @@ export default function WalletPage() {
             {scratchCards.map((c) => (
               <div
                 key={c.id}
-                className={`card p-md border cursor-pointer transition-all text-center ${!c.scratched ? "bg-primary text-white shadow-lg" : "bg-background"}`}
-                style={{ borderRadius: "12px", border: !c.scratched ? "2px solid var(--cs-primary)" : "1px solid var(--cs-border)" }}
+                className={`scratch-grid-card card p-md border cursor-pointer text-center ${!c.scratched ? "bg-primary text-white shadow-lg" : "bg-background"}`}
+                style={{ border: !c.scratched ? "2px solid var(--cs-primary)" : "1px solid var(--cs-border)" }}
                 onClick={() => setActiveScratchCard(c)}
               >
                 {!c.scratched ? (
                   <div className="py-xs">
-                    <span style={{ fontSize: "2rem" }} className="block animate-pulse">🎁</span>
-                    <strong className="text-xs block mt-xs font-semibold">Click to Scratch!</strong>
+                    <span style={{ fontSize: "2.2rem" }} className="block animate-pulse">🎁</span>
+                    <strong className="text-xs block mt-xs font-bold">Click to Scratch!</strong>
                   </div>
                 ) : (
                   <div className="py-xs">
@@ -413,8 +495,8 @@ export default function WalletPage() {
         )}
       </div>
 
-      {/* 📜 Firestore Permanent Transaction Storage Ledger */}
-      <div className="card p-lg border bg-surface" style={{ borderRadius: "16px" }}>
+      {/* ═══ SECTION 4: PERMANENT TRANSACTION LEDGER ═══ */}
+      <div id="ledger-section" className="card p-lg wallet-material-card">
         <div className="flex-between items-center mb-md flex-wrap gap-xs">
           <div>
             <h3 className="font-display text-primary" style={{ margin: 0 }}>
@@ -428,7 +510,7 @@ export default function WalletPage() {
         </div>
 
         {transactions.length === 0 ? (
-          <div className="p-xl text-center border card bg-background" style={{ borderRadius: "12px" }}>
+          <div className="p-xl text-center border card bg-background" style={{ borderRadius: "14px" }}>
             <span style={{ fontSize: "2.5rem" }} className="block mb-xs">🪙</span>
             <h4 className="font-display text-primary">No Transactions Stored Yet</h4>
             <p className="text-muted text-xs max-w-sm mx-auto mb-md">
@@ -436,7 +518,7 @@ export default function WalletPage() {
             </p>
             <div className="flex gap-sm justify-center flex-wrap">
               <button type="button" className="btn btn-primary btn-sm" onClick={handleShareWhatsApp}>
-                🤝 Invite Friends & Earn 500 Coins
+                🤝 Invite Friends & Share Code
               </button>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAddMoneyModal(true)}>
                 ➕ Top-up Points Now
