@@ -36,16 +36,8 @@ export default function WelcomeSetup() {
   const [upiId, setUpiId] = useState("owner@upi");
 
   useEffect(() => {
-    if (localStorage.getItem("onboarding_complete") === "true") {
-      if (currentRole === "owner" || localStorage.getItem("user_role") === "owner") {
-        navigate("/dashboard");
-      } else {
-        navigate("/explore");
-      }
-      return;
-    }
     getAllColleges().then((cols) => setCollegesList(cols || []));
-  }, [currentRole, navigate]);
+  }, []);
 
   const handleNextStep = () => {
     if (step === 1) {
