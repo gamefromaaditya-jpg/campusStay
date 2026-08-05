@@ -98,26 +98,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED HOSTELS & PGS */}
-      <section className="container py-2xl">
-        <div className="flex-between mb-xl">
-          <div>
-            <span className="badge badge-success mb-xs">🔥 HANDPICKED STAY DEALS</span>
-            <h2>Top Verified Student Residences</h2>
-            <p className="text-muted text-sm">Explore top-rated student hostels near prime college campuses.</p>
-          </div>
-          <Link to="/explore" className="btn btn-secondary btn-sm">
-            View All Hostels →
-          </Link>
-        </div>
-
-        <div className="grid grid-3 gap-xl">
-          {featuredHostels.map((hostel) => (
-            <PropertyCard key={hostel.id} property={hostel} />
-          ))}
-        </div>
-      </section>
-
       {/* WHY CAMPUSSTAY FEATURES */}
       <section className="features-section py-2xl bg-surface">
         <div className="container">
