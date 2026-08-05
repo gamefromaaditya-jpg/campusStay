@@ -10,6 +10,7 @@ import Bookings from "./pages/Bookings";
 import Profile from "./pages/Profile";
 import AdminPanel from "./pages/AdminPanel";
 import OwnerHostels from "./pages/OwnerHostels";
+import OwnerVerificationPage from "./pages/OwnerVerificationPage";
 import WelcomeSetup from "./pages/WelcomeSetup";
 
 import Favorites from "./pages/Favorites";
@@ -47,6 +48,7 @@ export default function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/admin" element={<AdminPanel />} />
                 <Route path="/my-hostels" element={<OwnerHostels />} />
+                <Route path="/owner-verification" element={<OwnerVerificationPage />} />
                 <Route path="*" element={<Explore />} />
               </Routes>
             </main>

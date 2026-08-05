@@ -460,98 +460,37 @@ export default function OwnerHostels() {
       {/* KYC Banner — Only show if not verified yet */}
       {kycStatus !== "approved" && (
         <div className="card kyc-banner-card mb-xl">
-        <div className="kyc-banner-header">
-          <div>
-            <h3>
-              🛡️ Owner Identity Verification:{" "}
-              <span className={`badge ${kycStatus === "approved" ? "badge-success" : kycStatus === "pending_verification" ? "badge-warning" : kycStatus === "rejected" ? "badge-error" : "badge-secondary"}`}>
-                {kycStatus === "approved" ? "✅ Verified" : kycStatus === "pending_verification" ? "⏳ Pending" : kycStatus === "rejected" ? "✕ Rejected" : "⚠️ Required"}
-              </span>
-            </h3>
-            <p className="text-muted text-sm mt-xs">
-              {kycStatus === "approved" ? `Verified as ${businessName || "Owner"}. You can publish hostels.`
-                : kycStatus === "pending_verification" ? "Documents submitted. Awaiting admin approval."
-                : kycStatus === "rejected" ? `Rejected: "${rejectionReason}". Update below.`
-                : "Submit Govt ID & Bank details to get approved."}
-            </p>
+          <div className="kyc-banner-header">
+            <div>
+              <h3>
+                🛡️ Owner Identity Verification:{" "}
+                <span className={`badge ${kycStatus === "approved" ? "badge-success" : kycStatus === "pending_verification" ? "badge-warning" : kycStatus === "rejected" ? "badge-error" : "badge-secondary"}`}>
+                  {kycStatus === "approved" ? "✅ Verified" : kycStatus === "pending_verification" ? "⏳ Pending Review" : kycStatus === "rejected" ? "✕ Rejected" : "⚠️ Required"}
+                </span>
+              </h3>
+              <p className="text-muted text-sm mt-xs">
+                {kycStatus === "approved" ? `Verified as ${businessName || "Owner"}. You can publish hostels.`
+                  : kycStatus === "pending_verification" ? "Documents submitted. Awaiting admin approval."
+                  : kycStatus === "rejected" ? `Rejected: "${rejectionReason}". Update details on verification page.`
+                  : "Submit Govt ID & Bank details on dedicated verification page to get approved."}
+              </p>
+            </div>
+            {kycStatus !== "approved" && kycStatus !== "pending_verification" && (
+              <button className="btn btn-primary btn-sm" onClick={() => navigate("/owner-verification")}>
+                📝 Complete Verification Page
+              </button>
+            )}
           </div>
-          {kycStatus !== "approved" && (
-            <button className="btn btn-secondary btn-sm" onClick={() => setShowKYCForm(!showKYCForm)}>
-              {showKYCForm ? "✕ Hide" : "📝 Fill KYC Form"}
-            </button>
+
+          {govtIdProofURL && (
+            <div className="kyc-uploaded-proof mt-md">
+              <span className="text-sm text-muted">📎 Uploaded Proof:</span>
+              <a href={govtIdProofURL} target="_blank" rel="noopener noreferrer" className="proof-link">
+                📄 {govtIdProofFileName || "View Document"}
+              </a>
+            </div>
           )}
         </div>
-
-        {govtIdProofURL && (
-          <div className="kyc-uploaded-proof mt-md">
-            <span className="text-sm text-muted">📎 Uploaded Proof:</span>
-            <a href={govtIdProofURL} target="_blank" rel="noopener noreferrer" className="proof-link">
-              📄 {govtIdProofFileName || "View Document"}
-            </a>
-          </div>
-        )}
-
-        {(showKYCForm || kycStatus === "unverified" || kycStatus === "rejected") && kycStatus !== "approved" && kycStatus !== "pending_verification" && (
-          <form onSubmit={handleKYCSubmit} className="kyc-form mt-md">
-            <h4 className="mb-sm">Owner Documents & Bank Details</h4>
-            <div className="form-row">
-              <div className="form-group">
-                <label>Govt ID Type *</label>
-                <select className="input" value={govtIdType} onChange={(e) => setGovtIdType(e.target.value)}>
-                  <option value="Aadhaar">Aadhaar Card</option>
-                  <option value="PAN">PAN Card</option>
-                  <option value="Passport">Passport</option>
-                  <option value="Voter ID">Voter ID</option>
-                  <option value="Driving License">Driving License</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Govt ID Number *</label>
-                <input type="text" className="input" placeholder="e.g. XXXX XXXX 1234" value={govtIdNumber} onChange={(e) => setGovtIdNumber(e.target.value)} required />
-              </div>
-            </div>
-            <div className="form-group">
-              <label>📎 Upload Govt ID Proof (PDF or Image) *</label>
-              <div className="file-upload-zone" onClick={() => fileInputRef.current?.click()}>
-                <input ref={fileInputRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={handleFileSelect} className="file-input-hidden" />
-                {govtIdFile ? (
-                  <div className="file-selected">
-                    <span className="file-icon">{govtIdFile.type === "application/pdf" ? "📄" : "🖼️"}</span>
-                    <div><strong>{govtIdFile.name}</strong> <span className="text-muted text-sm">({(govtIdFile.size / 1024).toFixed(0)} KB)</span></div>
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={(e) => { e.stopPropagation(); setGovtIdFile(null); }}>✕</button>
-                  </div>
-                ) : govtIdProofURL ? (
-                  <div className="file-selected"><span className="file-icon">✅</span><div><strong>{govtIdProofFileName || "Uploaded"}</strong> <span className="text-muted text-sm">— Click to replace</span></div></div>
-                ) : (
-                  <div className="file-placeholder"><span className="upload-icon">📤</span><span>Click to upload {govtIdType} copy</span><span className="text-muted text-sm">PDF, JPEG, PNG, WebP (Max 400 KB)</span></div>
-                )}
-              </div>
-              {uploadProgress && <p className="text-sm mt-xs">{uploadProgress}</p>}
-            </div>
-            <div className="form-group">
-              <label>Property License / Reg. No. (Optional)</label>
-              <input type="text" className="input" placeholder="e.g. MH/PUN/2026/9821" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} />
-            </div>
-            <div className="form-row">
-              <div className="form-group">
-                <label>Bank Account Number *</label>
-                <input type="text" className="input" placeholder="Account Number" value={bankAccount} onChange={(e) => setBankAccount(e.target.value)} required />
-              </div>
-              <div className="form-group">
-                <label>Bank IFSC Code *</label>
-                <input type="text" className="input" placeholder="e.g. SBIN0001234" value={ifscCode} onChange={(e) => setIfscCode(e.target.value)} required />
-              </div>
-              <div className="form-group">
-                <label>UPI ID / UPI Phone Number (Compulsory) *</label>
-                <input type="text" className="input" placeholder="e.g. 9876543210@upi or owner@okicici" value={upiId} onChange={(e) => setUpiId(e.target.value)} required />
-              </div>
-            </div>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? "Submitting..." : "📩 Submit KYC"}
-            </button>
-          </form>
-        )}
-      </div>
       )}
 
       {/* Stats */}
