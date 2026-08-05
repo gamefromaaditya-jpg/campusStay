@@ -65,9 +65,6 @@ export default function Home() {
       <section className="hero-section">
         <div className="hero-backdrop" />
         <div className="container hero-content text-center py-2xl">
-          <span className="hero-badge badge badge-primary mb-md">
-            ✨ India's #1 Zero Brokerage Student Accommodation Network
-          </span>
           <h1 className="hero-title font-display text-4xl mb-md">
             Find & Book Your Ideal Student <br />
             <span className="hero-highlight text-primary">Hostel & PG Near Campus</span>
