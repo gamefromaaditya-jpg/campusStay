@@ -81,15 +81,6 @@ export default function Home() {
             Verified owners, biometric security clearance, 3 meals daily & digital resident pass.
           </p>
 
-          <div className="hero-cta-wrapper flex items-center justify-center gap-md mb-2xl flex-wrap">
-            <Link to="/login" className="btn btn-primary btn-lg glow-btn shadow-lg px-xl py-md text-md">
-              🚀 Sign In to Explore Hostels
-            </Link>
-            <Link to="/login" className="btn btn-secondary btn-lg px-xl py-md text-md">
-              🔑 Create Student Account
-            </Link>
-          </div>
-
           {/* DYNAMIC CAMPUS EXPLORER PILLS */}
           <div className="hero-colleges-row flex flex-col items-center justify-center gap-sm max-w-4xl mx-auto p-lg card card-glass rounded-xl border border-border">
             <span className="text-xs font-bold text-muted uppercase tracking-wider">🎓 Explore Hostels by Popular University:</span>
