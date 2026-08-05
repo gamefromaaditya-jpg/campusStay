@@ -491,7 +491,7 @@ export default function OwnerHostels() {
           </div>
         )}
 
-        {(showKYCForm || kycStatus === "unverified" || kycStatus === "rejected") && kycStatus !== "approved" && (
+        {(showKYCForm || kycStatus === "unverified" || kycStatus === "rejected") && kycStatus !== "approved" && kycStatus !== "pending_verification" && (
           <form onSubmit={handleKYCSubmit} className="kyc-form mt-md">
             <h4 className="mb-sm">Owner Documents & Bank Details</h4>
             <div className="form-row">
