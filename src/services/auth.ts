@@ -318,14 +318,23 @@ export async function deletePendingOwner(id: string) {
   await deleteDoc(doc(db, "pendingOwners", id));
 }
 
-// ── Self-Delete: User deletes their own account & all data ──
+// ── Self-Delete: User deletes their own account & associated user data ──
+// TODO: Production Backend: Deploy Firebase Cloud Function auth.user().onDelete() for automatic cascading data cleanup.
 export async function deleteOwnAccount(user: User) {
   const uid = user.uid;
 
+  // 1. Delete user document, favorites, and bookings
+  const errors: string[] = [];
+
   try {
-    await deleteDoc(doc(db, "users", uid));
+    const favSnap = await getDocs(
+      query(collection(db, "favorites"), where("userId", "==", uid))
+    );
+    for (const d of favSnap.docs) {
+      await deleteDoc(doc(db, "favorites", d.id));
+    }
   } catch (err) {
-    console.warn("Firestore profile delete:", err);
+    errors.push("Failed to delete favorites data.");
   }
 
   try {
@@ -336,26 +345,27 @@ export async function deleteOwnAccount(user: User) {
       await deleteDoc(doc(db, "bookings", d.id));
     }
   } catch (err) {
-    console.warn("Bookings cleanup:", err);
+    errors.push("Failed to delete bookings data.");
   }
 
   try {
-    await deleteDoc(doc(db, "wallets", uid));
+    await deleteDoc(doc(db, "users", uid));
   } catch (err) {
-    console.warn("Wallet cleanup:", err);
+    errors.push("Failed to delete user profile document.");
   }
 
+  // 2. Delete Firebase Auth account (MUST succeed)
   try {
-    const favSnap = await getDocs(
-      query(collection(db, "favorites"), where("userId", "==", uid))
-    );
-    for (const d of favSnap.docs) {
-      await deleteDoc(doc(db, "favorites", d.id));
+    await user.delete();
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (message.includes("requires-recent-login")) {
+      throw new Error("Security Requirement: Please log out and sign in again before deleting your account.");
     }
-  } catch (err) {
-    console.warn("Favorites cleanup:", err);
+    throw new Error(`Failed to delete authentication account: ${message}`);
   }
 
-  // Delete Firebase Auth account
-  await user.delete();
+  if (errors.length > 0) {
+    console.warn("Some non-critical cleanup steps failed during account deletion:", errors);
+  }
 }

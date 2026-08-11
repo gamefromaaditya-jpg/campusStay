@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { signInWithGoogle, signInWithEmail, signUpWithEmail } from "../services/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "../config/firebase";
+import { db, auth } from "../config/firebase";
 import type { UserRole } from "../types";
 import "./Login.css";
 
@@ -20,12 +20,17 @@ export default function Login() {
   const navigate = useNavigate();
 
   // Check Firestore for onboarding status and navigate accordingly
-  const navigateAfterAuth = async (uid: string, isNewUser: boolean = false, userEmail?: string) => {
-    // Admin override
-    if (userEmail?.toLowerCase() === "yuvrajlaptop2008@gmail.com") {
-      navigate("/admin");
-      return;
-    }
+  const navigateAfterAuth = async (uid: string, isNewUser: boolean = false) => {
+    // Check admin custom claim (with force refresh for newly assigned claim)
+    try {
+      if (auth.currentUser) {
+        const tokenResult = await auth.currentUser.getIdTokenResult(true);
+        if (tokenResult.claims.admin === true) {
+          navigate("/admin");
+          return;
+        }
+      }
+    } catch {}
 
     // New signup → always go to welcome
     if (isNewUser) {
@@ -60,7 +65,7 @@ export default function Login() {
       setLoading(true);
       setError("");
       const userObj = await signInWithGoogle();
-      await navigateAfterAuth(userObj.uid, false, userObj.email || undefined);
+      await navigateAfterAuth(userObj.uid, false);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to sign in with Google");
     } finally {
@@ -75,10 +80,10 @@ export default function Login() {
       setError("");
       if (isSignUp) {
         const userObj = await signUpWithEmail(email, password, name, role, phone, businessName);
-        await navigateAfterAuth(userObj.uid, true, userObj.email || undefined);
+        await navigateAfterAuth(userObj.uid, true);
       } else {
         const userObj = await signInWithEmail(email, password);
-        await navigateAfterAuth(userObj.uid, false, userObj.email || undefined);
+        await navigateAfterAuth(userObj.uid, false);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Authentication failed");

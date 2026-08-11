@@ -7,7 +7,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
 
 export default function OwnerVerificationPage() {
-  const { user, role, loading: authLoading } = useAuth();
+  const { user, role, isAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const [kycStatus, setKycStatus] = useState<"unverified" | "pending_verification" | "approved" | "rejected">("unverified");
@@ -33,7 +33,7 @@ export default function OwnerVerificationPage() {
       navigate("/login");
       return;
     }
-    if (role === "admin" || (user.email && user.email.toLowerCase() === "yuvrajlaptop2008@gmail.com")) {
+    if (isAdmin) {
       navigate("/admin");
       return;
     }

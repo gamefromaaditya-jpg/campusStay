@@ -64,7 +64,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (hasAdminClaim) {
-        await ensureProfile(user, "admin");
+        // Admin status is from custom claims, not Firestore role field.
+        // Ensure profile exists with a valid role ("student" for rules compliance).
+        await ensureProfile(user, "student");
         setState({ user, role: "admin", loading: false, isAdmin: true });
         return;
       }
@@ -122,7 +124,8 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-// Create or update user profile in Firestore
+// Create user profile in Firestore if it doesn't exist.
+// Does NOT update role on existing profiles (blocked by security rules).
 async function ensureProfile(user: User, role: UserRole, businessName?: string) {
   try {
     const ref = doc(db, "users", user.uid);
@@ -139,9 +142,8 @@ async function ensureProfile(user: User, role: UserRole, businessName?: string) 
         businessName: businessName || "",
         createdAt: serverTimestamp(),
       });
-    } else if (snap.data().role !== role) {
-      await updateDoc(ref, { role, updatedAt: serverTimestamp() });
     }
+    // Note: role updates on existing docs are admin-only (security rules enforce this)
   } catch (err) {
     console.warn("ensureProfile failed:", err);
   }

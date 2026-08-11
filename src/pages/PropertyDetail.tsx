@@ -64,7 +64,7 @@ const MOCK_ROOMS: Room[] = [
 
 export default function PropertyDetail() {
   const { id } = useParams();
-  const { user, role } = useAuth();
+  const { user, role, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [property, setProperty] = useState<Property>(MOCK_PROPERTY);
   const [rooms, setRooms] = useState<Room[]>(MOCK_ROOMS);
@@ -636,7 +636,7 @@ export default function PropertyDetail() {
                       </div>
                       <div className="flex items-center gap-sm">
                         <div className="review-stars">{"⭐".repeat(r.rating)}</div>
-                        {user && (r.studentId === user.uid || role === "admin" || user.email === "yuvrajlaptop2008@gmail.com") && (
+                        {user && (r.studentId === user.uid || isAdmin) && (
                           <button
                             type="button"
                             className="btn btn-ghost btn-xs text-error ml-xs"

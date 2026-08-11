@@ -37,7 +37,7 @@ const CITY_OPTIONS = [
 const MAX_HOSTEL_IMAGES = 5;
 
 export default function OwnerHostels() {
-  const { user, role, loading: authLoading } = useAuth();
+  const { user, role, isAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [hostels, setHostels] = useState<HostelData[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -221,7 +221,7 @@ export default function OwnerHostels() {
 
   useEffect(() => {
     if (authLoading) return;
-    const isAllowed = role === "owner" || role === "admin" || (user?.email && user.email.toLowerCase() === "yuvrajlaptop2008@gmail.com");
+    const isAllowed = role === "owner" || isAdmin;
     if (!isAllowed) {
       navigate("/");
       return;

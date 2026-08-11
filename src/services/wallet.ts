@@ -105,6 +105,7 @@ export function onUserTransactions(
 }
 
 // Claim one-time ₹500 welcome bonus for new accounts
+// TODO: Production Backend / Firebase Cloud Function required for server-side wallet balance updates & transaction logging
 export async function claimWelcomeBonus(userId: string): Promise<void> {
   const walletRef = doc(db, WALLETS_COLLECTION, userId);
   const snap = await getDoc(walletRef);
@@ -113,54 +114,69 @@ export async function claimWelcomeBonus(userId: string): Promise<void> {
   }
 
   await getOrCreateWallet(userId);
-  await updateDoc(walletRef, {
-    balance: increment(500),
-    claimedBonus: true,
-    updatedAt: serverTimestamp(),
-  });
+  try {
+    await updateDoc(walletRef, {
+      balance: increment(500),
+      claimedBonus: true,
+      updatedAt: serverTimestamp(),
+    });
 
-  await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
-    userId,
-    type: "credit",
-    amount: 500,
-    description: "🎁 CampusStay First-Time Student Welcome Credit",
-    paymentMethod: "wallet",
-    status: "success",
-    transactionRef: `BONUS-${Date.now()}`,
-    createdAt: serverTimestamp(),
-  });
+    await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
+      userId,
+      type: "credit",
+      amount: 500,
+      description: "🎁 CampusStay First-Time Student Welcome Credit",
+      paymentMethod: "wallet",
+      status: "success",
+      transactionRef: `BONUS-${Date.now()}`,
+      createdAt: serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn("[Production Security] Client-side wallet balance write blocked. A Cloud Function endpoint is required for wallet top-ups.", err);
+    throw new Error("Wallet balance modification requires a secure Cloud Function backend.");
+  }
 }
 
 // Top up wallet with funds
+// TODO: Production Backend / Firebase Cloud Function required for payment verification & wallet balance updates
 export async function addFundsToWallet(
   userId: string,
   amount: number,
   paymentMethod: "upi" | "card" | "netbanking" | "razorpay",
   transactionRef: string
 ): Promise<void> {
+  if (amount <= 0) {
+    throw new Error("Top up amount must be greater than zero.");
+  }
   await getOrCreateWallet(userId);
 
-  // 1. Update wallet balance
-  const walletRef = doc(db, WALLETS_COLLECTION, userId);
-  await updateDoc(walletRef, {
-    balance: increment(amount),
-    updatedAt: serverTimestamp(),
-  });
+  try {
+    // 1. Update wallet balance
+    const walletRef = doc(db, WALLETS_COLLECTION, userId);
+    await updateDoc(walletRef, {
+      balance: increment(amount),
+      updatedAt: serverTimestamp(),
+    });
 
-  // 2. Log transaction
-  await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
-    userId,
-    type: "credit",
-    amount,
-    description: `💳 Added funds via ${paymentMethod.toUpperCase()}`,
-    paymentMethod,
-    status: "success",
-    transactionRef,
-    createdAt: serverTimestamp(),
-  });
+    // 2. Log transaction
+    await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
+      userId,
+      type: "credit",
+      amount,
+      description: `💳 Added funds via ${paymentMethod.toUpperCase()}`,
+      paymentMethod,
+      status: "success",
+      transactionRef,
+      createdAt: serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn("[Production Security] Client-side wallet top-up blocked by Firestore Security Rules. Payment verification must run via Cloud Function.", err);
+    throw new Error("Wallet top-up requires server-side payment verification (Cloud Function).");
+  }
 }
 
 // Pay using wallet balance safely
+// TODO: Production Backend / Firebase Cloud Function required for atomic wallet payments
 export async function payWithWallet(
   userId: string,
   amount: number,
@@ -172,29 +188,35 @@ export async function payWithWallet(
     throw new Error(`Insufficient wallet balance. You have ₹${wallet.balance}, required ₹${amount}.`);
   }
 
-  // 1. Deduct balance
-  const walletRef = doc(db, WALLETS_COLLECTION, userId);
-  await updateDoc(walletRef, {
-    balance: increment(-amount),
-    updatedAt: serverTimestamp(),
-  });
+  try {
+    // 1. Deduct balance
+    const walletRef = doc(db, WALLETS_COLLECTION, userId);
+    await updateDoc(walletRef, {
+      balance: increment(-amount),
+      updatedAt: serverTimestamp(),
+    });
 
-  // 2. Log transaction
-  await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
-    userId,
-    type: "debit",
-    amount,
-    description,
-    paymentMethod: "wallet",
-    status: "success",
-    transactionRef: `PAY-${Date.now()}`,
-    createdAt: serverTimestamp(),
-  });
+    // 2. Log transaction
+    await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
+      userId,
+      type: "debit",
+      amount,
+      description,
+      paymentMethod: "wallet",
+      status: "success",
+      transactionRef: `PAY-${Date.now()}`,
+      createdAt: serverTimestamp(),
+    });
 
-  return true;
+    return true;
+  } catch (err) {
+    console.warn("[Production Security] Client-side wallet payment write blocked by security rules. Cloud Function endpoint required.", err);
+    throw new Error("Wallet payment processing requires server-side Cloud Function execution.");
+  }
 }
 
 // Request withdrawal (Owners / Students)
+// TODO: Production Backend / Firebase Cloud Function required for processing withdrawal requests
 export async function requestWithdrawal(
   userId: string,
   amount: number,
@@ -206,22 +228,27 @@ export async function requestWithdrawal(
     throw new Error("Insufficient balance for withdrawal.");
   }
 
-  // 1. Deduct balance
-  const walletRef = doc(db, WALLETS_COLLECTION, userId);
-  await updateDoc(walletRef, {
-    balance: increment(-amount),
-    updatedAt: serverTimestamp(),
-  });
+  try {
+    // 1. Deduct balance
+    const walletRef = doc(db, WALLETS_COLLECTION, userId);
+    await updateDoc(walletRef, {
+      balance: increment(-amount),
+      updatedAt: serverTimestamp(),
+    });
 
-  // 2. Log withdrawal request
-  await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
-    userId,
-    type: "withdrawal",
-    amount,
-    description: `🏦 Withdrawal Request to (${upiOrBankDetails})`,
-    paymentMethod: "upi",
-    status: "pending",
-    transactionRef: `WDR-${Date.now()}`,
-    createdAt: serverTimestamp(),
-  });
+    // 2. Log withdrawal request
+    await addDoc(collection(db, TRANSACTIONS_COLLECTION), {
+      userId,
+      type: "withdrawal",
+      amount,
+      description: `🏦 Withdrawal Request to (${upiOrBankDetails})`,
+      paymentMethod: "upi",
+      status: "pending",
+      transactionRef: `WDR-${Date.now()}`,
+      createdAt: serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn("[Production Security] Client-side withdrawal write blocked by security rules. Cloud Function endpoint required.", err);
+    throw new Error("Withdrawal request requires server-side Cloud Function processing.");
+  }
 }

@@ -20,7 +20,7 @@ import "./AdminPanel.css";
 type AdminTab = "applications" | "kyc" | "add-owner" | "owners" | "hostels" | "colleges" | "pending" | "analytics";
 
 export default function AdminPanel() {
-  const { user, role, loading: authLoading } = useAuth();
+  const { user, role, isAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useState<AdminTab>("applications");
   const [users, setUsers] = useState<OwnerRecord[]>([]);
@@ -66,7 +66,6 @@ export default function AdminPanel() {
 
   useEffect(() => {
     if (authLoading) return;
-    const isAdmin = role === "admin" || (user?.email && user.email.toLowerCase() === "yuvrajlaptop2008@gmail.com");
     if (!isAdmin) {
       navigate("/");
       return;

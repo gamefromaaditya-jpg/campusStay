@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
 import { getHostelsByOwner, type HostelData } from "../services/hostel";
 import { onOwnerEnquiries, updateEnquiryStatus, deleteEnquiry, type EnquiryData } from "../services/enquiry";
-import { onAllBookings, updateBookingStatus, deleteBooking, type BookingData } from "../services/booking";
+import { onOwnerBookings, updateBookingStatus, deleteBooking, type BookingData } from "../services/booking";
 import StudentDetailModal from "../components/StudentDetailModal/StudentDetailModal";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import "./Dashboard.css";
@@ -28,12 +28,19 @@ export default function Dashboard() {
       return;
     }
 
-    // 1. Fetch Owner Hostels
+    let unsubBookings: (() => void) | null = null;
+
+    // 1. Fetch Owner Hostels, then scope bookings to those hostels
     getHostelsByOwner(user.uid)
       .then((list) => {
         setHostels(list);
+        // 3. Real-time Bookings scoped to owner's hostels
+        const hostelIds = list.map((h) => h.id).filter(Boolean) as string[];
+        unsubBookings = onOwnerBookings(hostelIds, (bookingList) => {
+          setBookings(bookingList);
+        });
       })
-      .catch(() => {})
+      .catch((err) => console.warn("Failed to load hostels:", err))
       .finally(() => setLoading(false));
 
     // 2. Real-time Enquiries Listener
@@ -41,20 +48,9 @@ export default function Dashboard() {
       setEnquiries(list);
     });
 
-    // 3. Real-time Bookings Listener
-    const unsubBookings = onAllBookings((list) => {
-      // Filter out test/demo bookings (Game, dhffsffdsf)
-      const cleanList = (list || []).filter(
-        (b) =>
-          !b.studentName?.toLowerCase().includes("game") &&
-          !b.hostelTitle?.toLowerCase().includes("dhffsffdsf")
-      );
-      setBookings(cleanList);
-    });
-
     return () => {
       unsubEnquiries();
-      unsubBookings();
+      if (unsubBookings) unsubBookings();
     };
   }, [user]);
 

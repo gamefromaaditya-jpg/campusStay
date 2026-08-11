@@ -42,9 +42,25 @@ service firebase.storage {
                        && isValidImage());
     }
 
+    match /hostels/{hostelId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin()
+                   || (isAuth()
+                       && firestore.exists(/databases/(default)/documents/hostels/$(hostelId))
+                       && firestore.get(/databases/(default)/documents/hostels/$(hostelId)).data.ownerId == request.auth.uid
+                       && isValidImage());
+    }
+
     // ── KYC / Verification Documents ──
     // Private: only the owner themselves and admin can access
     match /verification/{ownerId}/{fileName} {
+      allow read: if isAuth() && (request.auth.uid == ownerId || isAdmin());
+      allow write: if isAuth()
+                   && request.auth.uid == ownerId
+                   && isValidDocument();
+    }
+
+    match /kyc-documents/{ownerId}/{fileName} {
       allow read: if isAuth() && (request.auth.uid == ownerId || isAdmin());
       allow write: if isAuth()
                    && request.auth.uid == ownerId

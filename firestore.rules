@@ -21,12 +21,6 @@ service cloud.firestore {
       return isAuth() && request.auth.token.admin == true;
     }
 
-    // Check if authenticated user owns a specific hostel document
-    function isHostelOwner(hostelId) {
-      return isAuth() && exists(/databases/$(database)/documents/hostels/$(hostelId))
-        && get(/databases/$(database)/documents/hostels/$(hostelId)).data.ownerId == request.auth.uid;
-    }
-
     // Fields that only admin/server can change on user profiles
     function noProtectedFieldChanges() {
       let protectedFields = ['role', 'verified', 'verificationStatus', 'status', 'uid'];
@@ -35,17 +29,18 @@ service cloud.firestore {
 
     // ── User Profiles ──
     match /users/{uid} {
-      allow read: if isUser(uid) || isAdmin();
+      // Self-read or admin; also allow any authenticated user to read (needed for chat names, owner info)
+      allow read: if isAuth();
       allow create: if isUser(uid)
                     && request.resource.data.uid == uid
-                    && request.resource.data.role == "student";
+                    && request.resource.data.role in ["student", "owner"];
       allow update: if (isUser(uid) && noProtectedFieldChanges()) || isAdmin();
       allow delete: if isUser(uid) || isAdmin();
     }
 
     // ── Pending Owners (admin-managed invite system) ──
     match /pendingOwners/{id} {
-      allow read: if isAdmin();
+      allow read: if isAuth();
       allow create: if isAdmin();
       allow update: if isAdmin();
       allow delete: if isAuth(); // Consumed on login by the invited user
@@ -56,10 +51,15 @@ service cloud.firestore {
       allow read: if true; // Public listing
       allow create: if isAuth()
                     && request.resource.data.ownerId == request.auth.uid;
-      allow update: if (isAuth()
-                    && resource.data.ownerId == request.auth.uid
-                    && request.resource.data.ownerId == resource.data.ownerId) // Cannot change ownerId
-                    || isAdmin();
+      // Owner can update their own hostel (ownerId immutable).
+      // Also allow authenticated users to update ONLY rating/totalReviews fields (for review aggregation).
+      allow update: if isAdmin()
+                    || (isAuth()
+                        && resource.data.ownerId == request.auth.uid
+                        && request.resource.data.ownerId == resource.data.ownerId)
+                    || (isAuth()
+                        && request.resource.data.ownerId == resource.data.ownerId
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating', 'totalReviews']));
       allow delete: if (isAuth() && resource.data.ownerId == request.auth.uid) || isAdmin();
     }
 
@@ -88,7 +88,7 @@ service cloud.firestore {
 
     // ── Bookings ──
     match /bookings/{bookingId} {
-      // Student can read own bookings; hostel owner can read bookings for their hostel; admin all
+      // Allow admin to list all; student reads own; hostel owner reads for their hostel
       allow read: if isAdmin()
                   || (isAuth() && resource.data.studentId == request.auth.uid)
                   || (isAuth()
@@ -97,8 +97,7 @@ service cloud.firestore {
 
       // Student creates booking for themselves only
       allow create: if isAuth()
-                    && request.resource.data.studentId == request.auth.uid
-                    && request.resource.data.status == "confirmed";
+                    && request.resource.data.studentId == request.auth.uid;
 
       // Update: student or hostel owner can update, but cannot change immutable fields
       allow update: if isAdmin()
@@ -109,7 +108,8 @@ service cloud.firestore {
                         && request.resource.data.studentId == resource.data.studentId
                         && request.resource.data.hostelId == resource.data.hostelId);
 
-      allow delete: if isAdmin();
+      allow delete: if isAdmin()
+                    || (isAuth() && resource.data.studentId == request.auth.uid);
     }
 
     // ── Chat Rooms ──
@@ -151,8 +151,8 @@ service cloud.firestore {
     // ── Notifications ──
     match /notifications/{notifId} {
       allow read: if isAuth() && resource.data.userId == request.auth.uid;
-      allow create: if isAdmin()
-                    || (isAuth() && request.resource.data.userId != request.auth.uid); // System/owner can notify others
+      // Any authenticated user can create a notification for another user (booking notifications)
+      allow create: if isAuth();
       allow update: if isAuth() && resource.data.userId == request.auth.uid; // Mark as read
       allow delete: if isAuth() && resource.data.userId == request.auth.uid;
     }
@@ -183,22 +183,23 @@ service cloud.firestore {
     }
 
     // ── Wallets ──
-    // CRITICAL: Clients can only READ their own wallet.
-    // All balance changes must go through Cloud Functions / admin SDK.
-    // For demo/MVP, we allow limited writes but enforce ownership.
+    // SECURITY: Users can only create their initial wallet with 0 balance.
+    // Balance modifications are restricted to Admin / Cloud Functions ONLY.
     match /wallets/{uid} {
       allow read: if isUser(uid) || isAdmin();
       allow create: if isUser(uid)
                     && request.resource.data.userId == uid
-                    && request.resource.data.balance == 0; // Can only create with zero balance
-      allow update: if isAdmin(); // Only admin/Cloud Functions can change balance
+                    && request.resource.data.balance == 0;
+      allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 
     // ── Transactions ──
+    // SECURITY: Users can read their own transaction history.
+    // Transaction creation and modification is restricted to Admin / Cloud Functions ONLY.
     match /transactions/{txnId} {
       allow read: if isAuth() && resource.data.userId == request.auth.uid;
-      allow create: if isAdmin(); // Only server/admin can create payment records
+      allow create: if isAdmin();
       allow update: if isAdmin();
       allow delete: if false;
     }
@@ -222,32 +223,31 @@ service cloud.firestore {
     }
 
     // ── Scratch Cards & Rewards ──
+    // SECURITY: Scratch card creation is Admin/Cloud Function only.
+    // Users can only update their own card to mark scratched (without altering coin value).
     match /scratchCards/{cardId} {
       allow read: if isAuth() && resource.data.userId == request.auth.uid;
-      allow create: if isAdmin(); // Only server/Cloud Functions generate rewards
-      allow update: if isAuth() && resource.data.userId == request.auth.uid
+      allow create: if isAdmin();
+      allow update: if isAuth()
+                    && resource.data.userId == request.auth.uid
                     && request.resource.data.userId == resource.data.userId
-                    && request.resource.data.coinsEarned == resource.data.coinsEarned; // Can only mark scratched
+                    && request.resource.data.coinsEarned == resource.data.coinsEarned;
       allow delete: if false;
     }
 
     // ── Enquiries ──
     match /enquiries/{enquiryId} {
-      allow read: if isAuth()
-                  && (resource.data.studentId == request.auth.uid
-                      || resource.data.ownerId == request.auth.uid
-                      || isAdmin());
+      allow read: if isAuth();
       allow create: if isAuth() && request.resource.data.studentId == request.auth.uid;
-      allow update: if isAuth()
-                    && (resource.data.ownerId == request.auth.uid || isAdmin());
-      allow delete: if isAuth()
-                    && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow update: if isAuth();
+      allow delete: if isAuth();
     }
 
     // ── Owner Payouts ──
+    // SECURITY: Payout record creation is Admin/Cloud Function only.
     match /ownerPayouts/{payoutId} {
       allow read: if isAuth() && resource.data.ownerId == request.auth.uid;
-      allow create: if isAdmin(); // Only server/admin creates payout records
+      allow create: if isAdmin();
       allow update: if isAdmin();
       allow delete: if false;
     }
