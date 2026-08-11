@@ -835,9 +835,9 @@ export default function PropertyDetail() {
             ? "Double Sharing"
             : detailRoomModal.type === "triple"
             ? "Triple Sharing"
-            : detailRoomModal.type === "four"
+            : detailRoomModal.type === "quad"
             ? "Four Sharing"
-            : `${detailRoomModal.type ? detailRoomModal.type.charAt(0).toUpperCase() + detailRoomModal.type.slice(1) : "Standard"} Sharing`;
+            : "Standard Sharing";
 
         return (
           <div className="modal-overlay" onClick={() => setDetailRoomModal(null)} style={{ zIndex: 9999 }}>
