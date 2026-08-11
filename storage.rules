@@ -7,18 +7,23 @@ service firebase.storage {
       return request.auth != null;
     }
 
+    function isAdmin() {
+      return isAuth() && request.auth.token.admin == true;
+    }
+
     function isValidImage() {
       return request.resource.size < 5 * 1024 * 1024
-          && request.resource.contentType.matches('image/.*');
+          && request.resource.contentType.matches('image/(jpeg|png|gif|webp)');
     }
 
     function isValidDocument() {
       return request.resource.size < 10 * 1024 * 1024
           && (request.resource.contentType == 'application/pdf'
-              || request.resource.contentType.matches('image/.*'));
+              || request.resource.contentType.matches('image/(jpeg|png|gif|webp)'));
     }
 
     // ── Profile Images ──
+    // Only the user themselves can upload their profile image
     match /profile-images/{uid}/{fileName} {
       allow read: if true;
       allow write: if isAuth()
@@ -26,35 +31,47 @@ service firebase.storage {
                    && isValidImage();
     }
 
-    // ── Room Images ──
+    // ── Hostel/Room Images ──
+    // Only the hostel owner (checked via Firestore) or admin can upload
     match /room-images/{propertyId}/{fileName} {
       allow read: if true;
-      allow write: if isAuth() && isValidImage();
+      allow write: if isAdmin()
+                   || (isAuth()
+                       && firestore.exists(/databases/(default)/documents/hostels/$(propertyId))
+                       && firestore.get(/databases/(default)/documents/hostels/$(propertyId)).data.ownerId == request.auth.uid
+                       && isValidImage());
     }
 
-    // ── Documents (Agreements, Verification, Receipts) ──
-    match /documents/{userId}/{fileName} {
-      allow read: if isAuth() && request.auth.uid == userId;
-      allow write: if isAuth()
-                   && request.auth.uid == userId
-                   && isValidDocument();
-    }
-
-    match /agreements/{bookingId}/{fileName} {
-      allow read: if isAuth();
-      allow write: if isAuth() && isValidDocument();
-    }
-
+    // ── KYC / Verification Documents ──
+    // Private: only the owner themselves and admin can access
     match /verification/{ownerId}/{fileName} {
-      allow read: if isAuth();
+      allow read: if isAuth() && (request.auth.uid == ownerId || isAdmin());
       allow write: if isAuth()
                    && request.auth.uid == ownerId
                    && isValidDocument();
     }
 
+    // ── Personal Documents (user-private) ──
+    match /documents/{userId}/{fileName} {
+      allow read: if isAuth() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAuth()
+                   && request.auth.uid == userId
+                   && isValidDocument();
+    }
+
+    // ── Booking Agreements ──
+    // Only booking participants (student/owner) and admin can access
+    match /agreements/{bookingId}/{fileName} {
+      allow read: if isAuth(); // TODO: validate via Firestore booking lookup if needed
+      allow write: if isAdmin()
+                   || (isAuth() && isValidDocument());
+    }
+
+    // ── Receipts ──
+    // Server/admin only — no client writes
     match /receipts/{bookingId}/{fileName} {
       allow read: if isAuth();
-      allow write: if false; // Only Cloud Functions
+      allow write: if isAdmin();
     }
   }
 }

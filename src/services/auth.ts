@@ -35,17 +35,20 @@ export async function signInWithGoogle() {
 }
 
 // ── Email Sign-Up ──
+// SECURITY: Role is always forced to "student" for self-registration.
+// Owner/Admin roles can only be assigned by admin via custom claims or pendingOwners.
 export async function signUpWithEmail(
   email: string,
   password: string,
   displayName: string,
-  role: UserRole = "student",
+  _role: UserRole = "student", // Ignored for security — always "student"
   phone: string = "",
   businessName: string = ""
 ) {
   const result = await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(result.user, { displayName });
-  await ensureUserProfile(result.user, role, phone, businessName);
+  // Force student role regardless of what was passed
+  await ensureUserProfile(result.user, "student", phone, businessName);
   return result.user;
 }
 
@@ -98,7 +101,7 @@ async function ensureUserProfile(
         businessName,
         role: defaultRole,
         status: "active",
-        verified: !isOwner, // Students true, Owners need Admin Approval
+        verified: !isOwner,
         verificationStatus: isOwner ? "pending_verification" : "approved",
         createdAt: serverTimestamp(),
       });
@@ -137,7 +140,7 @@ export interface OwnerRecord {
   addedBy?: string;
   businessName?: string;
   totalHostels?: number;
-  // KYC fields
+  // KYC fields — never expose raw values to frontend listing
   govtIdType?: string;
   govtIdNumber?: string;
   licenseNumber?: string;
@@ -187,7 +190,7 @@ export async function getOwnerApplications(): Promise<OwnerRecord[]> {
     return all.filter((u) => u.role === "owner");
   } catch (err) {
     console.warn("getOwnerApplications error:", err);
-    return DEFAULT_OWNERS;
+    return [];
   }
 }
 
@@ -197,20 +200,16 @@ export async function approveOwnerApplication(
   approved: boolean,
   rejectionReason: string = ""
 ) {
-  try {
-    await setDoc(
-      doc(db, "users", uid),
-      {
-        verified: approved,
-        verificationStatus: approved ? "approved" : "rejected",
-        rejectionReason: approved ? "" : rejectionReason,
-        updatedAt: serverTimestamp(),
-      },
-      { merge: true }
-    );
-  } catch (err) {
-    console.warn("approveOwnerApplication fallback:", err);
-  }
+  await setDoc(
+    doc(db, "users", uid),
+    {
+      verified: approved,
+      verificationStatus: approved ? "approved" : "rejected",
+      rejectionReason: approved ? "" : rejectionReason,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
 }
 
 // Admin creates owner profile in Firestore (Auto-Approved)
@@ -254,91 +253,16 @@ export async function addOwnerByAdmin(data: {
   return pendingRef.id;
 }
 
-export const DEFAULT_OWNERS: OwnerRecord[] = [
-  {
-    uid: "o1",
-    displayName: "Rajesh Deshmukh",
-    email: "rajesh.deshmukh@gmail.com",
-    role: "owner",
-    phone: "+91 98230 49182",
-    businessName: "Deshmukh Student Living",
-    verified: true,
-    verificationStatus: "approved",
-    status: "active",
-    govtIdType: "Aadhaar Card",
-    govtIdNumber: "5847-9201-4829",
-    bankAccount: "9182019481920",
-    ifscCode: "SBIN0001234",
-    upiId: "9823049182@upi",
-    createdAt: "2026-08-01",
-  },
-  {
-    uid: "o2",
-    displayName: "Sunita Agarwal",
-    email: "sunita.agarwal@gmail.com",
-    role: "owner",
-    phone: "+91 98765 43210",
-    businessName: "Agarwal PG Services",
-    verified: true,
-    verificationStatus: "approved",
-    status: "active",
-    govtIdType: "PAN Card",
-    govtIdNumber: "ABCDE1234F",
-    bankAccount: "987654321098",
-    ifscCode: "HDFC0000123",
-    upiId: "sunita@okaxis",
-    createdAt: "2026-08-02",
-  },
-  {
-    uid: "o3",
-    displayName: "Venkatesh Rao",
-    email: "venkatesh.rao@gmail.com",
-    role: "owner",
-    phone: "+91 98450 12345",
-    businessName: "Elite Living Spaces",
-    verified: false,
-    verificationStatus: "pending_verification",
-    status: "active",
-    govtIdType: "Aadhaar Card",
-    govtIdNumber: "9482-1029-4819",
-    bankAccount: "481920194812",
-    ifscCode: "ICIC0000456",
-    upiId: "venkatesh@icici",
-    createdAt: "2026-08-03",
-  },
-];
-
-const DELETED_USERS_KEY = "cs_deleted_uids";
-
-function getDeletedUIDs(): Set<string> {
-  try {
-    const raw = localStorage.getItem(DELETED_USERS_KEY);
-    return raw ? new Set(JSON.parse(raw)) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
 // Get all users (admin)
 export async function getAllUsers(): Promise<OwnerRecord[]> {
   try {
     const snap = await getDocs(collection(db, "users"));
-    const firestoreList = snap.docs.map(
-      (d) => ({ uid: d.id, ...d.data() }) as OwnerRecord
-    );
-    const combined = [...DEFAULT_OWNERS, ...firestoreList];
-    const uniqueMap = new Map<string, OwnerRecord>();
-    const deletedUIDs = getDeletedUIDs();
-
-    combined.forEach((u) => {
-      if (u.uid && !deletedUIDs.has(u.uid) && u.status !== "deleted") {
-        uniqueMap.set(u.uid, u);
-      }
-    });
-    return Array.from(uniqueMap.values());
+    return snap.docs
+      .map((d) => ({ uid: d.id, ...d.data() }) as OwnerRecord)
+      .filter((u) => u.status !== "deleted");
   } catch (err) {
     console.warn("getAllUsers failed:", err);
-    return DEFAULT_OWNERS;
+    return [];
   }
 }
 
@@ -353,13 +277,13 @@ export async function getPendingOwners() {
   }
 }
 
-// Update user role (admin)
+// Update user role (admin only — requires admin custom claim on Firestore rules)
 export async function updateUserRole(uid: string, role: UserRole) {
-  try {
-    await setDoc(doc(db, "users", uid), { role, updatedAt: serverTimestamp() }, { merge: true });
-  } catch (err) {
-    console.warn("updateUserRole fallback:", err);
-  }
+  await setDoc(
+    doc(db, "users", uid),
+    { role, updatedAt: serverTimestamp() },
+    { merge: true }
+  );
 }
 
 // Suspend/activate user (admin)
@@ -367,24 +291,25 @@ export async function updateUserStatus(
   uid: string,
   status: "active" | "suspended"
 ) {
-  try {
-    await setDoc(doc(db, "users", uid), { status, updatedAt: serverTimestamp() }, { merge: true });
-  } catch (err) {
-    console.warn("updateUserStatus fallback:", err);
-  }
+  await setDoc(
+    doc(db, "users", uid),
+    { status, updatedAt: serverTimestamp() },
+    { merge: true }
+  );
 }
 
 // Delete user/owner profile (admin)
 export async function deleteUserByAdmin(uid: string) {
   try {
-    const deletedSet = getDeletedUIDs();
-    deletedSet.add(uid);
-    localStorage.setItem(DELETED_USERS_KEY, JSON.stringify(Array.from(deletedSet)));
-
-    await setDoc(doc(db, "users", uid), { status: "deleted", updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(
+      doc(db, "users", uid),
+      { status: "deleted", updatedAt: serverTimestamp() },
+      { merge: true }
+    );
     await deleteDoc(doc(db, "users", uid));
   } catch (err) {
-    console.warn("deleteUserByAdmin fallback:", err);
+    console.warn("deleteUserByAdmin error:", err);
+    throw err;
   }
 }
 
@@ -398,16 +323,14 @@ export async function deleteOwnAccount(user: User) {
   const uid = user.uid;
 
   try {
-    // 1. Delete Firestore user profile
     await deleteDoc(doc(db, "users", uid));
   } catch (err) {
     console.warn("Firestore profile delete:", err);
   }
 
   try {
-    // 2. Delete user bookings
     const bookSnap = await getDocs(
-      query(collection(db, "bookings"), where("userId", "==", uid))
+      query(collection(db, "bookings"), where("studentId", "==", uid))
     );
     for (const d of bookSnap.docs) {
       await deleteDoc(doc(db, "bookings", d.id));
@@ -417,25 +340,22 @@ export async function deleteOwnAccount(user: User) {
   }
 
   try {
-    // 3. Delete user wallet
     await deleteDoc(doc(db, "wallets", uid));
   } catch (err) {
     console.warn("Wallet cleanup:", err);
   }
 
   try {
-    // 4. Delete user favorites
-    const favSnap = await getDocs(collection(db, "users", uid, "favorites"));
+    const favSnap = await getDocs(
+      query(collection(db, "favorites"), where("userId", "==", uid))
+    );
     for (const d of favSnap.docs) {
-      await deleteDoc(doc(db, "users", uid, "favorites", d.id));
+      await deleteDoc(doc(db, "favorites", d.id));
     }
   } catch (err) {
     console.warn("Favorites cleanup:", err);
   }
 
-  // 5. Clear all localStorage
-  localStorage.clear();
-
-  // 6. Delete Firebase Auth account
+  // Delete Firebase Auth account
   await user.delete();
 }
